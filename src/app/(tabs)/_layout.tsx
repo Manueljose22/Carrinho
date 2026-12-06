@@ -34,35 +34,35 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Início',
-          tabBarIcon: ({ color, size }) => <House size={size} color={color} weight="fill" />,
+          tabBarIcon: ({ color, size }) => <House size={size} color={String(color)} weight="fill" />,
         }}
       />
       <Tabs.Screen
         name="agenda"
         options={{
           title: 'Escala',
-          tabBarIcon: ({ color, size }) => <CalendarBlank size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => <CalendarBlank size={size} color={String(color)} />,
         }}
       />
       <Tabs.Screen
         name="locais"
         options={{
           title: 'Locais',
-          tabBarIcon: ({ color, size }) => <MapPin size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => <MapPin size={size} color={String(color)} />,
         }}
       />
       <Tabs.Screen
         name="avisos"
         options={{
           title: 'Avisos',
-          tabBarIcon: ({ color, size }) => <Megaphone size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => <Megaphone size={size} color={String(color)} />,
         }}
       />
       <Tabs.Screen
         name="perfil"
         options={{
           title: 'Perfil',
-          tabBarIcon: ({ color, size }) => <UserCircle size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => <UserCircle size={size} color={String(color)} />,
         }}
       />
       <Tabs.Screen name="two" options={{ href: null }} />
