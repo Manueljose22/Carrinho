@@ -40,12 +40,12 @@ export default function EditShiftScreen() {
       return;
     }
     updateShift(shift.id, { place: place.trim(), date, start, end, capacity, instructions, publishers: shift.publishers, cancelled: shift.cancelled });
-    Alert.alert('Alterações guardadas', 'O turno foi actualizado na escala de demonstração.', [{ text: 'OK', onPress: () => router.replace('/coordenador/turnos') }]);
+    Alert.alert('Alterações guardadas', 'O turno foi actualizado na escala de demonstração.', [{ text: 'OK', onPress: () => router.replace('/coordenador/turnos' as never) }]);
   };
 
   if (!shift) return <SafeAreaView className="flex-1 items-center justify-center bg-slate-50 px-6" edges={['top']}>
     <Text className="text-base font-semibold text-slate-800">Turno não encontrado</Text>
-    <Pressable onPress={() => router.replace('/coordenador/turnos')} className="mt-4 rounded-lg bg-blue-600 px-4 py-3"><Text className="font-semibold text-white">Voltar à escala</Text></Pressable>
+    <Pressable onPress={() => router.replace('/coordenador/turnos' as never)} className="mt-4 rounded-lg bg-blue-600 px-4 py-3"><Text className="font-semibold text-white">Voltar à escala</Text></Pressable>
   </SafeAreaView>;
 
   return <SafeAreaView className="flex-1 bg-slate-50" edges={['top']}>
