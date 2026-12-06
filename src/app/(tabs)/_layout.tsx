@@ -59,7 +59,6 @@ export default function TabLayout() {
           tabBarIcon: ({ color, size }) => <UserCircleIcon size={size} color={String(color)} />,
         }}
       />
-      <Tabs.Screen name="meus-turnos" options={{ title: "Meus turnos", tabBarButton: () => null }} />
     </Tabs>
   );
 }
