@@ -31,7 +31,7 @@ export default function NewShiftScreen() {
       return;
     }
     createShift({ place: place.trim(), date, start, end, capacity, instructions });
-    Alert.alert('Turno criado', 'O turno foi adicionado à escala de demonstração.', [{ text: 'Continuar', onPress: () => router.replace('/coordenador/turnos') }]);
+    Alert.alert('Turno criado', 'O turno foi adicionado à escala de demonstração.', [{ text: 'Continuar', onPress: () => router.replace('/coordenador/turnos' as never) }]);
   };
 
   return <SafeAreaView className="flex-1 bg-slate-50" edges={['top']}>
