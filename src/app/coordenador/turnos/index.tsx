@@ -1,0 +1,138 @@
+import { useMemo, useState } from 'react';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { ArrowLeftIcon, CaretLeftIcon, CaretRightIcon, ClockIcon, MapPinIcon, PlusIcon, UserPlusIcon, PencilSimpleIcon, XCircleIcon } from 'phosphor-react-native';
+import { useShiftStore } from '../../../features/coordenador/turnos-store';
+
+const days = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+const fullDays = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+const months = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
+function mondayOf(date: Date) {
+  const value = new Date(date);
+  value.setHours(0, 0, 0, 0);
+  value.setDate(value.getDate() - ((value.getDay() + 6) % 7));
+  return value;
+}
+function plusDays(date: Date, count: number) {
+  const value = new Date(date);
+  value.setDate(value.getDate() + count);
+  return value;
+}
+function dateKey(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+export default function ManageShiftsScreen() {
+  const router = useRouter();
+  const shifts = useShiftStore((state) => state.shifts);
+  const cancelShift = useShiftStore((state) => state.cancelShift);
+  const [weekOffset, setWeekOffset] = useState(0);
+  const [selectedDay, setSelectedDay] = useState(1);
+  const weekStart = useMemo(() => {
+    const date = mondayOf(new Date());
+    date.setDate(date.getDate() + weekOffset * 7);
+    return date;
+  }, [weekOffset]);
+  const dates = useMemo(() => days.map((_, index) => plusDays(weekStart, index)), [weekStart]);
+  const selectedDate = dates[selectedDay];
+  const dayShifts = shifts.filter((shift) => shift.date === dateKey(selectedDate));
+  const range = `${dates[0].getDate()}–${dates[6].getDate()} ${months[dates[6].getMonth()]}`;
+
+  const manageRegistrations = (shiftId: string, names: string[], capacity: number) => {
+    const actions = names.map((name) => ({ text: `Remover ${name}`, onPress: () => Alert.alert('Inscrição removida', `${name} foi removido deste turno.`) }));
+    if (names.length < capacity) actions.push({ text: 'Adicionar publicador (demonstração)', onPress: () => Alert.alert('Publicador disponível', 'A seleção de publicadores será ligada ao módulo de membros.') });
+    Alert.alert('Gerir inscrições', names.length ? names.join('\n') : 'Ainda não há publicadores inscritos.', [
+      ...actions,
+      { text: 'Fechar', style: 'cancel' },
+    ]);
+  };
+
+  const confirmCancel = (id: string) => Alert.alert('Cancelar turno', 'O turno será marcado como cancelado. Os publicadores inscritos devem ser notificados.', [
+    { text: 'Manter turno', style: 'cancel' },
+    { text: 'Cancelar turno', style: 'destructive', onPress: () => cancelShift(id) },
+  ]);
+
+  return (
+    <SafeAreaView className="flex-1 bg-slate-50" edges={['top']}>
+      <View className="border-b border-slate-200 bg-white px-4 pb-3 pt-2">
+        <View className="mb-3 flex-row items-center">
+          <Pressable onPress={() => router.back()} className="mr-2 h-10 w-10 items-center justify-center rounded-full active:bg-slate-100">
+            <ArrowLeftIcon size={22} color="#0F172A" />
+          </Pressable>
+          <View className="flex-1">
+            <Text className="text-xl font-bold text-slate-900">Gerir turnos</Text>
+            <Text className="mt-1 text-xs font-semibold text-blue-600">{range}</Text>
+          </View>
+          <Pressable onPress={() => router.push('/coordenador/turnos/novo')} className="flex-row items-center gap-1 rounded-lg bg-blue-600 px-3 py-2.5 active:bg-blue-700">
+            <PlusIcon size={18} color="#FFFFFF" weight="bold" />
+            <Text className="text-sm font-semibold text-white">Novo</Text>
+          </Pressable>
+        </View>
+        <View className="mb-2 flex-row items-center justify-between">
+          <Pressable onPress={() => setWeekOffset((v) => v - 1)} className="h-9 w-9 items-center justify-center rounded-full border border-slate-200">
+            <CaretLeftIcon size={18} color="#334155" />
+          </Pressable>
+          <Text className="text-sm font-semibold text-slate-700">{weekOffset === 0 ? 'Esta semana' : weekOffset === 1 ? 'Próxima semana' : weekOffset === -1 ? 'Semana anterior' : 'Semana'}</Text>
+          <Pressable onPress={() => setWeekOffset((v) => v + 1)} className="h-9 w-9 items-center justify-center rounded-full border border-slate-200">
+            <CaretRightIcon size={18} color="#334155" />
+          </Pressable>
+        </View>
+        <View className="flex-row gap-1">
+          {dates.map((date, index) => {
+            const active = index === selectedDay;
+            return <Pressable key={dateKey(date)} onPress={() => setSelectedDay(index)} className={`min-h-[48px] flex-1 items-center justify-center rounded-lg ${active ? 'bg-blue-600' : ''}`}>
+              <Text className={`text-[11px] ${active ? 'text-white' : 'text-slate-500'}`}>{days[index]}</Text>
+              <Text className={`mt-1 text-xs font-semibold ${active ? 'text-white' : 'text-slate-800'}`}>{date.getDate()}</Text>
+            </Pressable>;
+          })}
+        </View>
+      </View>
+
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }} showsVerticalScrollIndicator={false}>
+        <View className="mb-4 flex-row items-center justify-between">
+          <Text className="text-base font-bold text-slate-900">{fullDays[selectedDay]}, {selectedDate.getDate()} {months[selectedDate.getMonth()]}</Text>
+          <Text className="text-xs text-slate-500">{dayShifts.length} turnos</Text>
+        </View>
+        {dayShifts.length ? dayShifts.map((shift) => {
+          const full = shift.publishers.length >= shift.capacity;
+          return <View key={shift.id} className="mb-3 rounded-xl border border-slate-200 bg-white p-4">
+            <View className="flex-row items-center justify-between">
+              <View className="flex-row items-center gap-2">
+                <ClockIcon size={19} color="#2563EB" />
+                <Text className="text-base font-bold text-slate-900">{shift.start}–{shift.end}</Text>
+              </View>
+              <View className={`rounded-full px-2.5 py-1 ${shift.cancelled ? 'bg-red-50' : full ? 'bg-emerald-50' : 'bg-amber-50'}`}>
+                <Text className={`text-xs font-semibold ${shift.cancelled ? 'text-red-700' : full ? 'text-emerald-700' : 'text-amber-800'}`}>{shift.cancelled ? 'Cancelado' : `${shift.publishers.length}/${shift.capacity} inscritos`}</Text>
+              </View>
+            </View>
+            <View className="mt-3 flex-row items-start gap-2">
+              <MapPinIcon size={19} color="#64748B" />
+              <Text className="flex-1 text-sm font-medium text-slate-800">{shift.place}</Text>
+            </View>
+            <Text className="mt-2 text-sm leading-5 text-slate-500">{shift.publishers.length ? shift.publishers.join(', ') : 'Sem publicadores inscritos'}{!shift.cancelled && !full ? ' · Precisa de parceiro' : ''}</Text>
+            <View className="mt-4 flex-row flex-wrap gap-2">
+              {!shift.cancelled && <Pressable onPress={() => manageRegistrations(shift.id, shift.publishers, shift.capacity)} className="min-h-10 flex-row items-center gap-1.5 rounded-lg bg-blue-50 px-3">
+                <UserPlusIcon size={17} color="#2563EB" /><Text className="text-xs font-semibold text-blue-700">Inscrições</Text>
+              </Pressable>}
+              <Pressable onPress={() => router.push(`/coordenador/turnos/${shift.id}`)} className="min-h-10 flex-row items-center gap-1.5 rounded-lg border border-slate-200 px-3">
+                <PencilSimpleIcon size={16} color="#475569" /><Text className="text-xs font-semibold text-slate-700">Editar</Text>
+              </Pressable>
+              {!shift.cancelled && <Pressable onPress={() => confirmCancel(shift.id)} className="min-h-10 flex-row items-center gap-1.5 rounded-lg border border-red-100 px-3">
+                <XCircleIcon size={16} color="#B91C1C" /><Text className="text-xs font-semibold text-red-700">Cancelar</Text>
+              </Pressable>}
+            </View>
+          </View>;
+        }) : <View className="items-center rounded-xl border border-slate-200 bg-white px-6 py-10">
+          <ClockIcon size={32} color="#94A3B8" />
+          <Text className="mt-3 text-base font-semibold text-slate-800">Sem turnos neste dia</Text>
+          <Text className="mt-1 text-center text-sm leading-5 text-slate-500">Crie um turno para preencher a escala.</Text>
+          <Pressable onPress={() => router.push('/coordenador/turnos/novo')} className="mt-4 rounded-lg bg-blue-600 px-4 py-3">
+            <Text className="text-sm font-semibold text-white">Criar turno</Text>
+          </Pressable>
+        </View>}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
