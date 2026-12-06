@@ -1,17 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import {
-  CaretLeftIcon,
-  CaretRightIcon,
-  CheckCircleIcon,
-  ClockIcon,
-  UsersIcon,
-  UserPlusIcon,
-  CalendarBlankIcon,
-  CheckCircleIcon,
-  XCircleIcon,
-} from 'phosphor-react-native';
+import {CaretLeftIcon,CaretRightIcon,ClockIcon,UsersIcon,UserPlusIcon,CalendarBlankIcon,CheckCircleIcon,XCircleIcon,} from 'phosphor-react-native';
 import { colors } from '../../constants/Colors';
 
 type ShiftStatus = 'needsPartner' | 'available' | 'full' | 'cancelled' | 'done';
