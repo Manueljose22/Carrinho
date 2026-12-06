@@ -1,11 +1,5 @@
 import { Tabs } from 'expo-router';
-import {
-  CalendarBlank,
-  House,
-  MapPin,
-  Megaphone,
-  UserCircle,
-} from 'phosphor-react-native';
+import {CalendarBlankIcon,HouseIcon,MapPinIcon,MegaphoneIcon,UserCircleIcon} from 'phosphor-react-native';
 import { colors } from '../../constants/Colors';
 
 export default function TabLayout() {
@@ -34,35 +28,35 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Início',
-          tabBarIcon: ({ color, size }) => <House size={size} color={String(color)} weight="fill" />,
+          tabBarIcon: ({ color, size }) => <HouseIcon size={size} color={String(color)} weight="fill" />,
         }}
       />
       <Tabs.Screen
         name="agenda"
         options={{
           title: 'Escala',
-          tabBarIcon: ({ color, size }) => <CalendarBlank size={size} color={String(color)} />,
+          tabBarIcon: ({ color, size }) => <CalendarBlankIcon size={size} color={String(color)} />,
         }}
       />
       <Tabs.Screen
         name="locais"
         options={{
           title: 'Locais',
-          tabBarIcon: ({ color, size }) => <MapPin size={size} color={String(color)} />,
+          tabBarIcon: ({ color, size }) => <MapPinIcon size={size} color={String(color)} />,
         }}
       />
       <Tabs.Screen
         name="avisos"
         options={{
           title: 'Avisos',
-          tabBarIcon: ({ color, size }) => <Megaphone size={size} color={String(color)} />,
+          tabBarIcon: ({ color, size }) => <MegaphoneIcon size={size} color={String(color)} />,
         }}
       />
       <Tabs.Screen
         name="perfil"
         options={{
           title: 'Perfil',
-          tabBarIcon: ({ color, size }) => <UserCircle size={size} color={String(color)} />,
+          tabBarIcon: ({ color, size }) => <UserCircleIcon size={size} color={String(color)} />,
         }}
       />
       <Tabs.Screen name="two" options={{ href: null }} />

@@ -13,12 +13,18 @@ export const colors = {
 
   success: '#16A34A',
   successContainer: '#DCFCE7',
+  
 
-  warning: '#F59E0B',
+  warningText: '#F59E0B',
   warningContainer: '#FEF3C7',
 
   error: '#DC2626',
   errorContainer: '#FEE2E2',
+   
+  text: '#0F172A',
+  secondary: '#64748B',
+
+ 
 } as const;
 
 export type ColorName = keyof typeof colors;
