@@ -3,8 +3,8 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  ArrowLeftIcon, CalendarXIcon, CheckCircleIcon, CheckCircleFilledIcon,
-  ClockCounterClockwiseIcon, MagnifyingGlassIcon, UserCircleIcon,
+  ArrowLeftIcon, CalendarXIcon, CheckCircleIcon,
+  ClockCounterClockwiseIcon, UserCircleIcon,
 } from 'phosphor-react-native';
 
 type TabKey = 'upcoming' | 'past' | 'cancelled';
