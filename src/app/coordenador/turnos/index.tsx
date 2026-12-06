@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeftIcon, CaretLeftIcon, CaretRightIcon, ClockIcon, MapPinIcon, PlusIcon, UserPlusIcon, PencilSimpleIcon, XCircleIcon } from 'phosphor-react-native';
 import { useShiftStore } from '../../../features/coordenador/turnos-store';
+import { usePublisherStore } from '../../../features/coordenador/publicadores-store';
 
 const days = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 const fullDays = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
@@ -30,6 +31,10 @@ export default function ManageShiftsScreen() {
   const cancelShift = useShiftStore((state) => state.cancelShift);
   const addPublisher = useShiftStore((state) => state.addPublisher);
   const removePublisher = useShiftStore((state) => state.removePublisher);
+  const publishers = usePublisherStore((state) => state.publishers);
+  const [registrationShiftId, setRegistrationShiftId] = useState<string | null>(null);
+  const registrationShift = shifts.find((shift) => shift.id === registrationShiftId) ?? null;
+  const availablePublishers = publishers.filter((publisher) => publisher.active && publisher.role === 'Publicador' && !registrationShift?.publishers.includes(publisher.name));
   const [weekOffset, setWeekOffset] = useState(0);
   const [selectedDay, setSelectedDay] = useState(1);
   const weekStart = useMemo(() => {
@@ -42,14 +47,7 @@ export default function ManageShiftsScreen() {
   const dayShifts = shifts.filter((shift) => shift.date === dateKey(selectedDate));
   const range = `${dates[0].getDate()}–${dates[6].getDate()} ${months[dates[6].getMonth()]}`;
 
-  const manageRegistrations = (shiftId: string, names: string[], capacity: number) => {
-    const actions = names.map((name) => ({ text: `Remover ${name}`, onPress: () => removePublisher(shiftId, name) }));
-    if (names.length < capacity) actions.push({ text: 'Adicionar Ana Silva (demo)', onPress: () => addPublisher(shiftId, 'Ana Silva') });
-    Alert.alert('Gerir inscrições', names.length ? names.join('\n') : 'Ainda não há publicadores inscritos.', [
-      ...actions,
-      { text: 'Fechar', style: 'cancel' },
-    ]);
-  };
+  const manageRegistrations = (shiftId: string) => setRegistrationShiftId(shiftId);
 
   const confirmCancel = (id: string) => Alert.alert('Cancelar turno', 'O turno será marcado como cancelado. Os publicadores inscritos devem ser notificados.', [
     { text: 'Manter turno', style: 'cancel' },
@@ -92,6 +90,35 @@ export default function ManageShiftsScreen() {
         </View>
       </View>
 
+      <Modal visible={!!registrationShift} transparent animationType="slide" onRequestClose={() => setRegistrationShiftId(null)}>
+        <View className="flex-1 justify-end bg-black/40">
+          <View className="max-h-[80%] rounded-t-3xl bg-white px-5 pb-8 pt-5">
+            <View className="mb-4 flex-row items-center justify-between">
+              <View className="flex-1">
+                <Text className="text-lg font-bold text-slate-900">Gerir inscrições</Text>
+                <Text className="mt-1 text-xs text-slate-500">{registrationShift?.publishers.length ?? 0} de {registrationShift?.capacity ?? 0} vagas preenchidas</Text>
+              </View>
+              <Pressable onPress={() => setRegistrationShiftId(null)} className="rounded-lg bg-slate-100 px-3 py-2"><Text className="text-sm font-semibold text-slate-600">Fechar</Text></Pressable>
+            </View>
+            <Text className="mb-2 text-sm font-semibold text-slate-700">Publicadores inscritos</Text>
+            <ScrollView className="max-h-48" showsVerticalScrollIndicator={false}>
+              {registrationShift?.publishers.map((name) => <View key={name} className="mb-2 flex-row items-center justify-between rounded-xl border border-slate-200 p-3">
+                <Text className="flex-1 text-sm font-medium text-slate-800">{name}</Text>
+                <Pressable onPress={() => registrationShiftId && removePublisher(registrationShiftId, name)} className="rounded-lg bg-red-50 px-3 py-2"><Text className="text-xs font-semibold text-red-700">Remover</Text></Pressable>
+              </View>)}
+              {!registrationShift?.publishers.length && <Text className="rounded-xl bg-slate-50 p-3 text-sm text-slate-500">Ainda não há publicadores inscritos.</Text>}
+            </ScrollView>
+            <Text className="mb-2 mt-5 text-sm font-semibold text-slate-700">Adicionar publicador</Text>
+            {registrationShift && registrationShift.publishers.length >= registrationShift.capacity ? <Text className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">Este turno já atingiu a capacidade máxima.</Text> : availablePublishers.length ? <ScrollView className="max-h-52" showsVerticalScrollIndicator={false}>
+              {availablePublishers.map((publisher) => <Pressable key={publisher.id} onPress={() => registrationShiftId && addPublisher(registrationShiftId, publisher.name)} className="mb-2 flex-row items-center justify-between rounded-xl border border-slate-200 p-3 active:bg-blue-50">
+                <View><Text className="text-sm font-semibold text-slate-800">{publisher.name}</Text><Text className="mt-1 text-xs text-slate-500">{publisher.phone}</Text></View>
+                <View className="rounded-lg bg-blue-50 px-3 py-2"><Text className="text-xs font-semibold text-blue-700">Adicionar</Text></View>
+              </Pressable>)}
+            </ScrollView> : <Text className="rounded-xl bg-slate-50 p-3 text-sm text-slate-500">Não há outros publicadores activos disponíveis para este turno.</Text>}
+          </View>
+        </View>
+      </Modal>
+
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }} showsVerticalScrollIndicator={false}>
         <View className="mb-4 flex-row items-center justify-between">
           <Text className="text-base font-bold text-slate-900">{fullDays[selectedDay]}, {selectedDate.getDate()} {months[selectedDate.getMonth()]}</Text>
@@ -115,7 +142,7 @@ export default function ManageShiftsScreen() {
             </View>
             <Text className="mt-2 text-sm leading-5 text-slate-500">{shift.publishers.length ? shift.publishers.join(', ') : 'Sem publicadores inscritos'}{!shift.cancelled && !full ? ' · Precisa de parceiro' : ''}</Text>
             <View className="mt-4 flex-row flex-wrap gap-2">
-              {!shift.cancelled && <Pressable onPress={() => manageRegistrations(shift.id, shift.publishers, shift.capacity)} className="min-h-10 flex-row items-center gap-1.5 rounded-lg bg-blue-50 px-3">
+              {!shift.cancelled && <Pressable onPress={() => manageRegistrations(shift.id)} className="min-h-10 flex-row items-center gap-1.5 rounded-lg bg-blue-50 px-3">
                 <UserPlusIcon size={17} color="#2563EB" /><Text className="text-xs font-semibold text-blue-700">Inscrições</Text>
               </Pressable>}
               <Pressable onPress={() => router.push(`/coordenador/turnos/${shift.id}` as never)} className="min-h-10 flex-row items-center gap-1.5 rounded-lg border border-slate-200 px-3">
