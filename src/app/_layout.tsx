@@ -1,19 +1,11 @@
-import { Stack, ThemeProvider } from 'expo-router';
 import 'react-native-reanimated';
-import "./global.css";
+import '../../global.css';
+import { Stack } from 'expo-router';
 
-
-
-
-function RootLayoutNav() {
-
-
+export default function RootLayout() {
   return (
-    // <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
-      </Stack>
-    </ThemeProvider>
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="(tabs)" />
+    </Stack>
   );
 }
