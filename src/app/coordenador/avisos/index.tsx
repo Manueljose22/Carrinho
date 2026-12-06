@@ -102,7 +102,7 @@ export default function ManageNoticesScreen() {
                     <Text className="text-xs font-semibold text-blue-700">{notice.pinned ? 'Desafixar' : 'Fixar'}</Text>
                   </Pressable>
                 ) : null}
-                <Pressable onPress={() => router.push(`/coordenador/avisos/${notice.id}` as never)} className="min-h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-2">
+                <Pressable onPress={() => router.push({ pathname: '/coordenador/avisos/editar', params: { id: notice.id } } as never)} className="min-h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-2">
                   <Text className="text-xs font-semibold text-slate-700">Editar</Text>
                   <CaretRightIcon size={14} color="#64748B" />
                 </Pressable>
