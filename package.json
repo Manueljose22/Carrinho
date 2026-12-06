@@ -28,7 +28,8 @@
     "react-native-svg": "^15.16.2",
     "react-native-web": "~0.21.4",
     "react-native-worklets": "0.13.0",
-    "zustand": "^5.1.0"
+    "zustand": "^5.1.0",
+    "react-native-maps": "1.29.11"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
