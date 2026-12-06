@@ -59,6 +59,7 @@ export default function TabLayout() {
           tabBarIcon: ({ color, size }) => <UserCircleIcon size={size} color={String(color)} />,
         }}
       />
+      <Tabs.Screen name="meus-turnos" options={{ href: null }} />
       <Tabs.Screen name="two" options={{ href: null }} />
     </Tabs>
   );
