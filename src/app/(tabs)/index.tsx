@@ -14,7 +14,8 @@ import {
 } from 'phosphor-react-native';
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
-import { ScrollView, StatusBar, Text, View, Pressable } from 'react-native';
+import { ScrollView, Text, View, Pressable } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const COLORS = {
