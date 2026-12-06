@@ -13,6 +13,7 @@ import {
   Users,
 } from 'phosphor-react-native';
 import { useRouter } from 'expo-router';
+import type { ReactNode } from 'react';
 import { ScrollView, StatusBar, Text, View, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -64,7 +65,7 @@ function QuickAccessCard({
   subtitle,
   onPress,
 }: {
-  icon: React.ReactNode;
+  icon: ReactNode;
   title: string;
   subtitle: string;
   onPress: () => void;
