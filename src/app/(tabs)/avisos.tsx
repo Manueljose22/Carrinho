@@ -12,12 +12,14 @@ const initialNotices: Notice[] = [
   { id: 'important-1', kind: 'important', label: 'Importante', date: '03 Dez', title: 'Novas publicações para Dezembro', body: 'Já estão disponíveis os novos exemplares na estante da sala de apoio do Salão do Reino.' },
   { id: 'general-1', kind: 'general', label: 'Geral', date: '29 Nov', title: 'Manutenção dos carrinhos', body: 'Caso note alguma roda presa ou capa danificada, informe o coordenador ao devolver o carrinho.' },
 ];
+
 const styles: Record<NoticeKind, { bg: string; fg: string; border?: string }> = {
-  urgent: { bg: '#FEE2E2', fg: '#991B1B', border: '#DC2626 },
+  urgent: { bg: '#FEE2E2', fg: '#991B1B', border: '#DC2626' },
   schedule: { bg: '#FEF3C7', fg: '#92400E' },
   important: { bg: '#EFF6FF', fg: '#1E3A8A' },
   general: { bg: '#F1F5F9', fg: '#0F172A' },
 };
+
 function NoticeIcon({ kind, color }: { kind: NoticeKind; color: string }) {
   if (kind === 'urgent') return <WarningCircleIcon size={15} color={color} weight="fill" />;
   if (kind === 'schedule') return <PushPinIcon size={15} color={color} weight="fill" />;
