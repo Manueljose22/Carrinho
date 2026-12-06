@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {CaretLeftIcon,CaretRightIcon,ClockIcon,UsersIcon,UserPlusIcon,CalendarBlankIcon,CheckCircleIcon,XCircleIcon,} from 'phosphor-react-native';
 import { colors } from '../../constants/Colors';
