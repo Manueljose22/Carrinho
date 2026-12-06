@@ -1,0 +1,72 @@
+import { useEffect, useState } from 'react';
+import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { ArrowLeftIcon } from 'phosphor-react-native';
+import { useShiftStore } from '../../../features/coordenador/turnos-store';
+
+const inputClass = 'rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900';
+
+export default function EditShiftScreen() {
+  const router = useRouter();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const shift = useShiftStore((state) => state.shifts.find((item) => item.id === id));
+  const updateShift = useShiftStore((state) => state.updateShift);
+  const [place, setPlace] = useState('');
+  const [date, setDate] = useState('');
+  const [start, setStart] = useState('');
+  const [end, setEnd] = useState('');
+  const [capacity, setCapacity] = useState<2 | 3>(2);
+  const [instructions, setInstructions] = useState('');
+
+  useEffect(() => {
+    if (!shift) return;
+    setPlace(shift.place);
+    setDate(shift.date);
+    setStart(shift.start);
+    setEnd(shift.end);
+    setCapacity(shift.capacity);
+    setInstructions(shift.instructions);
+  }, [shift]);
+
+  const save = () => {
+    if (!shift) return;
+    if (!place.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(start) || !/^\d{2}:\d{2}$/.test(end)) {
+      Alert.alert('Dados inválidos', 'Verifique o local, a data (AAAA-MM-DD) e os horários (HH:MM).');
+      return;
+    }
+    if (start >= end) {
+      Alert.alert('Horário inválido', 'O término deve ser posterior ao início.');
+      return;
+    }
+    updateShift(shift.id, { place: place.trim(), date, start, end, capacity, instructions, publishers: shift.publishers, cancelled: shift.cancelled });
+    Alert.alert('Alterações guardadas', 'O turno foi actualizado na escala de demonstração.', [{ text: 'OK', onPress: () => router.replace('/coordenador/turnos') }]);
+  };
+
+  if (!shift) return <SafeAreaView className="flex-1 items-center justify-center bg-slate-50 px-6" edges={['top']}>
+    <Text className="text-base font-semibold text-slate-800">Turno não encontrado</Text>
+    <Pressable onPress={() => router.replace('/coordenador/turnos')} className="mt-4 rounded-lg bg-blue-600 px-4 py-3"><Text className="font-semibold text-white">Voltar à escala</Text></Pressable>
+  </SafeAreaView>;
+
+  return <SafeAreaView className="flex-1 bg-slate-50" edges={['top']}>
+    <View className="flex-row items-center border-b border-slate-200 bg-white px-4 py-3">
+      <Pressable onPress={() => router.back()} className="mr-2 h-10 w-10 items-center justify-center rounded-full"><ArrowLeftIcon size={22} color="#0F172A" /></Pressable>
+      <Text className="text-xl font-bold text-slate-900">Editar turno</Text>
+    </View>
+    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 36 }} keyboardShouldPersistTaps="handled">
+      <Text className="mb-2 text-sm font-semibold text-slate-700">Ponto de serviço *</Text>
+      <TextInput value={place} onChangeText={setPlace} className={inputClass} />
+      <Text className="mb-2 mt-4 text-sm font-semibold text-slate-700">Data * (AAAA-MM-DD)</Text>
+      <TextInput value={date} onChangeText={setDate} className={inputClass} />
+      <View className="mt-4 flex-row gap-3">
+        <View className="flex-1"><Text className="mb-2 text-sm font-semibold text-slate-700">Início *</Text><TextInput value={start} onChangeText={setStart} className={inputClass} /></View>
+        <View className="flex-1"><Text className="mb-2 text-sm font-semibold text-slate-700">Término *</Text><TextInput value={end} onChangeText={setEnd} className={inputClass} /></View>
+      </View>
+      <Text className="mb-2 mt-4 text-sm font-semibold text-slate-700">Capacidade</Text>
+      <View className="flex-row gap-2">{([2, 3] as const).map((value) => <Pressable key={value} onPress={() => setCapacity(value)} className={`flex-1 rounded-xl border px-4 py-3 ${capacity === value ? 'border-blue-600 bg-blue-50' : 'border-slate-200 bg-white'}`}><Text className={`text-center text-sm font-semibold ${capacity === value ? 'text-blue-700' : 'text-slate-700'}`}>{value} publicadores</Text></Pressable>)}</View>
+      <Text className="mb-2 mt-4 text-sm font-semibold text-slate-700">Instruções</Text>
+      <TextInput value={instructions} onChangeText={setInstructions} multiline numberOfLines={4} textAlignVertical="top" className={`${inputClass} min-h-24`} />
+      <Pressable onPress={save} className="mt-6 min-h-12 items-center justify-center rounded-xl bg-blue-600 px-4"><Text className="text-sm font-bold text-white">Guardar alterações</Text></Pressable>
+    </ScrollView>
+  </SafeAreaView>;
+}
