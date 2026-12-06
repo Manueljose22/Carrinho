@@ -34,7 +34,7 @@ export default function ProfileScreen() {
   const router = useRouter();
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
 
-  const openCoordinatorArea = () => router.push('/coordenador/index');
+  const openCoordinatorArea = () => router.push('/coordenador');
 
   const openNotificationPreferences = () => Alert.alert(
     'Preferências de notificações',
