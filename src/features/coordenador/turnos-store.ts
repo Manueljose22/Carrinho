@@ -23,6 +23,7 @@ type ShiftStore = {
   createShift: (input: ShiftInput) => void;
   updateShift: (id: string, input: ShiftInput) => void;
   cancelShift: (id: string) => void;
+  reactivateShift: (id: string) => void;
   addPublisher: (id: string, name: string) => void;
   removePublisher: (id: string, name: string) => void;
 };
@@ -39,15 +40,18 @@ export const useShiftStore = create<ShiftStore>((set) => ({
     shifts: [...state.shifts, { ...input, id: `shift-${Date.now()}`, publishers: input.publishers ?? [], cancelled: false }],
   })),
   updateShift: (id, input) => set((state) => ({
-    shifts: state.shifts.map((shift) => shift.id === id ? { ...shift, ...input, id, publishers: input.publishers ?? shift.publishers, cancelled: input.cancelled ?? shift.cancelled } : shift),
+    shifts: state.shifts.map((shift) => shift.id === id && !shift.cancelled ? { ...shift, ...input, id, publishers: input.publishers ?? shift.publishers, cancelled: input.cancelled ?? shift.cancelled } : shift),
   })),
   cancelShift: (id) => set((state) => ({
     shifts: state.shifts.map((shift) => shift.id === id ? { ...shift, cancelled: true } : shift),
   })),
+  reactivateShift: (id) => set((state) => ({
+    shifts: state.shifts.map((shift) => shift.id === id ? { ...shift, cancelled: false } : shift),
+  })),
   addPublisher: (id, name) => set((state) => ({
-    shifts: state.shifts.map((shift) => shift.id === id && !shift.publishers.includes(name) && shift.publishers.length < shift.capacity ? { ...shift, publishers: [...shift.publishers, name] } : shift),
+    shifts: state.shifts.map((shift) => shift.id === id && !shift.cancelled && !shift.publishers.includes(name) && shift.publishers.length < shift.capacity ? { ...shift, publishers: [...shift.publishers, name] } : shift),
   })),
   removePublisher: (id, name) => set((state) => ({
-    shifts: state.shifts.map((shift) => shift.id === id ? { ...shift, publishers: shift.publishers.filter((publisher) => publisher !== name) } : shift),
+    shifts: state.shifts.map((shift) => shift.id === id && !shift.cancelled ? { ...shift, publishers: shift.publishers.filter((publisher) => publisher !== name) } : shift),
   })),
 }));
