@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeftIcon, MagnifyingGlassIcon, UsersThreeIcon, UserPlusIcon, PhoneIcon, CaretRightIcon } from 'phosphor-react-native';
 import { usePublisherStore } from '../../../features/coordenador/publicadores-store';
 import type { Publisher } from '../../../features/coordenador/publicadores-store';
+import { useInviteStore } from '../../../features/coordenador/convites-store';
 
 export default function ManagePublishersScreen() {
   const router = useRouter();
@@ -12,6 +13,7 @@ export default function ManagePublishersScreen() {
   const updateRole = usePublisherStore((state) => state.updateRole);
   const toggleActive = usePublisherStore((state) => state.toggleActive);
   const [search, setSearch] = useState('');
+  const invites = useInviteStore((state) => state.invites);
 
   const filtered = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
@@ -46,7 +48,7 @@ export default function ManagePublishersScreen() {
   };
 
   const activeCount = publishers.filter((publisher) => publisher.active).length;
-  const pendingCount = 2;
+  const pendingCount = invites.filter((invite) => invite.status === 'pending' && new Date(invite.expiresAt).getTime() > Date.now()).length;
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50" edges={['top']}>
