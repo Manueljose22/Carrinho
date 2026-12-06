@@ -34,7 +34,7 @@ export default function EditShiftScreen() {
 
   const save = () => {
     if (!shift) return;
-    if (!place || !/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || !/^\\d{2}:\\d{2}$/.test(start) || !/^\\d{2}:\\d{2}$/.test(end)) {
+    if (!place || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(start) || !/^\d{2}:\d{2}$/.test(end)) {
       Alert.alert('Dados inválidos', 'Seleccione o ponto de serviço e verifique a data (AAAA-MM-DD) e os horários (HH:MM).');
       return;
     }
