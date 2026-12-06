@@ -67,7 +67,7 @@ export default function ManageShiftsScreen() {
             <Text className="text-xl font-bold text-slate-900">Gerir turnos</Text>
             <Text className="mt-1 text-xs font-semibold text-blue-600">{range}</Text>
           </View>
-          <Pressable onPress={() => router.push('/coordenador/turnos/novo')} className="flex-row items-center gap-1 rounded-lg bg-blue-600 px-3 py-2.5 active:bg-blue-700">
+          <Pressable onPress={() => router.push('/coordenador/turnos/novo' as never)} className="flex-row items-center gap-1 rounded-lg bg-blue-600 px-3 py-2.5 active:bg-blue-700">
             <PlusIcon size={18} color="#FFFFFF" weight="bold" />
             <Text className="text-sm font-semibold text-white">Novo</Text>
           </Pressable>
@@ -118,7 +118,7 @@ export default function ManageShiftsScreen() {
               {!shift.cancelled && <Pressable onPress={() => manageRegistrations(shift.id, shift.publishers, shift.capacity)} className="min-h-10 flex-row items-center gap-1.5 rounded-lg bg-blue-50 px-3">
                 <UserPlusIcon size={17} color="#2563EB" /><Text className="text-xs font-semibold text-blue-700">Inscrições</Text>
               </Pressable>}
-              <Pressable onPress={() => router.push(`/coordenador/turnos/${shift.id}`)} className="min-h-10 flex-row items-center gap-1.5 rounded-lg border border-slate-200 px-3">
+              <Pressable onPress={() => router.push(`/coordenador/turnos/${shift.id}` as never)} className="min-h-10 flex-row items-center gap-1.5 rounded-lg border border-slate-200 px-3">
                 <PencilSimpleIcon size={16} color="#475569" /><Text className="text-xs font-semibold text-slate-700">Editar</Text>
               </Pressable>
               {!shift.cancelled && <Pressable onPress={() => confirmCancel(shift.id)} className="min-h-10 flex-row items-center gap-1.5 rounded-lg border border-red-100 px-3">
@@ -130,7 +130,7 @@ export default function ManageShiftsScreen() {
           <ClockIcon size={32} color="#94A3B8" />
           <Text className="mt-3 text-base font-semibold text-slate-800">Sem turnos neste dia</Text>
           <Text className="mt-1 text-center text-sm leading-5 text-slate-500">Crie um turno para preencher a escala.</Text>
-          <Pressable onPress={() => router.push('/coordenador/turnos/novo')} className="mt-4 rounded-lg bg-blue-600 px-4 py-3">
+          <Pressable onPress={() => router.push('/coordenador/turnos/novo' as never)} className="mt-4 rounded-lg bg-blue-600 px-4 py-3">
             <Text className="text-sm font-semibold text-white">Criar turno</Text>
           </Pressable>
         </View>}
