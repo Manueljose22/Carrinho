@@ -29,6 +29,7 @@ export default function ManageShiftsScreen() {
   const router = useRouter();
   const shifts = useShiftStore((state) => state.shifts);
   const cancelShift = useShiftStore((state) => state.cancelShift);
+  const reactivateShift = useShiftStore((state) => state.reactivateShift);
   const addPublisher = useShiftStore((state) => state.addPublisher);
   const removePublisher = useShiftStore((state) => state.removePublisher);
   const publishers = usePublisherStore((state) => state.publishers);
@@ -52,6 +53,11 @@ export default function ManageShiftsScreen() {
   const confirmCancel = (id: string) => Alert.alert('Cancelar turno', 'O turno será marcado como cancelado. Os publicadores inscritos devem ser notificados.', [
     { text: 'Manter turno', style: 'cancel' },
     { text: 'Cancelar turno', style: 'destructive', onPress: () => cancelShift(id) },
+  ]);
+
+  const confirmReactivate = (id: string) => Alert.alert('Reactivar turno', 'O turno voltará a ficar activo na escala. Confirma?', [
+    { text: 'Não', style: 'cancel' },
+    { text: 'Reactivar', onPress: () => reactivateShift(id) },
   ]);
 
   return (
@@ -145,11 +151,13 @@ export default function ManageShiftsScreen() {
               {!shift.cancelled && <Pressable onPress={() => manageRegistrations(shift.id)} className="min-h-10 flex-row items-center gap-1.5 rounded-lg bg-blue-50 px-3">
                 <UserPlusIcon size={17} color="#2563EB" /><Text className="text-xs font-semibold text-blue-700">Inscrições</Text>
               </Pressable>}
-              <Pressable onPress={() => router.push(`/coordenador/turnos/${shift.id}` as never)} className="min-h-10 flex-row items-center gap-1.5 rounded-lg border border-slate-200 px-3">
+              {!shift.cancelled && <Pressable onPress={() => router.push(`/coordenador/turnos/${shift.id}` as never)} className="min-h-10 flex-row items-center gap-1.5 rounded-lg border border-slate-200 px-3">
                 <PencilSimpleIcon size={16} color="#475569" /><Text className="text-xs font-semibold text-slate-700">Editar</Text>
-              </Pressable>
-              {!shift.cancelled && <Pressable onPress={() => confirmCancel(shift.id)} className="min-h-10 flex-row items-center gap-1.5 rounded-lg border border-red-100 px-3">
+              </Pressable>}
+              {!shift.cancelled ? <Pressable onPress={() => confirmCancel(shift.id)} className="min-h-10 flex-row items-center gap-1.5 rounded-lg border border-red-100 px-3">
                 <XCircleIcon size={16} color="#B91C1C" /><Text className="text-xs font-semibold text-red-700">Cancelar</Text>
+              </Pressable> : <Pressable onPress={() => confirmReactivate(shift.id)} className="min-h-10 flex-row items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3">
+                <Text className="text-xs font-semibold text-emerald-700">Reactivar turno</Text>
               </Pressable>}
             </View>
           </View>;
