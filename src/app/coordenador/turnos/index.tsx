@@ -28,6 +28,8 @@ export default function ManageShiftsScreen() {
   const router = useRouter();
   const shifts = useShiftStore((state) => state.shifts);
   const cancelShift = useShiftStore((state) => state.cancelShift);
+  const addPublisher = useShiftStore((state) => state.addPublisher);
+  const removePublisher = useShiftStore((state) => state.removePublisher);
   const [weekOffset, setWeekOffset] = useState(0);
   const [selectedDay, setSelectedDay] = useState(1);
   const weekStart = useMemo(() => {
@@ -41,8 +43,8 @@ export default function ManageShiftsScreen() {
   const range = `${dates[0].getDate()}–${dates[6].getDate()} ${months[dates[6].getMonth()]}`;
 
   const manageRegistrations = (shiftId: string, names: string[], capacity: number) => {
-    const actions = names.map((name) => ({ text: `Remover ${name}`, onPress: () => Alert.alert('Inscrição removida', `${name} foi removido deste turno.`) }));
-    if (names.length < capacity) actions.push({ text: 'Adicionar publicador (demonstração)', onPress: () => Alert.alert('Publicador disponível', 'A seleção de publicadores será ligada ao módulo de membros.') });
+    const actions = names.map((name) => ({ text: `Remover ${name}`, onPress: () => removePublisher(shiftId, name) }));
+    if (names.length < capacity) actions.push({ text: 'Adicionar Ana Silva (demo)', onPress: () => addPublisher(shiftId, 'Ana Silva') });
     Alert.alert('Gerir inscrições', names.length ? names.join('\n') : 'Ainda não há publicadores inscritos.', [
       ...actions,
       { text: 'Fechar', style: 'cancel' },
