@@ -33,7 +33,7 @@ const tools = [
     description: 'Publicar, fixar e arquivar avisos',
     detail: 'Quadro de comunicação',
     icon: MegaphoneIcon,
-    route: '/coordenador/avisos/index',
+    route: '/coordenador/avisos',
   },
 ];
 
