@@ -3,7 +3,8 @@ import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-nativ
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeftIcon, MagnifyingGlassIcon, UsersThreeIcon, UserPlusIcon, PhoneIcon, CaretRightIcon } from 'phosphor-react-native';
-import { Publisher, PublisherRole, usePublisherStore } from '../../../features/coordenador/publicadores-store';
+import { usePublisherStore } from '../../../features/coordenador/publicadores-store';
+import type { Publisher } from '../../../features/coordenador/publicadores-store';
 
 export default function ManagePublishersScreen() {
   const router = useRouter();
