@@ -12,7 +12,7 @@ const tools = [
     description: 'Criar, editar e gerir inscrições',
     detail: '18 turnos esta semana',
     icon: CalendarBlankIcon,
-    route: '/coordenador/turnos',
+    route: '/coordenador/turnos/index',
   },
   {
     title: 'Gerir pontos de serviço',
@@ -113,7 +113,7 @@ export default function CoordinatorDashboardScreen() {
         <View className="mt-3 gap-3">
           <View className="flex-row items-center justify-between">
             <Text className="text-base font-bold text-slate-900">A precisar de parceiro</Text>
-            <Pressable onPress={() => router.push('/coordenador/turnos')} className="flex-row items-center">
+            <Pressable onPress={() => router.push('/coordenador/turnos/index')} className="flex-row items-center">
               <Text className="text-sm font-semibold text-blue-600">Ver todos</Text>
               <CaretRightIcon size={16} color="#2563EB" />
             </Pressable>
@@ -129,7 +129,7 @@ export default function CoordinatorDashboardScreen() {
             <Text className="mt-3 text-base font-semibold text-slate-900">Largo do Kinaxixi</Text>
             <Text className="mt-1 text-sm text-slate-500">João Baptista · Falta 1 parceiro</Text>
             <Pressable
-              onPress={() => router.push('/coordenador/turnos')}
+              onPress={() => router.push('/coordenador/turnos/index')}
               className="mt-4 min-h-11 flex-row items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 active:bg-blue-700"
             >
               <UserPlusIcon size={18} color="#FFFFFF" />
