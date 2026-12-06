@@ -3,7 +3,7 @@ import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  ArchiveBoxIcon, BellRingingIcon, CalendarDotsIcon, CaretRightIcon,
+  BellRingingIcon, CalendarDotsIcon, CaretRightIcon,
   GearIcon, IdentificationCardIcon, SignOutIcon, ShieldCheckIcon,
 } from 'phosphor-react-native';
 import { colors } from '../../constants/Colors';
