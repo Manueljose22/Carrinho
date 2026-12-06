@@ -34,10 +34,7 @@ export default function ProfileScreen() {
   const router = useRouter();
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
 
-  const openCoordinatorArea = () => Alert.alert(
-    'Área do Coordenador',
-    'A gestão de turnos, locais, publicadores e avisos será disponibilizada quando a área de administração estiver implementada.',
-  );
+  const openCoordinatorArea = () => router.push('/coordenador');
 
   const openNotificationPreferences = () => Alert.alert(
     'Preferências de notificações',
