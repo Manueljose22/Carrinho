@@ -9,7 +9,7 @@ import {
   UsersIcon,
   UserPlusIcon,
   CalendarBlankIcon,
-  CheckCircle,
+  CheckCircleIcon,
   XCircleIcon,
 } from 'phosphor-react-native';
 import { colors } from '../../constants/Colors';
@@ -66,7 +66,7 @@ const sampleShifts: Shift[] = [
 const statusInfo: Record<ShiftStatus, { label: string; bg: string; fg: string }> = {
   needsPartner: { label: '1 parceiro necessário', bg: colors.warningContainer, fg: '#92400E' },
   available: { label: 'Disponível', bg: colors.successContainer, fg: '#166534' },
-  full: { label: 'Completo', bg: colors.surfaceSubtle, fg: colors.onSurface ?? '#0F172A' },
+  full: { label: 'Completo', bg: colors.surfaceSubtle, fg: '#0F172A' },
   cancelled: { label: 'Cancelado', bg: colors.errorContainer, fg: '#991B1B' },
   done: { label: 'Concluído', bg: colors.surfaceSubtle, fg: '#64748B' },
 };
@@ -191,7 +191,7 @@ export default function AgendaScreen() {
                 shift.status === 'needsPartner' ? UserPlusIcon :
                 shift.status === 'available' ? CheckCircleIcon :
                 shift.status === 'cancelled' ? XCircleIcon :
-                shift.status === 'done' ? CheckCircle : UsersIcon;
+                shift.status === 'done' ? CheckCircleIcon : UsersIcon;
 
               return (
                 <View key={`${shift.start}-${index}`} className="rounded-xl border border-slate-200 bg-white p-4">
