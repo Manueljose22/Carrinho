@@ -57,7 +57,7 @@ export default function CoordinatorDashboardScreen() {
             <Text className="text-xl font-bold text-slate-900">Área do Coordenador</Text>
           </View>
           <Pressable
-            onPress={() => router.push('/coordenador/turnos/novo')}
+            onPress={() => router.push('/coordenador/turnos/novo' as never)}
             className="h-11 w-11 items-center justify-center rounded-xl bg-blue-600 active:bg-blue-700"
             accessibilityRole="button"
             accessibilityLabel="Criar turno"
