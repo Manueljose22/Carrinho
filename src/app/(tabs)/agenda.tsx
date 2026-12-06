@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useRouter } from 'expo-router';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {CaretLeftIcon,CaretRightIcon,ClockIcon,UsersIcon,UserPlusIcon,CalendarBlankIcon,CheckCircleIcon,XCircleIcon,} from 'phosphor-react-native';
@@ -85,6 +86,7 @@ function formatShortDate(date: Date) {
 }
 
 export default function AgendaScreen() {
+  const router = useRouter();
   const [weekOffset, setWeekOffset] = useState(0);
   const [selectedDay, setSelectedDay] = useState(1);
 
@@ -212,10 +214,7 @@ export default function AgendaScreen() {
 
                   {shift.status !== 'cancelled' && shift.status !== 'done' && (
                     <Pressable
-                      onPress={() => Alert.alert(
-                        actionLabel,
-                        'Os turnos apresentados são dados de demonstração. A inscrição será ligada à escala real quando a integração estiver pronta.',
-                      )}
+                      onPress={() => router.push({ pathname: '/turno/[id]', params: { id: shift.place === 'Largo do Kinaxixi' ? 'kinaxixi' : 'demo' } })}
                       className={`mt-4 min-h-12 items-center justify-center rounded-lg px-4 ${shift.status === 'needsPartner' ? 'bg-blue-600' : shift.status === 'available' ? 'border border-slate-300 bg-white' : 'bg-slate-100'}`}
                     >
                       <Text className={`text-sm font-semibold ${shift.status === 'needsPartner' ? 'text-white' : shift.status === 'available' ? 'text-blue-600' : 'text-slate-700'}`}>
@@ -225,7 +224,7 @@ export default function AgendaScreen() {
                   )}
                   {(shift.status === 'full') && (
                     <Pressable
-                      onPress={() => Alert.alert('Detalhes do turno', 'Os detalhes serão disponibilizados na próxima etapa.')}
+                      onPress={() => router.push({ pathname: '/turno/[id]', params: { id: shift.place === 'Largo do Kinaxixi' ? 'kinaxixi' : 'demo' } })}
                       className="mt-4 min-h-12 items-center justify-center rounded-lg bg-slate-100 px-4"
                     >
                       <Text className="text-sm font-semibold text-slate-700">Ver detalhes</Text>
