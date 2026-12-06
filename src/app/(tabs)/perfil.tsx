@@ -109,7 +109,7 @@ export default function ProfileScreen() {
           <ProfileRow
             icon={<CalendarDotsIcon size={22} color={colors.primary} />}
             title="Meus turnos"
-            onPress={() => router.push('/meus-turnos')}
+            onPress={() => router.push('/(tabs)/meus-turnos')}
             trailing={<View className="rounded-full bg-slate-100 px-2 py-1"><Text className="text-[11px] font-semibold text-slate-800">2</Text></View>}
           />
           <View className="h-px bg-slate-200" />
