@@ -1,48 +1,71 @@
 import { Tabs } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import {
+  CalendarBlank,
+  House,
+  MapPin,
+  Megaphone,
+  UserCircle,
+} from 'phosphor-react-native';
+import { colors } from '../../constants/Colors';
 
 export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: "#e91e63",
-        headerShown:  true,
-      }}>
+        headerShown: false,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: '#94A3B8',
+        tabBarLabelStyle: {
+          fontSize: 10,
+          fontWeight: '600',
+          marginBottom: 3,
+        },
+        tabBarStyle: {
+          height: 64,
+          paddingTop: 7,
+          paddingBottom: 5,
+          borderTopColor: colors.outline,
+          backgroundColor: colors.surface,
+          elevation: 8,
+        },
+      }}
+    >
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Inicío',
-          tabBarIcon: ({ color }) => (
-            <SymbolView
-              name={{
-                ios: 'chevron.left.forwardslash.chevron.right',
-                android: 'code',
-                web: 'code',
-              }}
-              tintColor={color}
-              size={28}
-            />
-          ),
+          title: 'Início',
+          tabBarIcon: ({ color, size }) => <House size={size} color={color} weight="fill" />,
         }}
       />
-      
       <Tabs.Screen
-        name="two"
+        name="agenda"
         options={{
-          title: 'Tab Two',
-          tabBarIcon: ({ color }) => (
-            <SymbolView
-              name={{
-                ios: 'chevron.left.forwardslash.chevron.right',
-                android: 'code',
-                web: 'code',
-              }}
-              tintColor={color}
-              size={28}
-            />
-          ),
+          title: 'Escala',
+          tabBarIcon: ({ color, size }) => <CalendarBlank size={size} color={color} />,
         }}
       />
+      <Tabs.Screen
+        name="locais"
+        options={{
+          title: 'Locais',
+          tabBarIcon: ({ color, size }) => <MapPin size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="avisos"
+        options={{
+          title: 'Avisos',
+          tabBarIcon: ({ color, size }) => <Megaphone size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="perfil"
+        options={{
+          title: 'Perfil',
+          tabBarIcon: ({ color, size }) => <UserCircle size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen name="two" options={{ href: null }} />
     </Tabs>
   );
 }
