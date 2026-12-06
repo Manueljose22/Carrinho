@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, Share, Switch, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Share, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeftIcon, CopyIcon, UserPlusIcon, XCircleIcon } from 'phosphor-react-native';
-import { PublisherRole } from '../../../features/coordenador/publicadores-store';
-import { PublisherInvite, useInviteStore } from '../../../features/coordenador/convites-store';
+import type { PublisherRole } from '../../../features/coordenador/publicadores-store';
+import { useInviteStore } from '../../../features/coordenador/convites-store';
+import type { PublisherInvite } from '../../../features/coordenador/convites-store';
 
 const fieldClass = 'rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900';
 
