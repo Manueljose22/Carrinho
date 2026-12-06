@@ -52,13 +52,16 @@ export default function EditLocationScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50" edges={['top']}>
+      
       <View className="flex-row items-center border-b border-slate-200 bg-white px-4 py-3">
         <Pressable onPress={() => router.back()} className="mr-2 h-10 w-10 items-center justify-center rounded-full">
           <ArrowLeftIcon size={22} color="#0F172A" />
         </Pressable>
         <Text className="text-xl font-bold text-slate-900">Editar ponto de serviço</Text>
       </View>
+
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 36 }} keyboardShouldPersistTaps="handled">
+
         <Text className="mb-2 text-sm font-semibold text-slate-700">Nome do ponto *</Text>
         <TextInput value={name} onChangeText={setName} placeholder="Nome do ponto" className={fieldClass} />
         <Text className="mb-2 mt-4 text-sm font-semibold text-slate-700">Endereço ou referência *</Text>
@@ -66,7 +69,9 @@ export default function EditLocationScreen() {
         <Text className="mb-2 mt-4 text-sm font-semibold text-slate-700">Local de recolha do carrinho *</Text>
         <TextInput value={pickup} onChangeText={setPickup} placeholder="Local de recolha" className={fieldClass} />
         <Text className="mb-2 mt-4 text-sm font-semibold text-slate-700">Instruções (opcional)</Text>
+
         <TextInput value={instructions} onChangeText={setInstructions} placeholder="Orientações adicionais" multiline numberOfLines={4} textAlignVertical="top" className={`${fieldClass} min-h-24`} />
+        
         <View className="mt-5 flex-row items-center justify-between rounded-xl border border-slate-200 bg-white p-4">
           <View className="mr-3 flex-1">
             <Text className="text-sm font-semibold text-slate-800">Ponto activo</Text>
@@ -74,9 +79,11 @@ export default function EditLocationScreen() {
           </View>
           <Switch value={active} onValueChange={setActive} trackColor={{ false: '#CBD5E1', true: '#93C5FD' }} thumbColor={active ? '#2563EB' : '#F8FAFC'} />
         </View>
+
         <Pressable onPress={save} className="mt-6 min-h-12 items-center justify-center rounded-xl bg-blue-600 px-4 active:bg-blue-700">
           <Text className="text-sm font-bold text-white">Guardar alterações</Text>
         </Pressable>
+
       </ScrollView>
     </SafeAreaView>
   );

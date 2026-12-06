@@ -51,6 +51,7 @@ export default function ManageLocationsScreen() {
               <View className="h-11 w-11 items-center justify-center rounded-xl bg-blue-50">
                 <MapPinIcon size={23} color="#2563EB" weight="duotone" />
               </View>
+
               <View className="min-w-0 flex-1">
                 <Text className="text-base font-bold text-slate-900">{location.name}</Text>
                 <Text className="mt-1 text-sm text-slate-500">{location.address}</Text>
@@ -59,20 +60,24 @@ export default function ManageLocationsScreen() {
                 </View>
               </View>
             </View>
+
             <View className="mt-4 rounded-lg bg-slate-50 p-3">
               <Text className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Recolha do carrinho</Text>
               <Text className="mt-1 text-sm font-medium text-slate-700">{location.pickup}</Text>
               {location.instructions ? <Text className="mt-2 text-sm leading-5 text-slate-500">{location.instructions}</Text> : null}
             </View>
+
             <View className="mt-3 flex-row gap-2">
               <Pressable onPress={() => router.push(`/coordenador/locais/${location.id}` as never)} className="min-h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3">
                 <PencilSimpleIcon size={16} color="#475569" />
                 <Text className="text-xs font-semibold text-slate-700">Editar</Text>
               </Pressable>
+
               <Pressable onPress={() => confirmToggle(location.id, location.name, location.active)} className={`min-h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-lg px-3 ${location.active ? 'bg-amber-50' : 'bg-emerald-50'}`}>
                 {location.active ? <PauseCircleIcon size={17} color="#B45309" /> : <PlayCircleIcon size={17} color="#047857" />}
                 <Text className={`text-xs font-semibold ${location.active ? 'text-amber-800' : 'text-emerald-700'}`}>{location.active ? 'Pausar' : 'Activar'}</Text>
               </Pressable>
+
             </View>
           </View>
         ))}
@@ -84,11 +89,14 @@ export default function ManageLocationsScreen() {
             <Text className="mt-1 text-center text-sm text-slate-500">Adicione o primeiro ponto de serviço.</Text>
           </View>
         ) : null}
+
       </ScrollView>
+
       <Pressable onPress={() => router.push('/coordenador/locais/novo' as never)} className="mx-4 mb-3 min-h-12 flex-row items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 active:bg-blue-700">
         <PlusIcon size={19} color="#FFFFFF" weight="bold" />
         <Text className="text-sm font-bold text-white">Adicionar ponto de serviço</Text>
       </Pressable>
+
     </SafeAreaView>
   );
 }
