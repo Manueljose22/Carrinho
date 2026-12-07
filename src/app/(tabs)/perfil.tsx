@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -32,21 +31,8 @@ function ProfileRow({ icon, title, onPress, trailing }: ProfileRowProps) {
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
 
   const openCoordinatorArea = () => router.push('/coordenador');
-
-  const openNotificationPreferences = () => Alert.alert(
-    'Preferências de notificações',
-    'Queres receber notificações sobre alterações de escala e avisos importantes?',
-    [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: notificationsEnabled ? 'Desactivar' : 'Activar',
-        onPress: () => setNotificationsEnabled(value => !value),
-      },
-    ],
-  );
 
   const openSettings = () => Alert.alert(
     'Definições da aplicação',
@@ -113,8 +99,7 @@ export default function ProfileScreen() {
           <ProfileRow
             icon={<BellRingingIcon size={22} color={colors.primary} />}
             title="Preferências de notificações"
-            onPress={openNotificationPreferences}
-            trailing={<Text className="text-xs font-medium text-slate-500">{notificationsEnabled ? 'Activadas' : 'Desactivadas'}</Text>}
+            onPress={() => router.push('/notificacoes')}
           />
           <View className="h-px bg-slate-200" />
           <ProfileRow

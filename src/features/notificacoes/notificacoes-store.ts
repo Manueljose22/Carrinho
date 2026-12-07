@@ -1,0 +1,47 @@
+import { create } from 'zustand';
+import {
+  DEFAULT_NOTIFICATION_PREFERENCES,
+  type NotificationPreferences,
+} from './notificacoes-types';
+import {
+  notificacoesService,
+  type NotificationPermissionState,
+} from './notificacoes-service';
+
+type NotificationStore = {
+  preferences: NotificationPreferences;
+  permission: NotificationPermissionState;
+  permissionLoading: boolean;
+  setPreference: (key: keyof NotificationPreferences, value: boolean) => void;
+  refreshPermission: () => Promise<void>;
+  requestPermission: () => Promise<void>;
+};
+
+export const useNotificationStore = create<NotificationStore>((set) => ({
+  preferences: { ...DEFAULT_NOTIFICATION_PREFERENCES },
+  permission: 'undetermined',
+  permissionLoading: false,
+
+  setPreference: (key, value) => set((state) => ({
+    preferences: { ...state.preferences, [key]: value },
+  })),
+
+  refreshPermission: async () => {
+    try {
+      const permission = await notificacoesService.getPermissionState();
+      set({ permission });
+    } catch {
+      set({ permission: 'undetermined' });
+    }
+  },
+
+  requestPermission: async () => {
+    set({ permissionLoading: true });
+    try {
+      const permission = await notificacoesService.requestPermission();
+      set({ permission });
+    } finally {
+      set({ permissionLoading: false });
+    }
+  },
+}));

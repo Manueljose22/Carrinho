@@ -4,6 +4,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {CaretLeftIcon,CaretRightIcon,ClockIcon,UsersIcon,UserPlusIcon,CalendarBlankIcon,CheckCircleIcon,XCircleIcon,} from 'phosphor-react-native';
 import { colors } from '../../constants/Colors';
+import { EmptyShiftsState } from '../../components/states/InterfaceStates';
 
 type ShiftStatus = 'needsPartner' | 'available' | 'full' | 'cancelled' | 'done';
 
@@ -235,13 +236,10 @@ export default function AgendaScreen() {
             })}
           </View>
         ) : (
-          <View className="items-center rounded-xl border border-slate-200 bg-white px-6 py-10">
-            <CalendarBlankIcon size={32} color="#94A3B8" />
-            <Text className="mt-3 text-base font-semibold text-slate-800">Sem turnos para este dia</Text>
-            <Text className="mt-1 text-center text-sm leading-5 text-slate-500">
-              Quando a escala deste dia estiver publicada, os turnos aparecerão aqui.
-            </Text>
-          </View>
+          <EmptyShiftsState
+            title="Sem turnos disponíveis neste dia"
+            description="Quando a escala deste dia estiver publicada, os turnos aparecerão aqui."
+          />
         )}
       </ScrollView>
     </SafeAreaView>
