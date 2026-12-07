@@ -14,7 +14,7 @@ export default function NewShiftScreen() {
   const createShift = useShiftStore((state) => state.createShift);
   const locations = useLocationStore((state) => state.locations);
   const activeLocations = locations.filter((location) => location.active);
-  const [place, setPlace] = useState('');
+  const [placeId, setPlaceId] = useState('');
   const [date, setDate] = useState(getDefaultShiftDate);
   const [start, setStart] = useState('08:00');
   const [end, setEnd] = useState('10:00');
@@ -22,7 +22,8 @@ export default function NewShiftScreen() {
   const [instructions, setInstructions] = useState('');
 
   const save = () => {
-    if (!place) {
+    const selectedLocation = activeLocations.find((location) => location.id === placeId);
+    if (!selectedLocation) {
       Alert.alert('Ponto de serviço obrigatório', 'Seleccione um dos pontos de serviço activos.');
       return;
     }
@@ -34,7 +35,7 @@ export default function NewShiftScreen() {
       Alert.alert('Horário inválido', 'Use horários válidos no formato HH:MM e indique um término posterior ao início.');
       return;
     }
-    createShift({ place, date, start, end, capacity, instructions });
+    createShift({ placeId: selectedLocation.id, place: selectedLocation.name, date, start, end, capacity, instructions });
     Alert.alert('Turno criado', 'O turno foi adicionado à escala de demonstração.', [{ text: 'Continuar', onPress: () => router.replace('/coordenador/turnos' as never) }]);
   };
 
@@ -46,13 +47,13 @@ export default function NewShiftScreen() {
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 36 }} keyboardShouldPersistTaps="handled">
       <Text className="mb-2 text-sm font-semibold text-slate-700">Ponto de serviço *</Text>
       {activeLocations.length ? <View className="gap-2">
-        {activeLocations.map((location) => <Pressable key={location.id} onPress={() => setPlace(location.name)} className={`flex-row items-center gap-3 rounded-xl border p-3.5 ${place === location.name ? 'border-blue-600 bg-blue-50' : 'border-slate-200 bg-white'}`}>
-          <MapPinIcon size={20} color={place === location.name ? '#2563EB' : '#64748B'} />
+        {activeLocations.map((location) => <Pressable key={location.id} onPress={() => setPlaceId(location.id)} className={`flex-row items-center gap-3 rounded-xl border p-3.5 ${placeId === location.id ? 'border-blue-600 bg-blue-50' : 'border-slate-200 bg-white'}`}>
+          <MapPinIcon size={20} color={placeId === location.id ? '#2563EB' : '#64748B'} />
           <View className="flex-1">
-            <Text className={`text-sm font-semibold ${place === location.name ? 'text-blue-800' : 'text-slate-800'}`}>{location.name}</Text>
+            <Text className={`text-sm font-semibold ${placeId === location.id ? 'text-blue-800' : 'text-slate-800'}`}>{location.name}</Text>
             <Text className="mt-1 text-xs text-slate-500">{location.address}</Text>
           </View>
-          {place === location.name && <Text className="text-xs font-bold text-blue-700">Seleccionado</Text>}
+          {placeId === location.id && <Text className="text-xs font-bold text-blue-700">Seleccionado</Text>}
         </Pressable>)}
       </View> : <Text className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">Não existem pontos de serviço activos. Active um local antes de criar o turno.</Text>}
       <Text className="mb-2 mt-4 text-sm font-semibold text-slate-700">Data * (AAAA-MM-DD)</Text>

@@ -16,7 +16,7 @@ export default function EditShiftScreen() {
   const updateShift = useShiftStore((state) => state.updateShift);
   const locations = useLocationStore((state) => state.locations);
   const activeLocations = locations.filter((location) => location.active);
-  const [place, setPlace] = useState('');
+  const [placeId, setPlaceId] = useState('');
   const [date, setDate] = useState('');
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
@@ -25,25 +25,29 @@ export default function EditShiftScreen() {
 
   useEffect(() => {
     if (!shift) return;
-    setPlace(shift.place);
+    const linkedLocation = shift.placeId
+      ? locations.find((location) => location.id === shift.placeId)
+      : locations.find((location) => location.name === shift.place);
+    setPlaceId(linkedLocation?.id ?? '');
     setDate(shift.date);
     setStart(shift.start);
     setEnd(shift.end);
     setCapacity(shift.capacity);
     setInstructions(shift.instructions);
-  }, [shift]);
+  }, [shift, locations]);
 
   const save = () => {
     if (!shift) return;
-    if (!place || !isValidShiftDate(date)) {
-      Alert.alert('Dados inválidos', 'Seleccione o ponto de serviço e indique uma data real no formato AAAA-MM-DD.');
+    const selectedLocation = activeLocations.find((location) => location.id === placeId);
+    if (!selectedLocation || !isValidShiftDate(date)) {
+      Alert.alert('Dados inválidos', 'Seleccione um ponto de serviço activo e indique uma data real no formato AAAA-MM-DD.');
       return;
     }
     if (!isValidShiftPeriod(start, end)) {
       Alert.alert('Horário inválido', 'Use horários válidos no formato HH:MM e indique um término posterior ao início.');
       return;
     }
-    updateShift(shift.id, { place, date, start, end, capacity, instructions, publishers: shift.publishers, cancelled: shift.cancelled });
+    updateShift(shift.id, { placeId: selectedLocation.id, place: selectedLocation.name, date, start, end, capacity, instructions, publishers: shift.publishers, cancelled: shift.cancelled });
     Alert.alert('Alterações guardadas', 'O turno foi actualizado na escala de demonstração.', [{ text: 'OK', onPress: () => router.replace('/coordenador/turnos' as never) }]);
   };
 
@@ -58,7 +62,7 @@ export default function EditShiftScreen() {
     <Pressable onPress={() => router.replace('/coordenador/turnos' as never)} className="mt-4 rounded-lg bg-blue-600 px-4 py-3"><Text className="font-semibold text-white">Voltar à escala</Text></Pressable>
   </SafeAreaView>;
 
-  const currentLocationInactive = !activeLocations.some((location) => location.name === shift.place) && !activeLocations.some((location) => location.name === place);
+  const currentLocationInactive = !activeLocations.some((location) => location.id === placeId);
 
   return <SafeAreaView className="flex-1 bg-slate-50" edges={['top']}>
     <View className="flex-row items-center border-b border-slate-200 bg-white px-4 py-3">
@@ -67,12 +71,12 @@ export default function EditShiftScreen() {
     </View>
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 36 }} keyboardShouldPersistTaps="handled">
       <Text className="mb-2 text-sm font-semibold text-slate-700">Ponto de serviço *</Text>
-      {currentLocationInactive && <View className="mb-2 rounded-xl border border-amber-200 bg-amber-50 p-3"><Text className="text-xs leading-5 text-amber-800">O local actual não está activo ou ainda não foi cadastrado. Seleccione um ponto activo para o substituir.</Text><Text className="mt-1 text-sm font-semibold text-amber-900">{shift.place}</Text></View>}
+      {currentLocationInactive && <View className="mb-2 rounded-xl border border-amber-200 bg-amber-50 p-3"><Text className="text-xs leading-5 text-amber-800">O local actual está inactivo ou não foi encontrado. Seleccione um ponto activo para o substituir.</Text><Text className="mt-1 text-sm font-semibold text-amber-900">{shift.place}</Text></View>}
       <View className="gap-2">
-        {activeLocations.map((location) => <Pressable key={location.id} onPress={() => setPlace(location.name)} className={`flex-row items-center gap-3 rounded-xl border p-3.5 ${place === location.name ? 'border-blue-600 bg-blue-50' : 'border-slate-200 bg-white'}`}>
-          <MapPinIcon size={20} color={place === location.name ? '#2563EB' : '#64748B'} />
-          <View className="flex-1"><Text className={`text-sm font-semibold ${place === location.name ? 'text-blue-800' : 'text-slate-800'}`}>{location.name}</Text><Text className="mt-1 text-xs text-slate-500">{location.address}</Text></View>
-          {place === location.name && <Text className="text-xs font-bold text-blue-700">Seleccionado</Text>}
+        {activeLocations.map((location) => <Pressable key={location.id} onPress={() => setPlaceId(location.id)} className={`flex-row items-center gap-3 rounded-xl border p-3.5 ${placeId === location.id ? 'border-blue-600 bg-blue-50' : 'border-slate-200 bg-white'}`}>
+          <MapPinIcon size={20} color={placeId === location.id ? '#2563EB' : '#64748B'} />
+          <View className="flex-1"><Text className={`text-sm font-semibold ${placeId === location.id ? 'text-blue-800' : 'text-slate-800'}`}>{location.name}</Text><Text className="mt-1 text-xs text-slate-500">{location.address}</Text></View>
+          {placeId === location.id && <Text className="text-xs font-bold text-blue-700">Seleccionado</Text>}
         </Pressable>)}
       </View>
       <Text className="mb-2 mt-4 text-sm font-semibold text-slate-700">Data * (AAAA-MM-DD)</Text>

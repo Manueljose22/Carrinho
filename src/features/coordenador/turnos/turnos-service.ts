@@ -11,9 +11,9 @@ export interface TurnosService {
 }
 
 const demoShifts: Shift[] = [
-  { id: 'shift-1', date: '2026-12-08', start: '08:00', end: '10:00', place: 'Praça da Independência', publishers: ['Mateus Domingos', 'Ana Paula'], capacity: 2, instructions: '', cancelled: false },
-  { id: 'shift-2', date: '2026-12-08', start: '10:00', end: '12:00', place: 'Largo do Kinaxixi', publishers: ['João Baptista'], capacity: 2, instructions: '', cancelled: false },
-  { id: 'shift-3', date: '2026-12-08', start: '14:00', end: '16:00', place: 'Marginal de Luanda', publishers: [], capacity: 2, instructions: '', cancelled: false },
+  { id: 'shift-1', date: '2026-12-08', start: '08:00', end: '10:00', placeId: 'location-1', place: 'Praça da Independência', publishers: ['Mateus Domingos', 'Ana Paula'], capacity: 2, instructions: '', cancelled: false },
+  { id: 'shift-2', date: '2026-12-08', start: '10:00', end: '12:00', placeId: 'location-2', place: 'Largo do Kinaxixi', publishers: ['João Baptista'], capacity: 2, instructions: '', cancelled: false },
+  { id: 'shift-3', date: '2026-12-08', start: '14:00', end: '16:00', placeId: null, place: 'Marginal de Luanda', publishers: [], capacity: 2, instructions: '', cancelled: false },
 ];
 
 class LocalTurnosService implements TurnosService {

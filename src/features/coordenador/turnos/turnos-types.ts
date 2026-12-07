@@ -3,6 +3,7 @@ export type Shift = {
   date: string;
   start: string;
   end: string;
+  placeId: string | null;
   place: string;
   publishers: string[];
   capacity: 2 | 3;
