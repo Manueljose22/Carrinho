@@ -24,6 +24,7 @@ export function unwrap<D>(
     res: { data: D | null; error: PostgrestError | null }): D {
     
         if (res.error) {
+            
         const msg = FRIENDLY[res.error.code] ?? res.error.message;
         throw new ServiceError(msg, res.error.code);
     }
