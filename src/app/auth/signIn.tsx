@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Alert, Pressable, Text, TextInput, View } from 'react-native';
 import { EyeIcon, EyeSlashIcon } from 'phosphor-react-native';
 import { useRouter } from 'expo-router';
-import { AuthLayout, FieldLabel, PrimaryButton, inputClassName } from '../features/auth/components/AuthLayout';
+import { AuthLayout, FieldLabel, PrimaryButton, inputClassName } from '../../features/auth/components/AuthLayout';
 
 export default function SignInScreen() {
   const router = useRouter();
@@ -72,7 +72,7 @@ export default function SignInScreen() {
       <View className="mt-8 border-t border-slate-200 pt-5">
         <Text className="text-center text-sm text-slate-500">
           Ainda não tem acesso?{' '}
-          <Text onPress={() => router.push('/codigo-convite')} className="font-semibold text-blue-600">
+          <Text onPress={() => router.push('/auth/codigo-convite')} className="font-semibold text-blue-600">
             Usar código de convite
           </Text>
         </Text>

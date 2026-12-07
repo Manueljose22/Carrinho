@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Alert, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { AuthLayout, FieldLabel, PrimaryButton, inputClassName } from '../features/auth/components/AuthLayout';
-import { authService } from '../features/auth/auth-service';
+import { AuthLayout, FieldLabel, PrimaryButton, inputClassName } from '../../features/auth/components/AuthLayout';
+import { authService } from '../../features/auth/auth-service';
 
 export default function ConfigureAccountScreen() {
   const router = useRouter();
@@ -19,7 +19,7 @@ export default function ConfigureAccountScreen() {
   };
 
   return (
-    <AuthLayout backTo="/codigo-convite" step="Passo 2 de 2">
+    <AuthLayout backTo="/auth/codigo-convite" step="Passo 2 de 2">
       <View className="gap-2">
         <Text className="text-2xl font-bold text-slate-900">Completar perfil</Text>
         <Text className="text-sm leading-5 text-slate-500">

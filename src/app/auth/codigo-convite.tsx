@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { CheckCircleIcon } from 'phosphor-react-native';
 import { useRouter } from 'expo-router';
-import { AuthLayout, FieldLabel, PrimaryButton, inputClassName } from '../features/auth/components/AuthLayout';
-import { authService } from '../features/auth/auth-service';
+import { AuthLayout, FieldLabel, PrimaryButton, inputClassName } from '../../features/auth/components/AuthLayout';
+import { authService } from '../../features/auth/auth-service';
 
 export default function InviteCodeScreen() {
   const router = useRouter();
@@ -55,9 +55,9 @@ export default function InviteCodeScreen() {
         <PrimaryButton
           label="Continuar para configuração"
           disabled={!validation.valid}
-          onPress={() => router.push('/configurar-conta')}
+          onPress={() => router.push('/auth/configurar-conta')}
         />
-        <Text onPress={() => router.push('/convite-invalido')} className="py-2 text-center text-xs font-semibold text-slate-500">
+        <Text onPress={() => router.push('/auth/convite-invalido')} className="py-2 text-center text-xs font-semibold text-slate-500">
           Ver estado de convite expirado
         </Text>
       </View>

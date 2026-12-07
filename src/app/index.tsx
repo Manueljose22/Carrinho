@@ -35,10 +35,10 @@ export default function WelcomeScreen() {
         </View>
 
         <View className="mt-8 gap-3">
-          <PrimaryButton label="Tenho um código de convite" onPress={() => router.push('/codigo-convite')} />
+          <PrimaryButton label="Tenho um código de convite" onPress={() => router.push('/auth/codigo-convite')} />
           <View className="overflow-hidden rounded-lg border border-slate-300">
             <Text
-              onPress={() => router.push('/iniciar-sessao')}
+              onPress={() => router.push('/auth/signIn')}
               className="py-3.5 text-center text-sm font-semibold text-blue-600"
             >
               Já tenho conta · Iniciar sessão

@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { LinkBreakIcon, QuestionIcon } from 'phosphor-react-native';
 import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AuthLayout, PrimaryButton } from '../features/auth/components/AuthLayout';
+import { AuthLayout, PrimaryButton } from '../../features/auth/components/AuthLayout';
 
 export default function InvalidInviteScreen() {
   const router = useRouter();
@@ -28,9 +28,9 @@ export default function InvalidInviteScreen() {
         </View>
 
         <View className="mt-8 gap-3">
-          <PrimaryButton label="Tentar outro código" onPress={() => router.replace('/codigo-convite')} />
+          <PrimaryButton label="Tentar outro código" onPress={() => router.replace('/auth/codigo-convite')} />
           <View className="overflow-hidden rounded-lg border border-slate-300">
-            <Text onPress={() => router.replace('/')} className="py-3.5 text-center text-sm font-semibold text-slate-700">
+            <Text onPress={() => router.replace('/auth/signIn')} className="py-3.5 text-center text-sm font-semibold text-slate-700">
               Voltar ao início
             </Text>
           </View>
