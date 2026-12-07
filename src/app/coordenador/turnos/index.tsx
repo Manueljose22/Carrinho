@@ -68,15 +68,18 @@ export default function ManageShiftsScreen() {
           <Pressable onPress={() => router.back()} className="mr-2 h-10 w-10 items-center justify-center rounded-full active:bg-slate-100">
             <ArrowLeftIcon size={22} color="#0F172A" />
           </Pressable>
+
           <View className="flex-1">
             <Text className="text-xl font-bold text-slate-900">Gerir turnos</Text>
             <Text className="mt-1 text-xs font-semibold text-blue-600">{range}</Text>
           </View>
+
           <Pressable onPress={() => router.push('/coordenador/turnos/novo' as never)} className="flex-row items-center gap-1 rounded-lg bg-blue-600 px-3 py-2.5 active:bg-blue-700">
             <PlusIcon size={18} color="#FFFFFF" weight="bold" />
             <Text className="text-sm font-semibold text-white">Novo</Text>
           </Pressable>
         </View>
+
         <View className="mb-2 flex-row items-center justify-between">
           <Pressable onPress={() => setWeekOffset((v) => v - 1)} className="h-9 w-9 items-center justify-center rounded-full border border-slate-200">
             <CaretLeftIcon size={18} color="#334155" />
@@ -86,6 +89,7 @@ export default function ManageShiftsScreen() {
             <CaretRightIcon size={18} color="#334155" />
           </Pressable>
         </View>
+
         <View className="flex-row gap-1">
           {dates.map((date, index) => {
             const active = index === selectedDay;
@@ -131,6 +135,7 @@ export default function ManageShiftsScreen() {
           <Text className="text-base font-bold text-slate-900">{fullDays[selectedDay]}, {selectedDate.getDate()} {months[selectedDate.getMonth()]}</Text>
           <Text className="text-xs text-slate-500">{dayShifts.length} turnos</Text>
         </View>
+
         {dayShifts.length ? dayShifts.map((shift) => {
           const full = shift.publishers.length >= shift.capacity;
           return <View key={shift.id} className="mb-3 rounded-xl border border-slate-200 bg-white p-4">
@@ -143,23 +148,29 @@ export default function ManageShiftsScreen() {
                 <Text className={`text-xs font-semibold ${shift.cancelled ? 'text-red-700' : full ? 'text-emerald-700' : 'text-amber-800'}`}>{shift.cancelled ? 'Cancelado' : `${shift.publishers.length}/${shift.capacity} inscritos`}</Text>
               </View>
             </View>
+
             <View className="mt-3 flex-row items-start gap-2">
               <MapPinIcon size={19} color="#64748B" />
               <Text className="flex-1 text-sm font-medium text-slate-800">{shift.place}</Text>
             </View>
+
             <Text className="mt-2 text-sm leading-5 text-slate-500">{shift.publishers.length ? shift.publishers.join(', ') : 'Sem publicadores inscritos'}{!shift.cancelled && !full ? ' · Precisa de parceiro' : ''}</Text>
+            
             <View className="mt-4 flex-row flex-wrap gap-2">
               {!shift.cancelled && <Pressable onPress={() => manageRegistrations(shift.id)} className="min-h-10 flex-row items-center gap-1.5 rounded-lg bg-blue-50 px-3">
                 <UserPlusIcon size={17} color="#2563EB" /><Text className="text-xs font-semibold text-blue-700">Inscrições</Text>
               </Pressable>}
+
               {!shift.cancelled && <Pressable onPress={() => router.push(`/coordenador/turnos/${shift.id}` as never)} className="min-h-10 flex-row items-center gap-1.5 rounded-lg border border-slate-200 px-3">
                 <PencilSimpleIcon size={16} color="#475569" /><Text className="text-xs font-semibold text-slate-700">Editar</Text>
               </Pressable>}
+
               {!shift.cancelled ? <Pressable onPress={() => confirmCancel(shift.id)} className="min-h-10 flex-row items-center gap-1.5 rounded-lg border border-red-100 px-3">
                 <XCircleIcon size={16} color="#B91C1C" /><Text className="text-xs font-semibold text-red-700">Cancelar</Text>
               </Pressable> : <Pressable onPress={() => confirmReactivate(shift.id)} className="min-h-10 flex-row items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3">
                 <Text className="text-xs font-semibold text-emerald-700">Reactivar turno</Text>
               </Pressable>}
+
             </View>
           </View>;
         }) : <EmptyShiftsState
@@ -167,7 +178,8 @@ export default function ManageShiftsScreen() {
           description="Crie um turno para preencher a escala."
           action={{ label: 'Criar turno', onPress: () => router.push('/coordenador/turnos/novo' as never) }}
         />
-      </ScrollView>
+        }
+      </ ScrollView>
     </SafeAreaView>
   );
 }
