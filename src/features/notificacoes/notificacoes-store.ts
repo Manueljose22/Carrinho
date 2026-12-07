@@ -1,4 +1,6 @@
 import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import Storage from 'expo-sqlite/kv-store';
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   type NotificationPreferences,
@@ -17,31 +19,40 @@ type NotificationStore = {
   requestPermission: () => Promise<void>;
 };
 
-export const useNotificationStore = create<NotificationStore>((set) => ({
-  preferences: { ...DEFAULT_NOTIFICATION_PREFERENCES },
-  permission: 'undetermined',
-  permissionLoading: false,
+export const useNotificationStore = create<NotificationStore>()(
+  persist(
+    (set) => ({
+      preferences: { ...DEFAULT_NOTIFICATION_PREFERENCES },
+      permission: 'undetermined',
+      permissionLoading: false,
 
-  setPreference: (key, value) => set((state) => ({
-    preferences: { ...state.preferences, [key]: value },
-  })),
+      setPreference: (key, value) => set((state) => ({
+        preferences: { ...state.preferences, [key]: value },
+      })),
 
-  refreshPermission: async () => {
-    try {
-      const permission = await notificacoesService.getPermissionState();
-      set({ permission });
-    } catch {
-      set({ permission: 'undetermined' });
-    }
-  },
+      refreshPermission: async () => {
+        try {
+          const permission = await notificacoesService.getPermissionState();
+          set({ permission });
+        } catch {
+          set({ permission: 'undetermined' });
+        }
+      },
 
-  requestPermission: async () => {
-    set({ permissionLoading: true });
-    try {
-      const permission = await notificacoesService.requestPermission();
-      set({ permission });
-    } finally {
-      set({ permissionLoading: false });
-    }
-  },
-}));
+      requestPermission: async () => {
+        set({ permissionLoading: true });
+        try {
+          const permission = await notificacoesService.requestPermission();
+          set({ permission });
+        } finally {
+          set({ permissionLoading: false });
+        }
+      },
+    }),
+    {
+      name: 'carrinho-notification-preferences',
+      storage: createJSONStorage(() => Storage),
+      partialize: (state) => ({ preferences: state.preferences }),
+    },
+  ),
+);

@@ -165,7 +165,7 @@ export default function NotificationsScreen() {
             />
           </View>
           <Text className="text-xs leading-4 text-slate-500">
-            As preferências são locais nesta versão de demonstração. A sincronização com a conta será ligada ao backend.
+            As suas preferências ficam guardadas neste dispositivo. A sincronização com a conta será disponibilizada quando o backend estiver ligado.
           </Text>
         </View>
 
