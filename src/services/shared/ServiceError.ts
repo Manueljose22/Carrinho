@@ -1,6 +1,7 @@
+import { supabase } from '@/src/lib/supabase';
+import { Database } from '@/src/types/database.types';
 import type { PostgrestError } from '@supabase/supabase-js';
-import { supabase } from '../lib/supabase';
-import type { Database } from '../types/database.types';
+
 
 type T = Database['public']['Tables'];
 export type Row<K extends keyof T> = T[K]['Row'];
