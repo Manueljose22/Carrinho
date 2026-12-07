@@ -4,6 +4,7 @@ import MapView, { Marker } from 'react-native-maps';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { MapPinIcon, MagnifyingGlassIcon, NavigationArrowIcon, PackageIcon, ListBulletsIcon, MapTrifoldIcon } from 'phosphor-react-native';
+import { EmptyState } from '../../components/states/InterfaceStates';
 
 type ServicePoint = {
   id: string;
@@ -221,11 +222,11 @@ export default function ServicePointsScreen() {
           ))}
 
           {filteredPoints.length === 0 && (
-            <View className="items-center rounded-xl border border-slate-200 bg-white px-6 py-10">
-              <MapPinIcon size={30} color="#94A3B8" />
-              <Text className="mt-3 text-base font-semibold text-slate-800">Nenhum local encontrado</Text>
-              <Text className="mt-1 text-center text-sm leading-5 text-slate-500">Experimente pesquisar por outro nome ou referência.</Text>
-            </View>
+            <EmptyState
+              title="Nenhum local encontrado"
+              description="Experimente pesquisar por outro nome ou referência."
+              icon={<MapPinIcon size={27} color="#2563EB" />}
+            />
           )}
         </ScrollView>
       )}

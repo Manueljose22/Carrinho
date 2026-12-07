@@ -39,19 +39,21 @@ export function ShiftSkeleton() {
   );
 }
 
-export function EmptyShiftsState({
-  title = 'Sem turnos disponíveis neste dia',
-  description = 'Todos os turnos deste dia já estão completos ou não há serviço agendado.',
+export function EmptyState({
+  title,
+  description,
+  icon,
   action,
 }: {
-  title?: string;
-  description?: string;
+  title: string;
+  description: string;
+  icon?: ReactNode;
   action?: { label: string; onPress: () => void };
 }) {
   return (
     <View className="items-center gap-3 rounded-xl border border-slate-200 bg-white px-6 py-8">
       <View className="h-12 w-12 items-center justify-center rounded-full bg-blue-50">
-        <CalendarCheckIcon size={27} color="#2563EB" />
+        {icon ?? <CalendarCheckIcon size={27} color="#2563EB" />}
       </View>
       <View className="items-center">
         <Text className="text-center text-base font-semibold text-slate-900">{title}</Text>
@@ -63,6 +65,25 @@ export function EmptyShiftsState({
         </Pressable>
       ) : null}
     </View>
+  );
+}
+
+export function EmptyShiftsState({
+  title = 'Sem turnos disponíveis neste dia',
+  description = 'Todos os turnos deste dia já estão completos ou não há serviço agendado.',
+  action,
+}: {
+  title?: string;
+  description?: string;
+  action?: { label: string; onPress: () => void };
+}) {
+  return (
+    <EmptyState
+      title={title}
+      description={description}
+      action={action}
+      icon={<CalendarCheckIcon size={27} color="#2563EB" />}
+    />
   );
 }
 

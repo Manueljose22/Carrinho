@@ -3,6 +3,7 @@ import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArchiveIcon, CheckIcon, CheckCircleIcon, InfoIcon, NewspaperIcon, PushPinIcon, WarningCircleIcon } from 'phosphor-react-native';
 import { useNoticeStore, type Notice, type NoticeCategory } from '../../features/coordenador/avisos/avisos-store';
+import { EmptyState } from '../../components/states/InterfaceStates';
 
 const styles: Record<NoticeCategory, { bg: string; fg: string }> = {
   Urgente: { bg: '#FEE2E2', fg: '#991B1B' },
@@ -102,11 +103,11 @@ export default function NoticesScreen() {
         {pinned.length > 0 ? <View className="gap-3"><Text className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Fixados no topo</Text>{pinned.map(renderNotice)}</View> : null}
         {recent.length > 0 ? <View className="gap-3"><Text className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{showArchived ? 'Avisos arquivados' : 'Recentes'}</Text>{recent.map(renderNotice)}</View> : null}
         {visible.length === 0 ? (
-          <View className="items-center rounded-xl border border-slate-200 bg-white px-6 py-10">
-            <ArchiveIcon size={30} color="#94A3B8" />
-            <Text className="mt-3 text-base font-semibold text-slate-800">{showArchived ? 'Ainda não há avisos arquivados' : 'Sem avisos publicados'}</Text>
-            <Text className="mt-1 text-center text-sm leading-5 text-slate-500">Os avisos publicados pelo coordenador aparecerão aqui.</Text>
-          </View>
+          <EmptyState
+            title={showArchived ? 'Ainda não há avisos arquivados' : 'Sem avisos publicados'}
+            description="Os avisos publicados pelo coordenador aparecerão aqui."
+            icon={<ArchiveIcon size={27} color="#2563EB" />}
+          />
         ) : null}
       </ScrollView>
     </SafeAreaView>

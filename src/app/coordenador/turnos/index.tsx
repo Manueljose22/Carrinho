@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeftIcon, CaretLeftIcon, CaretRightIcon, ClockIcon, MapPinIcon, PlusIcon, UserPlusIcon, PencilSimpleIcon, XCircleIcon } from 'phosphor-react-native';
 import { useShiftStore } from '../../../features/coordenador/turnos/turnos-store';
 import { usePublisherStore } from '../../../features/coordenador/publicadores/publicadores-store';
+import { EmptyShiftsState } from '../../../components/states/InterfaceStates';
 
 const days = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 const fullDays = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
@@ -161,14 +162,11 @@ export default function ManageShiftsScreen() {
               </Pressable>}
             </View>
           </View>;
-        }) : <View className="items-center rounded-xl border border-slate-200 bg-white px-6 py-10">
-          <ClockIcon size={32} color="#94A3B8" />
-          <Text className="mt-3 text-base font-semibold text-slate-800">Sem turnos neste dia</Text>
-          <Text className="mt-1 text-center text-sm leading-5 text-slate-500">Crie um turno para preencher a escala.</Text>
-          <Pressable onPress={() => router.push('/coordenador/turnos/novo' as never)} className="mt-4 rounded-lg bg-blue-600 px-4 py-3">
-            <Text className="text-sm font-semibold text-white">Criar turno</Text>
-          </Pressable>
-        </View>}
+        }) : <EmptyShiftsState
+          title="Sem turnos neste dia"
+          description="Crie um turno para preencher a escala."
+          action={{ label: 'Criar turno', onPress: () => router.push('/coordenador/turnos/novo' as never) }}
+        />
       </ScrollView>
     </SafeAreaView>
   );
