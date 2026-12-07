@@ -1,5 +1,5 @@
 import * as Crypto from 'expo-crypto';
-import { getMyContext, ServiceError, unwrap } from '../shared/ServiceError';
+import { getMyContext, Row, ServiceError, unwrap } from '../shared/ServiceError';
 import { supabase } from '@/src/lib/supabase';
 
 const toHex = (bytes: Uint8Array) =>
