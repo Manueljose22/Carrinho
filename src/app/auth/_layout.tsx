@@ -6,9 +6,9 @@ export default function RootLayout() {
   return (
     <Stack  screenOptions={{ headerShown: false }}>
       <Stack.Screen name="signIn" />
-      <Stack.Screen name="invite-code" />
-      <Stack.Screen name="setup-account" />
-      <Stack.Screen name="invalid-invite" />
+      <Stack.Screen name="codigo-convite" />
+      <Stack.Screen name="configurar-conta" />
+      <Stack.Screen name="convite-invalido" />
     </Stack>
   );
 }
