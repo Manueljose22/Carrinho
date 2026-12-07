@@ -1,44 +1,82 @@
+import { useMemo } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ArrowLeftIcon, CalendarBlankIcon, MapPinIcon, UsersThreeIcon,
-  MegaphoneIcon, PlusIcon, CaretRightIcon, UserPlusIcon,
+  MegaphoneIcon, PlusIcon, CaretRightIcon, UserPlusIcon, ClockIcon,
 } from 'phosphor-react-native';
+import { useShiftStore } from '../../features/coordenador/turnos-store';
+import { useLocationStore } from '../../features/coordenador/locais-store';
+import { usePublisherStore } from '../../features/coordenador/publicadores-store';
+import { useInviteStore } from '../../features/coordenador/convites-store';
 
 const tools = [
   {
     title: 'Gerir turnos',
     description: 'Criar, editar e gerir inscrições',
-    detail: '18 turnos esta semana',
     icon: CalendarBlankIcon,
     route: '/coordenador/turnos',
   },
   {
     title: 'Gerir pontos de serviço',
     description: 'Locais e pontos de recolha',
-    detail: '5 pontos activos',
     icon: MapPinIcon,
     route: '/coordenador/locais',
   },
   {
     title: 'Gerir publicadores',
     description: 'Membros, funções e convites',
-    detail: '32 activos · 2 convites pendentes',
     icon: UsersThreeIcon,
     route: '/coordenador/publicadores',
   },
   {
     title: 'Gerir avisos',
     description: 'Publicar, fixar e arquivar avisos',
-    detail: 'Quadro de comunicação',
     icon: MegaphoneIcon,
     route: '/coordenador/avisos',
   },
 ];
 
+function mondayOf(date: Date) {
+  const value = new Date(date);
+  value.setHours(0, 0, 0, 0);
+  value.setDate(value.getDate() - ((value.getDay() + 6) % 7));
+  return value;
+}
+
+function dateKey(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+function formatShiftDate(value: string) {
+  const [year, month, day] = value.split('-');
+  return day && month ? `${day}/${month}` : value;
+}
+
 export default function CoordinatorDashboardScreen() {
   const router = useRouter();
+  const shifts = useShiftStore((state) => state.shifts);
+  const locations = useLocationStore((state) => state.locations);
+  const publishers = usePublisherStore((state) => state.publishers);
+  const invites = useInviteStore((state) => state.invites);
+
+  const weekShifts = useMemo(() => {
+    const start = mondayOf(new Date());
+    const end = new Date(start);
+    end.setDate(end.getDate() + 7);
+    const startKey = dateKey(start);
+    const endKey = dateKey(end);
+    return shifts.filter((shift) => !shift.cancelled && shift.date >= startKey && shift.date < endKey);
+  }, [shifts]);
+
+  const completeShifts = weekShifts.filter((shift) => shift.publishers.length === 2).length;
+  const needingPartner = weekShifts
+    .filter((shift) => shift.publishers.length < shift.capacity)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
+  const activeLocations = locations.filter((location) => location.active).length;
+  const activePublishers = publishers.filter((publisher) => publisher.active).length;
+  const pendingInvites = invites.filter((invite) => invite.status === 'pending' && new Date(invite.expiresAt).getTime() > Date.now()).length;
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50" edges={['top']}>
@@ -66,17 +104,17 @@ export default function CoordinatorDashboardScreen() {
           </Pressable>
         </View>
 
-        <View className="flex-row gap-3">
+        <View className="flex-row gap-2">
           <View className="flex-1 rounded-xl bg-blue-50 p-3">
-            <Text className="text-2xl font-bold text-blue-900">18</Text>
+            <Text className="text-2xl font-bold text-blue-900">{weekShifts.length}</Text>
             <Text className="mt-1 text-xs text-blue-900">Turnos esta semana</Text>
           </View>
-          <View className="flex-1 rounded-xl bg-white p-3 border border-slate-200">
-            <Text className="text-2xl font-bold text-slate-900">14</Text>
+          <View className="flex-1 rounded-xl border border-slate-200 bg-white p-3">
+            <Text className="text-2xl font-bold text-slate-900">{completeShifts}</Text>
             <Text className="mt-1 text-xs text-slate-500">Com 2 publicadores</Text>
           </View>
           <View className="flex-1 rounded-xl bg-amber-50 p-3">
-            <Text className="text-2xl font-bold text-amber-800">3</Text>
+            <Text className="text-2xl font-bold text-amber-800">{needingPartner.length}</Text>
             <Text className="mt-1 text-xs text-amber-800">Precisam parceiro</Text>
           </View>
         </View>
@@ -91,6 +129,12 @@ export default function CoordinatorDashboardScreen() {
 
         {tools.map((item) => {
           const Icon = item.icon;
+          let detail = '';
+          if (item.title === 'Gerir turnos') detail = `${weekShifts.length} turnos esta semana`;
+          if (item.title === 'Gerir pontos de serviço') detail = `${activeLocations} pontos activos`;
+          if (item.title === 'Gerir publicadores') detail = `${activePublishers} activos · ${pendingInvites} convites pendentes`;
+          if (item.title === 'Gerir avisos') detail = 'Quadro de comunicação';
+
           return (
             <Pressable
               key={item.title}
@@ -103,7 +147,7 @@ export default function CoordinatorDashboardScreen() {
               <View className="min-w-0 flex-1">
                 <Text className="text-base font-semibold text-slate-900">{item.title}</Text>
                 <Text className="mt-1 text-sm text-slate-500">{item.description}</Text>
-                <Text className="mt-1 text-xs font-medium text-blue-700">{item.detail}</Text>
+                <Text className="mt-1 text-xs font-medium text-blue-700">{detail}</Text>
               </View>
               <CaretRightIcon size={20} color="#94A3B8" />
             </Pressable>
@@ -113,29 +157,37 @@ export default function CoordinatorDashboardScreen() {
         <View className="mt-3 gap-3">
           <View className="flex-row items-center justify-between">
             <Text className="text-base font-bold text-slate-900">A precisar de parceiro</Text>
-            <Pressable onPress={() => router.push('/coordenador/turnos/index')} className="flex-row items-center">
+            <Pressable onPress={() => router.push('/coordenador/turnos' as never)} className="flex-row items-center">
               <Text className="text-sm font-semibold text-blue-600">Ver todos</Text>
               <CaretRightIcon size={16} color="#2563EB" />
             </Pressable>
           </View>
 
-          <View className="rounded-xl border border-amber-200 bg-white p-4">
-            <View className="flex-row items-center justify-between">
-              <View className="rounded-full bg-amber-50 px-2.5 py-1">
-                <Text className="text-xs font-semibold text-amber-800">Hoje · 10:00–12:00</Text>
+          {needingPartner.length ? needingPartner.slice(0, 4).map((shift) => (
+            <View key={shift.id} className="rounded-xl border border-amber-200 bg-white p-4">
+              <View className="flex-row items-center justify-between gap-2">
+                <View className="rounded-full bg-amber-50 px-2.5 py-1">
+                  <Text className="text-xs font-semibold text-amber-800">{formatShiftDate(shift.date)} · {shift.start}–{shift.end}</Text>
+                </View>
+                <Text className="text-xs font-semibold text-amber-800">{shift.publishers.length}/{shift.capacity} inscritos</Text>
               </View>
-              <Text className="text-xs font-semibold text-amber-800">1/2 inscritos</Text>
+              <Text className="mt-3 text-base font-semibold text-slate-900">{shift.place}</Text>
+              <Text className="mt-1 text-sm text-slate-500">{shift.publishers.length ? shift.publishers.join(', ') : 'Ainda sem publicadores'} · Falta{shift.capacity - shift.publishers.length > 1 ? 'm' : ''} {shift.capacity - shift.publishers.length} parceiro{shift.capacity - shift.publishers.length > 1 ? 's' : ''}</Text>
+              <Pressable
+                onPress={() => router.push('/coordenador/turnos' as never)}
+                className="mt-4 min-h-11 flex-row items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 active:bg-blue-700"
+              >
+                <UserPlusIcon size={18} color="#FFFFFF" />
+                <Text className="text-sm font-semibold text-white">Gerir inscrições</Text>
+              </Pressable>
             </View>
-            <Text className="mt-3 text-base font-semibold text-slate-900">Largo do Kinaxixi</Text>
-            <Text className="mt-1 text-sm text-slate-500">João Baptista · Falta 1 parceiro</Text>
-            <Pressable
-              onPress={() => router.push('/coordenador/turnos/index')}
-              className="mt-4 min-h-11 flex-row items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 active:bg-blue-700"
-            >
-              <UserPlusIcon size={18} color="#FFFFFF" />
-              <Text className="text-sm font-semibold text-white">Gerir inscrições</Text>
-            </Pressable>
-          </View>
+          )) : (
+            <View className="items-center rounded-xl border border-slate-200 bg-white px-5 py-7">
+              <ClockIcon size={28} color="#94A3B8" />
+              <Text className="mt-2 text-sm font-semibold text-slate-800">Todos os turnos estão preenchidos</Text>
+              <Text className="mt-1 text-center text-xs text-slate-500">Não há turnos a precisar de publicadores nesta semana.</Text>
+            </View>
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>
