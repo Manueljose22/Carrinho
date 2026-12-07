@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { PublisherRole } from './publicadores-store';
+import type { PublisherRole } from '../publicadores/publicadores-store';
 
 export type InviteStatus = 'pending' | 'accepted' | 'expired' | 'cancelled';
 

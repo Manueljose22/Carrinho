@@ -3,8 +3,8 @@ import { Alert, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeftIcon, CaretLeftIcon, CaretRightIcon, ClockIcon, MapPinIcon, PlusIcon, UserPlusIcon, PencilSimpleIcon, XCircleIcon } from 'phosphor-react-native';
-import { useShiftStore } from '../../../features/coordenador/turnos-store';
-import { usePublisherStore } from '../../../features/coordenador/publicadores-store';
+import { useShiftStore } from '../../../features/coordenador/turnos/turnos-store';
+import { usePublisherStore } from '../../../features/coordenador/publicadores/publicadores-store';
 
 const days = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 const fullDays = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];

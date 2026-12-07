@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { Shift, ShiftInput } from './turnos-types';
 import { turnosService } from './turnos-service';
-import { useNoticeStore } from './avisos-store';
+import { useNoticeStore } from '../avisos/avisos-store';
 
 type ShiftStore = {
   shifts: Shift[];

@@ -3,7 +3,7 @@ import { ArrowLeftIcon } from 'phosphor-react-native';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocationStore } from '../../../features/coordenador/locais-store';
+import { useLocationStore } from '../../../features/coordenador/locais/locais-store';
 
 const fieldClass = 'rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900';
 

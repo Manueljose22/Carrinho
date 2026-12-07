@@ -3,7 +3,7 @@ import { Alert, Pressable, ScrollView, Switch, Text, TextInput, View } from 'rea
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeftIcon } from 'phosphor-react-native';
-import { useNoticeStore, type NoticeCategory } from '../../../features/coordenador/avisos-store';
+import { useNoticeStore, type NoticeCategory } from '../../../features/coordenador/avisos/avisos-store';
 
 const fieldClass = 'rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900';
 const categories: NoticeCategory[] = ['Geral', 'Alteração de escala', 'Importante', 'Urgente'];

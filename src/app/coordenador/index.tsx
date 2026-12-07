@@ -6,10 +6,10 @@ import {
   ArrowLeftIcon, CalendarBlankIcon, MapPinIcon, UsersThreeIcon,
   MegaphoneIcon, PlusIcon, CaretRightIcon, UserPlusIcon, ClockIcon,
 } from 'phosphor-react-native';
-import { useShiftStore } from '../../features/coordenador/turnos-store';
-import { useLocationStore } from '../../features/coordenador/locais-store';
-import { usePublisherStore } from '../../features/coordenador/publicadores-store';
-import { useInviteStore } from '../../features/coordenador/convites-store';
+import { useShiftStore } from '../../features/coordenador/turnos/turnos-store';
+import { useLocationStore } from '../../features/coordenador/locais/locais-store';
+import { usePublisherStore } from '../../features/coordenador/publicadores/publicadores-store';
+import { useInviteStore } from '../../features/coordenador/convites/convites-store';
 
 const tools = [
   {

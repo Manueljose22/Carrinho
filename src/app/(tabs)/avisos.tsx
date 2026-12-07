@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArchiveIcon, CheckIcon, CheckCircleIcon, InfoIcon, NewspaperIcon, PushPinIcon, WarningCircleIcon } from 'phosphor-react-native';
-import { useNoticeStore, type Notice, type NoticeCategory } from '../../features/coordenador/avisos-store';
+import { useNoticeStore, type Notice, type NoticeCategory } from '../../features/coordenador/avisos/avisos-store';
 
 const styles: Record<NoticeCategory, { bg: string; fg: string }> = {
   Urgente: { bg: '#FEE2E2', fg: '#991B1B' },
