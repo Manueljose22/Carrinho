@@ -75,7 +75,7 @@ export default function CoordinatorDashboardScreen() {
     .filter((shift) => shift.publishers.length < shift.capacity)
     .sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
   const activeLocations = locations.filter((location) => location.active).length;
-  const activePublishers = publishers.filter((publisher) => publisher.active).length;
+  const activePublishers = publishers.filter((publisher) => publisher.active && publisher.role === 'Publicador').length;
   const pendingInvites = invites.filter((invite) => invite.status === 'pending' && new Date(invite.expiresAt).getTime() > Date.now()).length;
 
   return (
