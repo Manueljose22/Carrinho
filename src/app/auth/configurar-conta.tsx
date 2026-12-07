@@ -16,6 +16,7 @@ export default function ConfigureAccountScreen() {
       return;
     }
     Alert.alert('Registo ainda não disponível', 'Os dados estão preenchidos. A criação da conta será activada quando a API estiver ligada.');
+    router.replace('/(tabs)')
   };
 
   return (
