@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ArrowLeftIcon, LockKeyIcon, ShoppingCartIcon } from 'phosphor-react-native';
 
@@ -54,9 +54,11 @@ export function AuthLayout({
 
 export function AuthBrand() {
   return (
-    <View className="mb-7 h-16 w-16 items-center justify-center rounded-2xl bg-blue-600">
-      <ShoppingCartIcon size={34} color="#FFFFFF" weight="fill" />
+
+    <View className="mb-3 h-20 w-14" >
+      <Image source={require('../../../assets/images/icon.png')} className=" w-full h-full" />
     </View>
+
   );
 }
 
