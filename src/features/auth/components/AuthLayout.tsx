@@ -55,8 +55,8 @@ export function AuthLayout({
 export function AuthBrand() {
   return (
 
-    <View className="mb-3 h-20 w-14" >
-      <Image source={require('../../../assets/images/icon.png')} className=" w-full h-full" />
+    <View className="mb-3 justify-center items-center" >
+      <Image source={require('../../../assets/images/icon.png')} className=" h-44 w-44" />
     </View>
 
   );
