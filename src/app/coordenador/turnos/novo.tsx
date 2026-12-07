@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeftIcon, MapPinIcon } from 'phosphor-react-native';
 import { useShiftStore } from '../../../features/coordenador/turnos/turnos-store';
 import { useLocationStore } from '../../../features/coordenador/locais/locais-store';
+import { getDefaultShiftDate, isValidShiftDate, isValidShiftPeriod } from '../../../features/coordenador/turnos/turnos-validation';
 
 const fieldClass = 'rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900';
 
@@ -14,7 +15,7 @@ export default function NewShiftScreen() {
   const locations = useLocationStore((state) => state.locations);
   const activeLocations = locations.filter((location) => location.active);
   const [place, setPlace] = useState('');
-  const [date, setDate] = useState('2026-12-08');
+  const [date, setDate] = useState(getDefaultShiftDate);
   const [start, setStart] = useState('08:00');
   const [end, setEnd] = useState('10:00');
   const [capacity, setCapacity] = useState<2 | 3>(2);
@@ -25,16 +26,12 @@ export default function NewShiftScreen() {
       Alert.alert('Ponto de serviço obrigatório', 'Seleccione um dos pontos de serviço activos.');
       return;
     }
-    if (!date.trim() || !start.trim() || !end.trim()) {
-      Alert.alert('Campos obrigatórios', 'Preencha a data e os horários.');
+    if (!isValidShiftDate(date)) {
+      Alert.alert('Data inválida', 'Indique uma data real no formato AAAA-MM-DD.');
       return;
     }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(start) || !/^\d{2}:\d{2}$/.test(end)) {
-      Alert.alert('Formato inválido', 'Use a data AAAA-MM-DD e os horários HH:MM.');
-      return;
-    }
-    if (start >= end) {
-      Alert.alert('Horário inválido', 'A hora de término deve ser posterior à hora de início.');
+    if (!isValidShiftPeriod(start, end)) {
+      Alert.alert('Horário inválido', 'Use horários válidos no formato HH:MM e indique um término posterior ao início.');
       return;
     }
     createShift({ place, date, start, end, capacity, instructions });
@@ -59,7 +56,7 @@ export default function NewShiftScreen() {
         </Pressable>)}
       </View> : <Text className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">Não existem pontos de serviço activos. Active um local antes de criar o turno.</Text>}
       <Text className="mb-2 mt-4 text-sm font-semibold text-slate-700">Data * (AAAA-MM-DD)</Text>
-      <TextInput value={date} onChangeText={setDate} placeholder="2026-12-08" className={fieldClass} />
+      <TextInput value={date} onChangeText={setDate} placeholder="AAAA-MM-DD" className={fieldClass} />
       <View className="mt-4 flex-row gap-3">
         <View className="flex-1"><Text className="mb-2 text-sm font-semibold text-slate-700">Início *</Text><TextInput value={start} onChangeText={setStart} placeholder="08:00" className={fieldClass} /></View>
         <View className="flex-1"><Text className="mb-2 text-sm font-semibold text-slate-700">Término *</Text><TextInput value={end} onChangeText={setEnd} placeholder="10:00" className={fieldClass} /></View>

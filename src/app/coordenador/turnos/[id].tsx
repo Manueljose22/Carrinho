@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeftIcon, MapPinIcon } from 'phosphor-react-native';
 import { useShiftStore } from '../../../features/coordenador/turnos/turnos-store';
 import { useLocationStore } from '../../../features/coordenador/locais/locais-store';
+import { isValidShiftDate, isValidShiftPeriod } from '../../../features/coordenador/turnos/turnos-validation';
 
 const inputClass = 'rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900';
 
@@ -34,12 +35,12 @@ export default function EditShiftScreen() {
 
   const save = () => {
     if (!shift) return;
-    if (!place || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(start) || !/^\d{2}:\d{2}$/.test(end)) {
-      Alert.alert('Dados inválidos', 'Seleccione o ponto de serviço e verifique a data (AAAA-MM-DD) e os horários (HH:MM).');
+    if (!place || !isValidShiftDate(date)) {
+      Alert.alert('Dados inválidos', 'Seleccione o ponto de serviço e indique uma data real no formato AAAA-MM-DD.');
       return;
     }
-    if (start >= end) {
-      Alert.alert('Horário inválido', 'O término deve ser posterior ao início.');
+    if (!isValidShiftPeriod(start, end)) {
+      Alert.alert('Horário inválido', 'Use horários válidos no formato HH:MM e indique um término posterior ao início.');
       return;
     }
     updateShift(shift.id, { place, date, start, end, capacity, instructions, publishers: shift.publishers, cancelled: shift.cancelled });
