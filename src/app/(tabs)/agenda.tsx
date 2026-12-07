@@ -2,61 +2,20 @@ import { useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import {CaretLeftIcon,CaretRightIcon,ClockIcon,UsersIcon,UserPlusIcon,CalendarBlankIcon,CheckCircleIcon,XCircleIcon,} from 'phosphor-react-native';
+import {
+  CaretLeftIcon, CaretRightIcon, ClockIcon, UsersIcon, UserPlusIcon,
+  CheckCircleIcon, XCircleIcon,
+} from 'phosphor-react-native';
 import { colors } from '../../constants/Colors';
 import { EmptyShiftsState } from '../../components/states/InterfaceStates';
+import { useShiftStore } from '../../features/coordenador/turnos/turnos-store';
+import { useLocationStore } from '../../features/coordenador/locais/locais-store';
+import type { Shift } from '../../features/coordenador/turnos/turnos-types';
 
 type ShiftStatus = 'needsPartner' | 'available' | 'full' | 'cancelled' | 'done';
 
-type Shift = {
-  start: string;
-  end: string;
-  place: string;
-  people: string;
-  status: ShiftStatus;
-  note?: string;
-};
-
-const sampleShifts: Shift[] = [
-  {
-    start: '10:00',
-    end: '12:00',
-    place: 'Largo do Kinaxixi',
-    people: 'João Baptista',
-    status: 'needsPartner',
-  },
-  {
-    start: '14:00',
-    end: '16:00',
-    place: 'Marginal de Luanda',
-    people: 'Sem publicadores inscritos',
-    status: 'available',
-  },
-  {
-    start: '08:00',
-    end: '10:00',
-    place: 'Praça da Independência',
-    people: 'Mateus Domingos, Ana Paula',
-    status: 'full',
-  },
-  {
-    start: '16:00',
-    end: '18:00',
-    place: 'Largo 1.º de Maio',
-    people: 'Cancelado devido a evento público na praça',
-    status: 'cancelled',
-  },
-  {
-    start: '06:30',
-    end: '08:00',
-    place: 'Terminal da Mutamba',
-    people: 'Rosa Mendes, Pedro Manuel',
-    status: 'done',
-  },
-];
-
 const statusInfo: Record<ShiftStatus, { label: string; bg: string; fg: string }> = {
-  needsPartner: { label: '1 parceiro necessário', bg: colors.warningContainer, fg: '#92400E' },
+  needsPartner: { label: 'Vagas disponíveis', bg: colors.warningContainer, fg: '#92400E' },
   available: { label: 'Disponível', bg: colors.successContainer, fg: '#166534' },
   full: { label: 'Completo', bg: colors.surfaceSubtle, fg: '#0F172A' },
   cancelled: { label: 'Cancelado', bg: colors.errorContainer, fg: '#991B1B' },
@@ -64,6 +23,7 @@ const statusInfo: Record<ShiftStatus, { label: string; bg: string; fg: string }>
 };
 
 const weekDayNames = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+const fullWeekDayNames = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
 const monthNames = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
   'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
@@ -82,14 +42,38 @@ function addDays(date: Date, days: number) {
   return result;
 }
 
+function dateKey(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 function formatShortDate(date: Date) {
   return String(date.getDate()).padStart(2, '0');
 }
 
+function getShiftStatus(shift: Shift): ShiftStatus {
+  if (shift.cancelled) return 'cancelled';
+
+  const today = new Date();
+  const shiftDate = shift.date;
+  const todayKey = dateKey(today);
+
+  if (shiftDate < todayKey) return 'done';
+  if (shiftDate === todayKey) {
+    const now = `${String(today.getHours()).padStart(2, '0')}:${String(today.getMinutes()).padStart(2, '0')}`;
+    if (shift.end <= now) return 'done';
+  }
+
+  if (shift.publishers.length >= shift.capacity) return 'full';
+  if (shift.publishers.length > 0) return 'needsPartner';
+  return 'available';
+}
+
 export default function AgendaScreen() {
   const router = useRouter();
+  const shifts = useShiftStore((state) => state.shifts);
+  const locations = useLocationStore((state) => state.locations);
   const [weekOffset, setWeekOffset] = useState(0);
-  const [selectedDay, setSelectedDay] = useState(1);
+  const [selectedDay, setSelectedDay] = useState(() => (new Date().getDay() + 6) % 7);
 
   const weekStart = useMemo(() => {
     const current = startOfWeek(new Date());
@@ -103,8 +87,10 @@ export default function AgendaScreen() {
   );
 
   const selectedDate = weekDates[selectedDay];
-  const isSampleTuesday = selectedDate.getDay() === 2;
-  const shifts = isSampleTuesday ? sampleShifts : [];
+  const selectedDateKey = dateKey(selectedDate);
+  const dayShifts = shifts
+    .filter((shift) => shift.date === selectedDateKey)
+    .sort((a, b) => a.start.localeCompare(b.start));
 
   const rangeLabel = `${formatShortDate(weekDates[0])} – ${formatShortDate(weekDates[6])} ${monthNames[weekDates[6].getMonth()].slice(0, 3)}`;
 
@@ -139,9 +125,10 @@ export default function AgendaScreen() {
         <View className="flex-row gap-1">
           {weekDates.map((date, index) => {
             const active = selectedDay === index;
+            const count = shifts.filter((shift) => shift.date === dateKey(date) && !shift.cancelled).length;
             return (
               <Pressable
-                key={date.toISOString()}
+                key={dateKey(date)}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: active }}
                 onPress={() => setSelectedDay(index)}
@@ -153,6 +140,7 @@ export default function AgendaScreen() {
                 <Text className={`mt-1 text-xs font-semibold ${active ? 'text-white' : 'text-slate-800'}`}>
                   {formatShortDate(date)}
                 </Text>
+                {count > 0 && <View className={`mt-1 h-1 w-1 rounded-full ${active ? 'bg-white' : 'bg-blue-600'}`} />}
               </Pressable>
             );
           })}
@@ -166,28 +154,33 @@ export default function AgendaScreen() {
       >
         <View className="mb-4 flex-row items-center justify-between">
           <Text className="flex-1 text-base font-semibold text-slate-900">
-            {weekDayNames[selectedDay] === 'Ter' ? 'Terça' :
-              ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'][selectedDay]}, {formatShortDate(selectedDate)} {monthNames[selectedDate.getMonth()]}
+            {fullWeekDayNames[selectedDay]}, {formatShortDate(selectedDate)} {monthNames[selectedDate.getMonth()]}
           </Text>
-          <Text className="ml-2 text-xs text-slate-500">{shifts.length} turnos</Text>
+          <Text className="ml-2 text-xs text-slate-500">{dayShifts.length} turnos</Text>
         </View>
 
-        {shifts.length ? (
+        {dayShifts.length ? (
           <View className="gap-4">
-            {shifts.map((shift, index) => {
-              const status = statusInfo[shift.status];
-              const muted = shift.status === 'cancelled' || shift.status === 'done';
-              const actionLabel =
-                shift.status === 'needsPartner' ? 'Juntar-se a este turno' :
-                shift.status === 'available' ? 'Inscrever-se' : 'Ver detalhes';
-              const StatusIcon =
-                shift.status === 'needsPartner' ? UserPlusIcon :
-                shift.status === 'available' ? CheckCircleIcon :
-                shift.status === 'cancelled' ? XCircleIcon :
-                shift.status === 'done' ? CheckCircleIcon : UsersIcon;
+            {dayShifts.map((shift) => {
+              const statusKey = getShiftStatus(shift);
+              const status = statusInfo[statusKey];
+              const muted = statusKey === 'cancelled' || statusKey === 'done';
+              const locationName = locations.find((location) => location.id === shift.placeId)?.name ?? shift.place;
+              const publisherNames = shift.publishers.length
+                ? shift.publishers.join(', ')
+                : 'Sem publicadores inscritos';
+              const vacancies = Math.max(shift.capacity - shift.publishers.length, 0);
+              const actionLabel = statusKey === 'needsPartner'
+                ? 'Juntar-se a este turno'
+                : statusKey === 'available' ? 'Inscrever-se' : 'Ver detalhes';
+              const StatusIcon = statusKey === 'needsPartner'
+                ? UserPlusIcon
+                : statusKey === 'available' ? CheckCircleIcon
+                  : statusKey === 'cancelled' ? XCircleIcon
+                    : statusKey === 'done' ? CheckCircleIcon : UsersIcon;
 
               return (
-                <View key={`${shift.start}-${index}`} className="rounded-xl border border-slate-200 bg-white p-4">
+                <View key={shift.id} className="rounded-xl border border-slate-200 bg-white p-4">
                   <View className="mb-3 flex-row items-center justify-between gap-2">
                     <View className="flex-row items-center gap-2">
                       <ClockIcon size={20} color={muted ? '#94A3B8' : colors.primary} />
@@ -198,37 +191,29 @@ export default function AgendaScreen() {
                     <View className="max-w-[58%] flex-row items-center gap-1 rounded-full px-2.5 py-1" style={{ backgroundColor: status.bg }}>
                       <StatusIcon size={14} color={status.fg} />
                       <Text className="shrink text-[10px] font-semibold" style={{ color: status.fg }}>
-                        {status.label}
+                        {statusKey === 'needsPartner' ? `${vacancies} vaga(s) disponível(is)` : status.label}
                       </Text>
                     </View>
                   </View>
 
                   <Text className={`text-base font-medium ${muted ? 'text-slate-500' : 'text-slate-900'}`}>
-                    {shift.place}
+                    {locationName}
                   </Text>
                   <Text className="mt-1 text-sm leading-5 text-slate-500">
-                    {shift.people}
-                    {shift.status === 'needsPartner' ? ' · 1/2 vagas' :
-                      shift.status === 'available' ? ' · 0/2 vagas' :
-                      shift.status === 'full' ? ' · 2/2 vagas' : ''}
+                    {publisherNames}
+                    {statusKey === 'needsPartner' || statusKey === 'available' || statusKey === 'full'
+                      ? ` · ${shift.publishers.length}/${shift.capacity} vagas`
+                      : ''}
                   </Text>
 
-                  {shift.status !== 'cancelled' && shift.status !== 'done' && (
+                  {statusKey !== 'cancelled' && statusKey !== 'done' && (
                     <Pressable
-                      onPress={() => router.push({ pathname: '/turno/[id]', params: { id: shift.place === 'Largo do Kinaxixi' ? 'kinaxixi' : 'demo' } })}
-                      className={`mt-4 min-h-12 items-center justify-center rounded-lg px-4 ${shift.status === 'needsPartner' ? 'bg-blue-600' : shift.status === 'available' ? 'border border-slate-300 bg-white' : 'bg-slate-100'}`}
+                      onPress={() => router.push({ pathname: '/turno/[id]', params: { id: shift.id } })}
+                      className={`mt-4 min-h-12 items-center justify-center rounded-lg px-4 ${statusKey === 'needsPartner' ? 'bg-blue-600' : statusKey === 'available' ? 'border border-slate-300 bg-white' : 'bg-slate-100'}`}
                     >
-                      <Text className={`text-sm font-semibold ${shift.status === 'needsPartner' ? 'text-white' : shift.status === 'available' ? 'text-blue-600' : 'text-slate-700'}`}>
+                      <Text className={`text-sm font-semibold ${statusKey === 'needsPartner' ? 'text-white' : statusKey === 'available' ? 'text-blue-600' : 'text-slate-700'}`}>
                         {actionLabel}
                       </Text>
-                    </Pressable>
-                  )}
-                  {(shift.status === 'full') && (
-                    <Pressable
-                      onPress={() => router.push({ pathname: '/turno/[id]', params: { id: shift.place === 'Largo do Kinaxixi' ? 'kinaxixi' : 'demo' } })}
-                      className="mt-4 min-h-12 items-center justify-center rounded-lg bg-slate-100 px-4"
-                    >
-                      <Text className="text-sm font-semibold text-slate-700">Ver detalhes</Text>
                     </Pressable>
                   )}
                 </View>
@@ -237,8 +222,8 @@ export default function AgendaScreen() {
           </View>
         ) : (
           <EmptyShiftsState
-            title="Sem turnos disponíveis neste dia"
-            description="Quando a escala deste dia estiver publicada, os turnos aparecerão aqui."
+            title="Sem turnos publicados neste dia"
+            description="Quando a coordenação publicar turnos para este dia, eles aparecerão aqui."
           />
         )}
       </ScrollView>
