@@ -4,7 +4,7 @@
     "slug": "Carrinho",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./src/assets/images/icon.png",
     "scheme": "carrinho",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -13,23 +13,24 @@
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/splash-carrinho.png",
-        "monochromeImage": "./assets/images/icon.png"
+        "foregroundImage": "./src/assets/images/icon.png",
+        "monochromeImage": "./src/assets/images/icon.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.carrinho.app"
     },
     "web": {
       "bundler": "metro",
       "output": "server",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./src/assets/images/favicon.ico"
     },
     "plugins": [
       "expo-router",
       [
+        
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-carrinho.png",
+          "image": "./src/assets/images/splash-carrinho.png",
           "resizeMode": "contain",
           "backgroundColor": "#ffffff"
         }
