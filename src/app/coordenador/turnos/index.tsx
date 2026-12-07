@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeftIcon, CaretLeftIcon, CaretRightIcon, ClockIcon, MapPinIcon, PlusIcon, UserPlusIcon, PencilSimpleIcon, XCircleIcon } from 'phosphor-react-native';
 import { useShiftStore } from '../../../features/coordenador/turnos/turnos-store';
+import { useLocationStore } from '../../../features/coordenador/locais/locais-store';
 import { usePublisherStore } from '../../../features/coordenador/publicadores/publicadores-store';
 import { EmptyShiftsState } from '../../../components/states/InterfaceStates';
 
@@ -29,6 +30,7 @@ function dateKey(date: Date) {
 export default function ManageShiftsScreen() {
   const router = useRouter();
   const shifts = useShiftStore((state) => state.shifts);
+  const locations = useLocationStore((state) => state.locations);
   const cancelShift = useShiftStore((state) => state.cancelShift);
   const reactivateShift = useShiftStore((state) => state.reactivateShift);
   const addPublisher = useShiftStore((state) => state.addPublisher);
@@ -138,6 +140,7 @@ export default function ManageShiftsScreen() {
 
         {dayShifts.length ? dayShifts.map((shift) => {
           const full = shift.publishers.length >= shift.capacity;
+          const locationName = locations.find((location) => location.id === shift.placeId)?.name ?? shift.place;
           return <View key={shift.id} className="mb-3 rounded-xl border border-slate-200 bg-white p-4">
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center gap-2">
@@ -151,7 +154,7 @@ export default function ManageShiftsScreen() {
 
             <View className="mt-3 flex-row items-start gap-2">
               <MapPinIcon size={19} color="#64748B" />
-              <Text className="flex-1 text-sm font-medium text-slate-800">{shift.place}</Text>
+              <Text className="flex-1 text-sm font-medium text-slate-800">{locationName}</Text>
             </View>
 
             <Text className="mt-2 text-sm leading-5 text-slate-500">{shift.publishers.length ? shift.publishers.join(', ') : 'Sem publicadores inscritos'}{!shift.cancelled && !full ? ' · Precisa de parceiro' : ''}</Text>
