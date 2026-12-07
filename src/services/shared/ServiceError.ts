@@ -44,7 +44,7 @@ export async function getUserId(): Promise<string> {
 
 export async function getMyContext() {
     const id = await getUserId();
-    const profile = unwrap(
+    const profile = unwrap<Pick<Row<'profiles'>, 'id' | 'congregation_id' | 'role'>>(
         await supabase.from('profiles').select('id, congregation_id, role').eq('id', id).single()
     );
     return { profileId: profile.id, congregationId: profile.congregation_id, role: profile.role };

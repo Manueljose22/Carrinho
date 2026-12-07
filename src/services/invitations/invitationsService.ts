@@ -34,7 +34,7 @@ export const invitationsService = {
         );
         const expiresAt = new Date(Date.now() + expiresInDays * 86_400_000).toISOString();
 
-        const invitation = unwrap(
+        const invitation = unwrap<Pick<Row<'invitations'>, 'id' | 'expires_at'>>(
             await supabase
                 .from('invitations')
                 .insert({
