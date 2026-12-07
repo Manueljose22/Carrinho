@@ -3,7 +3,8 @@ import { Alert, Pressable, ScrollView, Switch, Text, TextInput, View } from 'rea
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeftIcon } from 'phosphor-react-native';
-import { useNoticeStore, type NoticeCategory } from '../../../features/coordenador/avisos/avisos-store';
+import { useNoticeStore } from '../../../features/coordenador/avisos/avisos-store';
+import type { NoticeCategory } from '../../../features/coordenador/avisos/avisos-types';
 
 const fieldClass = 'rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900';
 const categories: NoticeCategory[] = ['Geral', 'Alteração de escala', 'Importante', 'Urgente'];
@@ -16,12 +17,12 @@ export default function NewNoticeScreen() {
   const [message, setMessage] = useState('');
   const [pinned, setPinned] = useState(false);
 
-  const save = () => {
+  const save = async () => {
     if (!title.trim() || !message.trim()) {
       Alert.alert('Campos obrigatórios', 'Preencha o título e a mensagem do aviso.');
       return;
     }
-    createNotice({ title: title.trim(), category, message: message.trim(), pinned });
+    await createNotice({ title: title.trim(), category, message: message.trim(), pinned });
     Alert.alert('Aviso publicado', 'O aviso já está disponível no quadro dos publicadores.', [
       { text: 'Continuar', onPress: () => router.replace('/coordenador/avisos' as never) },
     ]);
