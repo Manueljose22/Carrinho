@@ -3,9 +3,9 @@ import { Alert, Pressable, ScrollView, Share, Text, TextInput, View } from 'reac
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeftIcon, CopyIcon, UserPlusIcon, XCircleIcon } from 'phosphor-react-native';
-import type { PublisherRole } from '../../../features/coordenador/publicadores/publicadores-store';
+import type { PublisherRole } from '../../../features/coordenador/publicadores/publicadores-types';
 import { useInviteStore } from '../../../features/coordenador/convites/convites-store';
-import type { PublisherInvite } from '../../../features/coordenador/convites/convites-store';
+import type { PublisherInvite } from '../../../features/coordenador/convites/convites-types';
 
 const fieldClass = 'rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900';
 
@@ -29,12 +29,12 @@ export default function PublisherInvitesScreen() {
 
   const pendingInvites = useMemo(() => invites.filter((invite) => getInviteStatus(invite) === 'pending'), [invites]);
 
-  const generate = () => {
+  const generate = async () => {
     if (!name.trim()) {
       Alert.alert('Nome obrigatório', 'Indique o nome da pessoa que vai receber o convite.');
       return;
     }
-    const invite = createInvite(name, role);
+    const invite = await createInvite(name, role);
     setCreatedInvite(invite);
     setName('');
     Alert.alert('Convite gerado', `Código: ${invite.code}\nVálido até ${formatDate(invite.expiresAt)}.`);
