@@ -18,7 +18,7 @@ export function SectionHeading({ title, action, onPress, }: { title: string; act
                     <Text className="mr-1 text-sm font-semibold" style={{ color: colors.primary }}>
                         {action}
                     </Text>
-                    <ArrowRightIcon size={15} color={colors.primary} weight="bold" />
+                    {/* <ArrowRightIcon size={15} color={colors.primary} weight="bold" /> */}
                 </Pressable>
             ) : null}
         </View>

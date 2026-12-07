@@ -2,7 +2,7 @@ import {
   ArrowRightIcon, BellIcon, CalendarCheckIcon, CalendarBlankIcon, ClockIcon, InfoIcon, MapPinIcon, MapTrifoldIcon, MegaphoneIcon, PushPinIcon, ShoppingCartIcon, UsersIcon,
 } from 'phosphor-react-native';
 import { useRouter } from 'expo-router';
-import { ScrollView, Text, View, Pressable } from 'react-native';
+import { ScrollView, Text, View, Pressable, Image } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '@/src/constants/Colors';
@@ -28,8 +28,8 @@ export default function HomeScreen() {
       >
         <View className="mb-7 mt-2 flex-row items-center justify-between">
           <View className="flex-row items-center">
-            <View className="mr-3 h-11 w-11 items-center justify-center rounded-2xl" style={{ backgroundColor: colors.primary }}>
-              <ShoppingCartIcon size={23} color="#FFFFFF" weight="fill" />
+            <View className="mr-3 h-14 w-14" >
+              <Image source={require('../../assets/images/icon.png')} className="h-full w-full" />
             </View>
             <View>
               <Text className="text-xs font-medium" style={{ color: colors.secondary }}>

@@ -12,7 +12,7 @@ const tools = [
     description: 'Criar, editar e gerir inscrições',
     detail: '18 turnos esta semana',
     icon: CalendarBlankIcon,
-    route: '/coordenador/turnos/index',
+    route: '/coordenador/turnos',
   },
   {
     title: 'Gerir pontos de serviço',
