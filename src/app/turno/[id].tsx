@@ -64,7 +64,7 @@ export default function ShiftDetailsScreen() {
     ? 'Cancelado'
     : vacancies === 0
       ? 'Completo'
-      : 'Inscrições por confirmar';
+      : 'Com vagas';
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50" edges={['top']}>
