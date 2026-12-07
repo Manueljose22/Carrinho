@@ -2,14 +2,7 @@ import { useEffect } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import {
-  ArrowLeftIcon,
-  BellRingingIcon,
-  CalendarCheckIcon,
-  MegaphoneIcon,
-  ShoppingCartIcon,
-  WarningCircleIcon,
-} from 'phosphor-react-native';
+import {ArrowLeftIcon,BellRingingIcon,CalendarCheckIcon,MegaphoneIcon,ShoppingCartIcon,WarningCircleIcon,} from 'phosphor-react-native';
 import { useNotificationStore } from '../features/notificacoes/notificacoes-store';
 import type { NotificationPreferences } from '../features/notificacoes/notificacoes-types';
 
@@ -40,19 +33,7 @@ function PreferenceRow({ title, description, value, onChange }: PreferenceRowPro
   );
 }
 
-function PreviewCard({
-  icon,
-  tone,
-  time,
-  title,
-  message,
-}: {
-  icon: React.ReactNode;
-  tone: 'blue' | 'red' | 'amber';
-  time: string;
-  title: string;
-  message: string;
-}) {
+function PreviewCard({icon, tone,time,title,message}: {icon: React.ReactNode;tone: 'blue' | 'red' | 'amber';time: string;title: string;message: string;}) {
   const toneClass = tone === 'blue' ? 'text-blue-600' : tone === 'red' ? 'text-red-600' : 'text-amber-700';
   return (
     <View className="gap-2 rounded-xl border border-slate-200 bg-white p-3.5">
