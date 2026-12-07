@@ -1,19 +1,13 @@
-
 import * as Crypto from 'expo-crypto';
 import { getMyContext, ServiceError, unwrap } from '../shared/ServiceError';
 import { supabase } from '@/src/lib/supabase';
 
-
 const toHex = (bytes: Uint8Array) =>
-    Array.from(bytes, (byte) =>
-        byte.toString(16).padStart(2, '0')
-    ).join('');
+    Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 
 const MAX_EXPIRATION_DAYS = 30;
 
 export const invitationsService = {
-    // --- Criar convite ---
-
     // O token original é devolvido uma única vez.
     // Apenas o hash SHA-256 é guardado na base de dados.
     async create(expiresInDays = 7) {
@@ -33,15 +27,11 @@ export const invitationsService = {
             );
         }
 
-        const token = toHex(
-            await Crypto.getRandomBytesAsync(32)
-        );
-
+        const token = toHex(await Crypto.getRandomBytesAsync(32));
         const tokenHash = await Crypto.digestStringAsync(
             Crypto.CryptoDigestAlgorithm.SHA256,
             token
         );
-
         const expiresAt = new Date(Date.now() + expiresInDays * 86_400_000).toISOString();
 
         const invitation = unwrap(
@@ -57,13 +47,8 @@ export const invitationsService = {
                 .single()
         );
 
-        return {
-            ...invitation,
-            token,
-        };
+        return { ...invitation, token };
     },
-
-    // --- Listar convites ---
 
     async list() {
         const { congregationId, role } = await getMyContext();
@@ -80,18 +65,16 @@ export const invitationsService = {
             await supabase
                 .from('invitations')
                 .select(`
-          id,
-          expires_at,
-          used_at,
-          created_at,
-          used_by:profiles!used_by(full_name)
-        `)
+                    id,
+                    expires_at,
+                    used_at,
+                    created_at,
+                    used_by:profiles!used_by(full_name)
+                `)
                 .eq('congregation_id', congregationId)
                 .order('created_at', { ascending: false })
         );
     },
-
-    // --- Revogar convite ---
 
     async revoke(id: string) {
         const { congregationId, role } = await getMyContext();
@@ -116,14 +99,11 @@ export const invitationsService = {
         }
     },
 
-    // --- Aceitar convite ---
-
     // Requer a RPC accept_invitation no PostgreSQL.
     async accept(token: string, fullName: string, phone?: string) {
-
         const cleanToken = token.trim();
         const cleanName = fullName.trim();
-        const cleanPhone = phone?.trim() || null;
+        const cleanPhone = phone?.trim();
 
         if (!cleanToken) {
             throw new ServiceError('O código do convite é obrigatório.');
@@ -137,7 +117,7 @@ export const invitationsService = {
             await supabase.rpc('accept_invitation', {
                 p_token: cleanToken,
                 p_full_name: cleanName,
-                p_phone: cleanPhone,
+                ...(cleanPhone ? { p_phone: cleanPhone } : {}),
             })
         );
     },

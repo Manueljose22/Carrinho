@@ -2,7 +2,6 @@ import { supabase } from '@/src/lib/supabase';
 import { Database } from '@/src/types/database.types';
 import type { PostgrestError } from '@supabase/supabase-js';
 
-
 type T = Database['public']['Tables'];
 export type Row<K extends keyof T> = T[K]['Row'];
 export type Insert<K extends keyof T> = T[K]['Insert'];
@@ -22,10 +21,9 @@ const FRIENDLY: Record<string, string> = {
 };
 
 export function unwrap<D>(
-    res: { data: D | null; error: PostgrestError | null }): D {
-    
-        if (res.error) {
-            
+    res: { data: D | null; error: PostgrestError | null }
+): NonNullable<D> {
+    if (res.error) {
         const msg = FRIENDLY[res.error.code] ?? res.error.message;
         throw new ServiceError(msg, res.error.code);
     }
@@ -34,7 +32,7 @@ export function unwrap<D>(
         throw new ServiceError('Não foi possível obter os dados.');
     }
 
-    return res.data;
+    return res.data as NonNullable<D>;
 }
 
 export async function getUserId(): Promise<string> {
