@@ -1,0 +1,225 @@
+import { supabase } from "@/src/lib/supabase";
+import { getMyContext, Insert, ServiceError, unwrap, Update } from "../shared/ServiceError";
+
+const SHIFT_SELECT = `
+  *,
+  service_point:service_points(
+    id,
+    name,
+    service_address,
+    pickup_address,
+    service_latitude,
+    service_longitude,
+    pickup_latitude,
+    pickup_longitude
+  ),
+  signups:shift_signups(
+    id,
+    status,
+    profile_id,
+    profile:profiles(id, full_name, phone)
+  )
+`;
+
+type NewShift = Omit<Insert<'shifts'>,'id' | 'congregation_id' | 'created_by'>;
+
+type ShiftStatus = 'open' | 'closed' | 'cancelled';
+
+let subscriptionSequence = 0;
+
+export const shiftsService = {
+  async listByRange(
+    from: Date,
+    to: Date,
+    opts: {
+      servicePointId?: string;
+      includeCancelled?: boolean;
+    } = {}
+  ) {
+    const { congregationId } = await getMyContext();
+
+    if (!congregationId) {
+      throw new ServiceError('Não estás associado a nenhuma congregação.');
+    }
+
+    let query = supabase
+      .from('shifts')
+      .select(SHIFT_SELECT)
+      .eq('congregation_id', congregationId)
+      .gte('starts_at', from.toISOString())
+      .lt('starts_at', to.toISOString())
+      .eq('signups.status', 'active')
+      .order('starts_at');
+
+    if (opts.servicePointId) {
+      query = query.eq('service_point_id', opts.servicePointId);
+    }
+
+    if (!opts.includeCancelled) {
+      query = query.neq('status', 'cancelled');
+    }
+
+    const shifts = unwrap(await query);
+
+    return shifts.map((shift) => ({
+      ...shift,
+      availableSpots: Math.max(
+        0,
+        shift.max_participants - shift.signups.length
+      ),
+    }));
+  },
+
+ 
+async getById(id: string) {
+  const { congregationId } = await getMyContext();
+
+  if (!congregationId) {
+    throw new ServiceError('Não estás associado a nenhuma congregação.');
+  }
+
+  const { data, error } = await supabase
+    .from('shifts')
+    .select(SHIFT_SELECT)
+    .eq('id', id)
+    .eq('congregation_id', congregationId)
+    .eq('signups.status', 'active')
+    .single();
+
+  if (error) {
+    throw new ServiceError(error.message, error.code);
+  }
+
+  if (!data) {
+    throw new ServiceError('Turno não encontrado.');
+  }
+
+  return {
+    ...data,
+    availableSpots: Math.max(
+      0,
+      data.max_participants - data.signups.length
+    ),
+  };
+},
+
+
+  // --- Coordenadores ---
+
+  async create(input: NewShift) {
+    const { congregationId, profileId, role } = await getMyContext();
+
+    if (role !== 'coordinator') {
+      throw new ServiceError('Apenas coordenadores podem criar turnos.');
+    }
+
+    if (!congregationId) {
+      throw new ServiceError('Não estás associado a nenhuma congregação.');
+    }
+
+    return unwrap(
+      await supabase
+        .from('shifts')
+        .insert({
+          ...input,
+          congregation_id: congregationId,
+          created_by: profileId,
+        })
+        .select()
+        .single()
+    );
+  },
+
+  async createMany(inputs: NewShift[]) {
+    const { congregationId, profileId, role } = await getMyContext();
+
+    if (role !== 'coordinator') {
+      throw new ServiceError('Apenas coordenadores podem criar turnos.');
+    }
+
+    if (!congregationId) {
+      throw new ServiceError('Não estás associado a nenhuma congregação.');
+    }
+
+    if (inputs.length === 0) {
+      return [];
+    }
+
+    const rows = inputs.map((input) => ({
+      ...input,
+      congregation_id: congregationId,
+      created_by: profileId,
+    }));
+
+    return unwrap(
+      await supabase
+        .from('shifts')
+        .insert(rows)
+        .select()
+    );
+  },
+
+  async update(
+    id: string,
+    changes: Omit<
+      Update<'shifts'>,
+      'id' | 'congregation_id' | 'created_by'
+    >
+  ) {
+    const { congregationId, role } = await getMyContext();
+
+    if (role !== 'coordinator') {
+      throw new ServiceError('Apenas coordenadores podem actualizar turnos.');
+    }
+
+    if (!congregationId) {
+      throw new ServiceError('Não estás associado a nenhuma congregação.');
+    }
+
+    return unwrap(
+      await supabase
+        .from('shifts')
+        .update(changes)
+        .eq('id', id)
+        .eq('congregation_id', congregationId)
+        .select()
+        .single()
+    );
+  },
+
+  async setStatus(id: string, status: ShiftStatus) {
+    return shiftsService.update(id, { status });
+  },
+
+  // --- Tempo real ---
+
+  subscribe(onChange: () => void) {
+    const channelName = `shifts-live-${++subscriptionSequence}`;
+
+    const channel = supabase
+      .channel(channelName)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'shifts',
+        },
+        onChange
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'shift_signups',
+        },
+        onChange
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  },
+};
