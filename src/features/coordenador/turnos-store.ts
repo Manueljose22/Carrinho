@@ -1,23 +1,6 @@
 import { create } from 'zustand';
+import type { Shift, ShiftInput } from './turnos-types';
 import { useNoticeStore } from './avisos-store';
-
-export type Shift = {
-  id: string;
-  date: string;
-  start: string;
-  end: string;
-  place: string;
-  publishers: string[];
-  capacity: 2 | 3;
-  instructions: string;
-  cancelled: boolean;
-};
-
-type ShiftInput = Omit<Shift, 'id' | 'publishers' | 'cancelled'> & {
-  id?: string;
-  publishers?: string[];
-  cancelled?: boolean;
-};
 
 type ShiftStore = {
   shifts: Shift[];
