@@ -63,7 +63,7 @@ export default function EditShiftScreen() {
     setSaving(true);
     try {
       await updateShift(shift.id, { placeId: selectedLocation.id, place: selectedLocation.name, date, start, end, capacity, instructions });
-      Alert.alert('Alterações guardadas', 'O turno foi actualizado no Supabase.', [{ text: 'OK', onPress: () => router.replace('/coordenador/turnos' as never) }]);
+      Alert.alert('Alterações guardadas', 'O turno foi actualizado com sucesso.', [{ text: 'OK', onPress: () => router.replace('/coordenador/turnos' as never) }]);
     } catch (error) {
       Alert.alert('Não foi possível actualizar', error instanceof Error ? error.message : 'Verifique a ligação e tente novamente.');
     } finally {
@@ -91,6 +91,7 @@ export default function EditShiftScreen() {
       <Pressable onPress={() => router.back()} className="mr-2 h-10 w-10 items-center justify-center rounded-full"><ArrowLeftIcon size={22} color="#0F172A" /></Pressable>
       <Text className="text-xl font-bold text-slate-900">Editar turno</Text>
     </View>
+
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 36 }} keyboardShouldPersistTaps="handled">
       <Text className="mb-2 text-sm font-semibold text-slate-700">Ponto de serviço *</Text>
       {currentLocationInactive && <View className="mb-2 rounded-xl border border-amber-200 bg-amber-50 p-3"><Text className="text-xs leading-5 text-amber-800">O local actual está inactivo ou não foi encontrado. Seleccione um ponto activo para o substituir.</Text><Text className="mt-1 text-sm font-semibold text-amber-900">{shift.place}</Text></View>}
@@ -101,17 +102,21 @@ export default function EditShiftScreen() {
           {placeId === location.id && <Text className="text-xs font-bold text-blue-700">Seleccionado</Text>}
         </Pressable>)}
       </View>
+
       <Text className="mb-2 mt-4 text-sm font-semibold text-slate-700">Data * (AAAA-MM-DD)</Text>
       <TextInput value={date} onChangeText={setDate} className={inputClass} />
+      
       <View className="mt-4 flex-row gap-3">
         <View className="flex-1"><Text className="mb-2 text-sm font-semibold text-slate-700">Início *</Text><TextInput value={start} onChangeText={setStart} className={inputClass} /></View>
         <View className="flex-1"><Text className="mb-2 text-sm font-semibold text-slate-700">Término *</Text><TextInput value={end} onChangeText={setEnd} className={inputClass} /></View>
       </View>
+
       <Text className="mb-2 mt-4 text-sm font-semibold text-slate-700">Capacidade</Text>
       <View className="flex-row gap-2">{([2, 3] as const).map((value) => <Pressable key={value} onPress={() => setCapacity(value)} className={`flex-1 rounded-xl border px-4 py-3 ${capacity === value ? 'border-blue-600 bg-blue-50' : 'border-slate-200 bg-white'}`}><Text className={`text-center text-sm font-semibold ${capacity === value ? 'text-blue-700' : 'text-slate-700'}`}>{value} publicadores</Text></Pressable>)}</View>
       <Text className="mb-2 mt-4 text-sm font-semibold text-slate-700">Instruções</Text>
       <TextInput value={instructions} onChangeText={setInstructions} multiline numberOfLines={4} textAlignVertical="top" className={`${inputClass} min-h-24`} />
       <Pressable onPress={save} disabled={saving} className={`mt-6 min-h-12 items-center justify-center rounded-xl px-4 ${saving ? "bg-blue-300" : "bg-blue-600"}`}><Text className="text-sm font-bold text-white">{saving ? "A guardar..." : "Guardar alterações"}</Text></Pressable>
+    
     </ScrollView>
   </SafeAreaView>;
 }
