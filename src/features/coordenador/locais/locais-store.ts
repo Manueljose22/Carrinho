@@ -39,7 +39,10 @@ export const useLocationStore = create<LocationStore>((set, get) => ({
   },
 
   toggleLocation: async (id) => {
-    const updated = await locaisService.toggleActive(id);
+    const current = get().locations.find((location) => location.id === id);
+    if (!current) return;
+
+    const updated = await locaisService.setActive(id, !current.active);
     set((state) => ({
       locations: state.locations.map((location) => location.id === id ? updated : location),
     }));
