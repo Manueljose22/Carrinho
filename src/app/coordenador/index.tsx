@@ -7,7 +7,7 @@ import {
   MegaphoneIcon, PlusIcon, CaretRightIcon, UserPlusIcon, ClockIcon,
 } from 'phosphor-react-native';
 import { useShiftStore } from '../../features/coordenador/turnos/turnos-store';
-import { useLocationStore } from '../../features/coordenador/locais/locais-store';
+import { useLocationsQuery } from '../../features/coordenador/locais/hooks/locais-hooks';
 import { usePublisherStore } from '../../features/coordenador/publicadores/publicadores-store';
 import { useInviteStore } from '../../features/coordenador/convites/convites-store';
 
@@ -57,7 +57,7 @@ function formatShiftDate(value: string) {
 export default function CoordinatorDashboardScreen() {
   const router = useRouter();
   const shifts = useShiftStore((state) => state.shifts);
-  const locations = useLocationStore((state) => state.locations);
+  const { data: locations = [] } = useLocationsQuery();
   const publishers = usePublisherStore((state) => state.publishers);
   const invites = useInviteStore((state) => state.invites);
 
