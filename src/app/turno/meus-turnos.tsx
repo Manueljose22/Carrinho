@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -7,8 +7,13 @@ import {
   CalendarCheckIcon,
   CalendarXIcon,
   ClockCounterClockwiseIcon,
+  MapPinIcon,
 } from 'phosphor-react-native';
 import { EmptyState } from '../../components/states/InterfaceStates';
+import {
+  useCancelShiftSignupMutation,
+  useMyShiftSignupsQuery,
+} from '../../features/shifts/hooks/shifts-hooks';
 
 type TabKey = 'upcoming' | 'past' | 'cancelled';
 
@@ -18,33 +23,57 @@ const tabs: { key: TabKey; label: string }[] = [
   { key: 'cancelled', label: 'Cancelados' },
 ];
 
-const emptyContent: Record<TabKey, { title: string; description: string; icon: 'calendar' | 'history' | 'cancelled' }> = {
-  upcoming: {
-    title: 'Sem inscrições próximas',
-    description: 'Quando se inscrever num turno, ele aparecerá aqui com a data, o horário e o local.',
-    icon: 'calendar',
-  },
-  past: {
-    title: 'Sem turnos anteriores',
-    description: 'Os turnos em que participou serão apresentados aqui depois de concluídos.',
-    icon: 'history',
-  },
-  cancelled: {
-    title: 'Sem inscrições canceladas',
-    description: 'As inscrições que forem canceladas ficarão disponíveis nesta secção.',
-    icon: 'cancelled',
-  },
-};
+function formatDate(value: string) {
+  return new Date(value).toLocaleDateString('pt-AO', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+}
 
 export default function MyShiftsScreen() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<TabKey>('upcoming');
-  const content = emptyContent[activeTab];
-  const icon = content.icon === 'history'
-    ? <ClockCounterClockwiseIcon size={27} color="#2563EB" />
-    : content.icon === 'cancelled'
-      ? <CalendarXIcon size={27} color="#2563EB" />
-      : <CalendarCheckIcon size={27} color="#2563EB" />;
+  const signupsQuery = useMyShiftSignupsQuery();
+  const cancelMutation = useCancelShiftSignupMutation();
+  const now = Date.now();
+
+  const signups = useMemo(() => {
+    const rows = signupsQuery.data ?? [];
+    return rows.filter((signup) => {
+      const shift = signup.shift;
+      if (!shift) return activeTab === 'cancelled' && signup.status === 'cancelled';
+      if (activeTab === 'cancelled') return signup.status === 'cancelled';
+      if (activeTab === 'past') {
+        return signup.status === 'active' && new Date(shift.ends_at).getTime() < now;
+      }
+      return signup.status === 'active' && new Date(shift.ends_at).getTime() >= now;
+    });
+  }, [signupsQuery.data, activeTab, now]);
+
+  function confirmCancel(signupId: string) {
+    Alert.alert(
+      'Cancelar inscrição',
+      'Tens a certeza de que pretendes cancelar a tua participação neste turno?',
+      [
+        { text: 'Manter inscrição', style: 'cancel' },
+        {
+          text: 'Cancelar inscrição',
+          style: 'destructive',
+          onPress: () => cancelMutation.mutate(signupId, {
+            onError: (error) => Alert.alert('Não foi possível cancelar', error.message),
+          }),
+        },
+      ],
+    );
+  }
+
+  const content = activeTab === 'upcoming'
+    ? { title: 'Sem inscrições próximas', description: 'Quando te inscreveres num turno, ele aparecerá aqui.', icon: <CalendarCheckIcon size={27} color="#2563EB" /> }
+    : activeTab === 'past'
+      ? { title: 'Sem turnos anteriores', description: 'Os turnos em que participaste serão apresentados aqui depois de concluídos.', icon: <ClockCounterClockwiseIcon size={27} color="#2563EB" /> }
+      : { title: 'Sem inscrições canceladas', description: 'As inscrições que cancelares ficarão disponíveis nesta secção.', icon: <CalendarXIcon size={27} color="#2563EB" /> };
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50" edges={['top']}>
@@ -81,22 +110,78 @@ export default function MyShiftsScreen() {
         </View>
       </View>
 
-      <View className="flex-1 justify-center px-4 py-6">
-        <EmptyState
-          title={content.title}
-          description={content.description}
-          icon={icon}
-          action={{
-            label: 'Explorar escala',
-            onPress: () => router.push('/agenda'),
-          }}
-        />
-        <View className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4">
-          <Text className="text-sm leading-5 text-amber-900">
-            O histórico pessoal de inscrições será activado quando a autenticação e o serviço de inscrições estiverem ligados à base de dados. Esta secção ainda não consulta inscrições reais.
-          </Text>
+      {signupsQuery.isLoading ? (
+        <View className="flex-1 items-center justify-center">
+          <Text className="text-sm text-slate-500">A carregar as tuas inscrições...</Text>
         </View>
-      </View>
+      ) : signupsQuery.isError ? (
+        <View className="flex-1 justify-center px-5">
+          <EmptyState
+            title="Não foi possível carregar os turnos"
+            description={signupsQuery.error.message}
+            action={{ label: 'Tentar novamente', onPress: () => void signupsQuery.refetch() }}
+          />
+        </View>
+      ) : signups.length === 0 ? (
+        <View className="flex-1 justify-center px-4 py-6">
+          <EmptyState
+            title={content.title}
+            description={content.description}
+            icon={content.icon}
+            action={{ label: 'Explorar escala', onPress: () => router.push('/agenda') }}
+          />
+        </View>
+      ) : (
+        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 28 }} className="flex-1">
+          <View className="gap-3">
+            {signups.map((signup) => {
+              const shift = signup.shift;
+              const point = shift?.service_point;
+              return (
+                <View key={signup.id} className="rounded-xl border border-slate-200 bg-white p-4">
+                  <Text className="text-sm font-semibold capitalize text-slate-500">
+                    {shift ? formatDate(shift.starts_at) : 'Turno indisponível'}
+                  </Text>
+                  {shift ? (
+                    <>
+                      <Text className="mt-1 text-xl font-bold text-slate-900">
+                        {new Date(shift.starts_at).toLocaleTimeString('pt-AO', { hour: '2-digit', minute: '2-digit' })}
+                        {' – '}
+                        {new Date(shift.ends_at).toLocaleTimeString('pt-AO', { hour: '2-digit', minute: '2-digit' })}
+                      </Text>
+                      <View className="mt-3 flex-row items-center">
+                        <MapPinIcon size={18} color="#2563EB" />
+                        <Text className="ml-2 flex-1 text-sm text-slate-700">
+                          {point?.name ?? 'Local não disponível'}
+                        </Text>
+                      </View>
+                      {point?.service_address ? (
+                        <Text className="ml-6 mt-1 text-xs text-slate-500">{point.service_address}</Text>
+                      ) : null}
+                    </>
+                  ) : null}
+                  <View className="mt-3 flex-row items-center justify-between border-t border-slate-100 pt-3">
+                    <Text className={`text-xs font-semibold ${signup.status === 'active' ? 'text-blue-700' : 'text-slate-500'}`}>
+                      {signup.status === 'active' ? 'Inscrição activa' : 'Inscrição cancelada'}
+                    </Text>
+                    {signup.status === 'active' && shift && new Date(shift.ends_at).getTime() >= now ? (
+                      <Pressable
+                        disabled={cancelMutation.isPending}
+                        onPress={() => confirmCancel(signup.id)}
+                        className="rounded-lg border border-red-200 px-3 py-2"
+                      >
+                        <Text className="text-xs font-semibold text-red-700">
+                          Cancelar inscrição
+                        </Text>
+                      </Pressable>
+                    ) : null}
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        </ScrollView>
+      )}
     </SafeAreaView>
   );
 }
