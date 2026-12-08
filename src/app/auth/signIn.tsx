@@ -4,7 +4,7 @@ import { EyeIcon, EyeSlashIcon } from 'phosphor-react-native';
 import { useRouter } from 'expo-router';
 import { AuthLayout, FieldLabel, PrimaryButton, inputClassName } from '../../features/auth/components/AuthLayout';
 import { useAuth } from '../../features/auth/AuthProvider';
-import { useSignIn } from '../../features/auth/auth-hooks';
+import { useSignIn } from '../../features/auth/hooks/auth-hooks';
 
 function getHomeRoute(role: string) {
   return role === 'coordinator' ? '/coordenador' : '/(tabs)';

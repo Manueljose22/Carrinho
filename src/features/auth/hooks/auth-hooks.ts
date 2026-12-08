@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { authService } from '../../services/auth/authService';
-import { profilesService } from '../../services/profile/profilesService';
-import { profileQueryKey } from './AuthProvider';
+import { authService } from '../../../services/auth/authService';
+import { profilesService } from '../../../services/profile/profilesService';
+import { profileQueryKey } from '../AuthProvider';
 
 type SignInInput = {
   identity: string;
