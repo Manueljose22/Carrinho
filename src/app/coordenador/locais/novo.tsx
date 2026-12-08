@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { ArrowLeftIcon } from 'phosphor-react-native';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocationStore } from '../../../features/coordenador/locais/locais-store';
 
@@ -15,19 +15,26 @@ export default function NewLocationScreen() {
   const [pickup, setPickup] = useState('');
   const [instructions, setInstructions] = useState('');
   const [active, setActive] = useState(true);
+  const [saving, setSaving] = useState(false);
 
-  const save = () => {
+  const save = async () => {
     if (!name.trim() || !address.trim() || !pickup.trim()) {
       Alert.alert('Campos obrigatórios', 'Preencha o nome, a referência/localização e o ponto de recolha do carrinho.');
       return;
     }
-    createLocation({ name: name.trim(), address: address.trim(), pickup: pickup.trim(), instructions: instructions.trim(), active });
-    Alert.alert('Ponto criado', 'O ponto de serviço foi adicionado.', [{ text: 'Continuar', onPress: () => router.replace('/coordenador/locais' as never) }]);
+    setSaving(true);
+    try {
+      await createLocation({ name: name.trim(), address: address.trim(), pickup: pickup.trim(), instructions: instructions.trim(), active });
+      Alert.alert('Ponto criado', 'O ponto de serviço foi guardado na congregação.', [{ text: 'Continuar', onPress: () => router.replace('/coordenador/locais' as never) }]);
+    } catch (error) {
+      Alert.alert('Erro ao criar ponto', error instanceof Error ? error.message : 'Não foi possível guardar o ponto de serviço.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50" edges={['top']}>
-     
       <View className="flex-row items-center border-b border-slate-200 bg-white px-4 py-3">
         <Pressable onPress={() => router.back()} className="mr-2 h-10 w-10 items-center justify-center rounded-full">
           <ArrowLeftIcon size={22} color="#0F172A" />
@@ -44,7 +51,7 @@ export default function NewLocationScreen() {
         <TextInput value={pickup} onChangeText={setPickup} placeholder="Ex.: Salão do Reino da Maianga" className={fieldClass} />
         <Text className="mb-2 mt-4 text-sm font-semibold text-slate-700">Instruções (opcional)</Text>
         <TextInput value={instructions} onChangeText={setInstructions} placeholder="Orientações adicionais para os publicadores" multiline numberOfLines={4} textAlignVertical="top" className={`${fieldClass} min-h-24`} />
-       
+
         <View className="mt-5 flex-row items-center justify-between rounded-xl border border-slate-200 bg-white p-4">
           <View className="mr-3 flex-1">
             <Text className="text-sm font-semibold text-slate-800">Ponto activo</Text>
@@ -53,10 +60,10 @@ export default function NewLocationScreen() {
           <Switch value={active} onValueChange={setActive} trackColor={{ false: '#CBD5E1', true: '#93C5FD' }} thumbColor={active ? '#2563EB' : '#F8FAFC'} />
         </View>
 
-        <Pressable onPress={save} className="mt-6 min-h-12 items-center justify-center rounded-xl bg-blue-600 px-4 active:bg-blue-700">
-          <Text className="text-sm font-bold text-white">Guardar ponto</Text>
+        <Pressable disabled={saving} onPress={() => void save()} className="mt-6 min-h-12 flex-row items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 active:bg-blue-700">
+          {saving ? <ActivityIndicator color="#FFFFFF" /> : null}
+          <Text className="text-sm font-bold text-white">{saving ? 'A guardar...' : 'Guardar ponto'}</Text>
         </Pressable>
-        
       </ScrollView>
     </SafeAreaView>
   );

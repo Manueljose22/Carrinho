@@ -4,23 +4,44 @@ import { locaisService } from './locais-service';
 
 type LocationStore = {
   locations: ServiceLocation[];
-  createLocation: (input: ServiceLocationInput) => void;
-  updateLocation: (id: string, input: ServiceLocationInput) => void;
-  toggleLocation: (id: string) => void;
+  loading: boolean;
+  loadLocations: () => Promise<void>;
+  createLocation: (input: ServiceLocationInput) => Promise<void>;
+  updateLocation: (id: string, input: ServiceLocationInput) => Promise<void>;
+  toggleLocation: (id: string) => Promise<void>;
 };
 
-export const useLocationStore = create<LocationStore>((set) => ({
-  locations: locaisService.getInitialData(),
+export const useLocationStore = create<LocationStore>((set, get) => ({
+  locations: [],
+  loading: false,
 
-  createLocation: (input) => {
-    void locaisService.create(input).then((locations) => set({ locations }));
+  loadLocations: async () => {
+    if (get().loading) return;
+    set({ loading: true });
+    try {
+      const locations = await locaisService.list();
+      set({ locations });
+    } finally {
+      set({ loading: false });
+    }
   },
 
-  updateLocation: (id, input) => {
-    void locaisService.update(id, input).then((locations) => set({ locations }));
+  createLocation: async (input) => {
+    const created = await locaisService.create(input);
+    set((state) => ({ locations: [...state.locations, created] }));
   },
 
-  toggleLocation: (id) => {
-    void locaisService.toggleActive(id).then((locations) => set({ locations }));
+  updateLocation: async (id, input) => {
+    const updated = await locaisService.update(id, input);
+    set((state) => ({
+      locations: state.locations.map((location) => location.id === id ? updated : location),
+    }));
+  },
+
+  toggleLocation: async (id) => {
+    const updated = await locaisService.toggleActive(id);
+    set((state) => ({
+      locations: state.locations.map((location) => location.id === id ? updated : location),
+    }));
   },
 }));

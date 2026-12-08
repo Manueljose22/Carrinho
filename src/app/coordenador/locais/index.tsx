@@ -1,4 +1,5 @@
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { useEffect } from 'react';
+import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeftIcon, MapPinIcon, PlusIcon, PencilSimpleIcon, PauseCircleIcon, PlayCircleIcon } from 'phosphor-react-native';
@@ -7,7 +8,15 @@ import { useLocationStore } from '../../../features/coordenador/locais/locais-st
 export default function ManageLocationsScreen() {
   const router = useRouter();
   const locations = useLocationStore((state) => state.locations);
+  const loading = useLocationStore((state) => state.loading);
+  const loadLocations = useLocationStore((state) => state.loadLocations);
   const toggleLocation = useLocationStore((state) => state.toggleLocation);
+
+  useEffect(() => {
+    void loadLocations().catch((error: unknown) => {
+      Alert.alert('Erro ao carregar locais', error instanceof Error ? error.message : 'Não foi possível carregar os pontos de serviço.');
+    });
+  }, [loadLocations]);
 
   const confirmToggle = (id: string, name: string, active: boolean) => {
     Alert.alert(
@@ -17,7 +26,14 @@ export default function ManageLocationsScreen() {
         : `“${name}” ficará disponível para novos turnos.`,
       [
         { text: 'Voltar', style: 'cancel' },
-        { text: active ? 'Pausar' : 'Activar', onPress: () => toggleLocation(id) },
+        {
+          text: active ? 'Pausar' : 'Activar',
+          onPress: () => {
+            void toggleLocation(id).catch((error: unknown) => {
+              Alert.alert('Não foi possível actualizar', error instanceof Error ? error.message : 'Tente novamente.');
+            });
+          },
+        },
       ],
     );
   };
@@ -45,7 +61,14 @@ export default function ManageLocationsScreen() {
           <Text className="mt-1 text-sm leading-5 text-blue-800">Gira os pontos onde os carrinhos ficam disponíveis. Locais pausados não poderão ser seleccionados em novos turnos.</Text>
         </View>
 
-        {locations.map((location) => (
+        {loading && locations.length === 0 ? (
+          <View className="items-center py-12">
+            <ActivityIndicator size="large" color="#2563EB" />
+            <Text className="mt-3 text-sm text-slate-500">A carregar pontos de serviço...</Text>
+          </View>
+        ) : null}
+
+        {!loading ? locations.map((location) => (
           <View key={location.id} className="mb-3 rounded-xl border border-slate-200 bg-white p-4">
             <View className="flex-row items-start gap-3">
               <View className="h-11 w-11 items-center justify-center rounded-xl bg-blue-50">
@@ -77,26 +100,23 @@ export default function ManageLocationsScreen() {
                 {location.active ? <PauseCircleIcon size={17} color="#B45309" /> : <PlayCircleIcon size={17} color="#047857" />}
                 <Text className={`text-xs font-semibold ${location.active ? 'text-amber-800' : 'text-emerald-700'}`}>{location.active ? 'Pausar' : 'Activar'}</Text>
               </Pressable>
-
             </View>
           </View>
-        ))}
+        )) : null}
 
-        {locations.length === 0 ? (
+        {!loading && locations.length === 0 ? (
           <View className="items-center rounded-xl border border-slate-200 bg-white px-6 py-10">
             <MapPinIcon size={32} color="#94A3B8" />
             <Text className="mt-3 text-base font-semibold text-slate-800">Ainda não há locais</Text>
             <Text className="mt-1 text-center text-sm text-slate-500">Adicione o primeiro ponto de serviço.</Text>
           </View>
         ) : null}
-
       </ScrollView>
 
       <Pressable onPress={() => router.push('/coordenador/locais/novo' as never)} className="mx-4 mb-3 min-h-12 flex-row items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 active:bg-blue-700">
         <PlusIcon size={19} color="#FFFFFF" weight="bold" />
         <Text className="text-sm font-bold text-white">Adicionar ponto de serviço</Text>
       </Pressable>
-
     </SafeAreaView>
   );
 }

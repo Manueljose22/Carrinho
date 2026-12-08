@@ -1,68 +1,50 @@
+import { servicePointsService } from '../../../services/points/servicePoints';
 import type { ServiceLocation, ServiceLocationInput } from './locais-types';
 
-export interface LocaisService {
-  getInitialData(): ServiceLocation[];
-  create(input: ServiceLocationInput): Promise<ServiceLocation[]>;
-  update(id: string, input: ServiceLocationInput): Promise<ServiceLocation[]>;
-  toggleActive(id: string): Promise<ServiceLocation[]>;
+type ServicePoint = Awaited<ReturnType<typeof servicePointsService.list>>[number];
+
+function toServiceLocation(point: ServicePoint): ServiceLocation {
+  return {
+    id: point.id,
+    name: point.name,
+    address: point.service_address,
+    pickup: point.pickup_address ?? '',
+    instructions: point.notes ?? '',
+    active: point.is_active,
+  };
 }
 
-const demoLocations: ServiceLocation[] = [
-  {
-    id: 'location-1',
-    name: 'Praça da Independência',
-    address: 'Av. Deolinda Rodrigues',
-    pickup: 'Salão do Reino da Maianga',
-    instructions: '',
-    active: true,
+export const locaisService = {
+  async list(): Promise<ServiceLocation[]> {
+    const points = await servicePointsService.list({ includeInactive: true });
+    return points.map(toServiceLocation);
   },
-  {
-    id: 'location-2',
-    name: 'Largo do Kinaxixi',
-    address: 'Entrada norte do jardim',
-    pickup: 'Salão do Reino da Maianga',
-    instructions: '',
-    active: true,
+
+  async create(input: ServiceLocationInput): Promise<ServiceLocation> {
+    const point = await servicePointsService.create({
+      name: input.name.trim(),
+      service_address: input.address.trim(),
+      pickup_address: input.pickup.trim(),
+      notes: input.instructions.trim() || null,
+      is_active: input.active,
+    });
+    return toServiceLocation(point);
   },
-  {
-    id: 'location-3',
-    name: 'Largo 1.º de Maio',
-    address: 'Passeio central',
-    pickup: 'Salão do Reino da Maianga',
-    instructions: '',
-    active: false,
+
+  async update(id: string, input: ServiceLocationInput): Promise<ServiceLocation> {
+    const point = await servicePointsService.update(id, {
+      name: input.name.trim(),
+      service_address: input.address.trim(),
+      pickup_address: input.pickup.trim(),
+      notes: input.instructions.trim() || null,
+      is_active: input.active,
+    });
+    return toServiceLocation(point);
   },
-];
 
-class LocalLocaisService implements LocaisService {
-  private locations = demoLocations.map((location) => ({ ...location }));
-
-  getInitialData() {
-    return this.locations.map((location) => ({ ...location }));
-  }
-
-  async create(input: ServiceLocationInput) {
-    const location: ServiceLocation = {
-      ...input,
-      id: `location-${Date.now()}`,
-    };
-    this.locations = [...this.locations, location];
-    return this.getInitialData();
-  }
-
-  async update(id: string, input: ServiceLocationInput) {
-    this.locations = this.locations.map((location) =>
-      location.id === id ? { ...location, ...input, id } : location
-    );
-    return this.getInitialData();
-  }
-
-  async toggleActive(id: string) {
-    this.locations = this.locations.map((location) =>
-      location.id === id ? { ...location, active: !location.active } : location
-    );
-    return this.getInitialData();
-  }
-}
-
-export const locaisService: LocaisService = new LocalLocaisService();
+  async toggleActive(id: string): Promise<ServiceLocation> {
+    const current = await servicePointsService.getById(id);
+    const point = await servicePointsService.setActive(id, !current.is_active);
+    return toServiceLocation(point);
+  },
+};
