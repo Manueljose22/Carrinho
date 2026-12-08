@@ -466,6 +466,23 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      cancel_shift_signup: {
+        Args: { p_signup_id: string }
+        Returns: {
+          cancelled_at: string | null
+          id: string
+          profile_id: string
+          shift_id: string
+          signed_up_at: string
+          status: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "shift_signups"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       is_congregation_coordinator: {
         Args: { target_congregation: string }
         Returns: boolean
@@ -473,6 +490,23 @@ export type Database = {
       is_congregation_member: {
         Args: { target_congregation: string }
         Returns: boolean
+      }
+      signup_for_shift: {
+        Args: { p_shift_id: string }
+        Returns: {
+          cancelled_at: string | null
+          id: string
+          profile_id: string
+          shift_id: string
+          signed_up_at: string
+          status: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "shift_signups"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
     }
     Enums: {
