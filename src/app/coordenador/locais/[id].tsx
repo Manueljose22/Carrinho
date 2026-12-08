@@ -3,31 +3,22 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, Switch, Text, TextInpu
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeftIcon } from 'phosphor-react-native';
-import { useLocationStore } from '../../../features/coordenador/locais/locais-store';
+import { useLocationsQuery, useUpdateLocationMutation } from '../../../features/coordenador/locais/locais-hooks';
 
 const fieldClass = 'rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900';
 
 export default function EditLocationScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const locations = useLocationStore((state) => state.locations);
+  const { data: locations = [], isLoading: loading } = useLocationsQuery();
   const location = locations.find((item) => item.id === id);
-  const loading = useLocationStore((state) => state.loading);
-  const loadLocations = useLocationStore((state) => state.loadLocations);
-  const updateLocation = useLocationStore((state) => state.updateLocation);
+  const updateLocation = useUpdateLocationMutation();
   const [name, setName] = useState(location?.name ?? '');
   const [address, setAddress] = useState(location?.address ?? '');
   const [pickup, setPickup] = useState(location?.pickup ?? '');
   const [instructions, setInstructions] = useState(location?.instructions ?? '');
   const [active, setActive] = useState(location?.active ?? true);
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    if (locations.length > 0 || loading) return;
-    void loadLocations().catch((error: unknown) => {
-      Alert.alert('Erro ao carregar local', error instanceof Error ? error.message : 'Não foi possível carregar o ponto de serviço.');
-    });
-  }, [locations.length, loading, loadLocations]);
 
   useEffect(() => {
     if (!location) return;
@@ -50,7 +41,7 @@ export default function EditLocationScreen() {
     }
     setSaving(true);
     try {
-      await updateLocation(location.id, { name: name.trim(), address: address.trim(), pickup: pickup.trim(), instructions: instructions.trim(), active });
+      await updateLocation.mutateAsync({ id: location.id, input: { name: name.trim(), address: address.trim(), pickup: pickup.trim(), instructions: instructions.trim(), active } });
       Alert.alert('Alterações guardadas', 'O ponto de serviço foi actualizado.', [{ text: 'Continuar', onPress: () => router.replace('/coordenador/locais' as never) }]);
     } catch (error) {
       Alert.alert('Erro ao actualizar ponto', error instanceof Error ? error.message : 'Não foi possível guardar as alterações.');

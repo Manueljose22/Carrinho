@@ -1,13 +1,15 @@
 import { supabase } from "@/src/lib/supabase";
-import { getMyContext, Insert, ServiceError, unwrap, Update } from "../shared/ServiceError";
+import { getMyContext, Insert, Row, ServiceError, unwrap, Update } from "../shared/ServiceError";
 
 
 
-type NewServicePoint = Omit<Insert<'service_points'>,'id' | 'congregation_id'>;
+type ServicePoint = Row<'service_points'>;
+type NewServicePoint = Omit<Insert<'service_points'>, 'id' | 'congregation_id'>;
+type ServicePointChanges = Omit<Update<'service_points'>, 'id' | 'congregation_id'>;
 
 export const servicePointsService = {
     
-  async list({ includeInactive = false } = {}) {
+  async list({ includeInactive = false }: { includeInactive?: boolean } = {}): Promise<ServicePoint[]> {
     const { congregationId } = await getMyContext();
 
     if (!congregationId) {
@@ -24,17 +26,17 @@ export const servicePointsService = {
       query = query.eq('is_active', true);
     }
 
-    return unwrap(await query);
+    return unwrap<ServicePoint[]>(await query);
   },
 
-  async getById(id: string) {
+  async getById(id: string): Promise<ServicePoint> {
     const { congregationId } = await getMyContext();
 
     if (!congregationId) {
       throw new ServiceError('Não estás associado a nenhuma congregação.');
     }
 
-    return unwrap(
+    return unwrap<ServicePoint>(
       await supabase
         .from('service_points')
         .select('*')
@@ -46,7 +48,7 @@ export const servicePointsService = {
 
   // --- Coordenadores ---
 
-  async create(input: NewServicePoint) {
+  async create(input: NewServicePoint): Promise<ServicePoint> {
     const { congregationId, role } = await getMyContext();
 
     if (role !== 'coordinator') {
@@ -57,7 +59,7 @@ export const servicePointsService = {
       throw new ServiceError('Não estás associado a nenhuma congregação.');
     }
 
-    return unwrap(
+    return unwrap<ServicePoint>(
       await supabase
         .from('service_points')
         .insert({
@@ -69,7 +71,7 @@ export const servicePointsService = {
     );
   },
 
-  async update(id: string, changes: Omit< Update<'service_points'>, 'id' | 'congregation_id'>) {
+  async update(id: string, changes: ServicePointChanges): Promise<ServicePoint> {
     
     const { congregationId, role } = await getMyContext();
 
@@ -81,7 +83,7 @@ export const servicePointsService = {
       throw new ServiceError('Não estás associado a nenhuma congregação.');
     }
 
-    return unwrap(
+    return unwrap<ServicePoint>(
       await supabase
         .from('service_points')
         .update(changes)
@@ -92,7 +94,7 @@ export const servicePointsService = {
     );
   },
 
-  async setActive(id: string, isActive: boolean) {
+  async setActive(id: string, isActive: boolean): Promise<ServicePoint> {
     return servicePointsService.update(id, {
       is_active: isActive,
     });

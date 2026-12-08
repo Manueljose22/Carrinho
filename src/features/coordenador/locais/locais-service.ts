@@ -42,9 +42,8 @@ export const locaisService = {
     return toServiceLocation(point);
   },
 
-  async toggleActive(id: string): Promise<ServiceLocation> {
-    const current = await servicePointsService.getById(id);
-    const point = await servicePointsService.setActive(id, !current.is_active);
+  async setActive(id: string, isActive: boolean): Promise<ServiceLocation> {
+    const point = await servicePointsService.setActive(id, isActive);
     return toServiceLocation(point);
   },
 };

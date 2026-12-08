@@ -4,7 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeftIcon, MapPinIcon } from 'phosphor-react-native';
 import { useShiftStore } from '../../../features/coordenador/turnos/turnos-store';
-import { useLocationStore } from '../../../features/coordenador/locais/locais-store';
+import { useLocationsQuery } from '../../../features/coordenador/locais/locais-hooks';
 import { isValidShiftDate, isValidShiftPeriod } from '../../../features/coordenador/turnos/turnos-validation';
 
 const inputClass = 'rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900';
@@ -14,7 +14,7 @@ export default function EditShiftScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const shift = useShiftStore((state) => state.shifts.find((item) => item.id === id));
   const updateShift = useShiftStore((state) => state.updateShift);
-  const locations = useLocationStore((state) => state.locations);
+  const { data: locations = [] } = useLocationsQuery();
   const activeLocations = locations.filter((location) => location.active);
   const [placeId, setPlaceId] = useState('');
   const [date, setDate] = useState('');

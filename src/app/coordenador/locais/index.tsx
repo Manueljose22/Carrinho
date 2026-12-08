@@ -1,22 +1,13 @@
-import { useEffect } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeftIcon, MapPinIcon, PlusIcon, PencilSimpleIcon, PauseCircleIcon, PlayCircleIcon } from 'phosphor-react-native';
-import { useLocationStore } from '../../../features/coordenador/locais/locais-store';
+import { useLocationsQuery, useSetLocationActiveMutation } from '../../../features/coordenador/locais/locais-hooks';
 
 export default function ManageLocationsScreen() {
   const router = useRouter();
-  const locations = useLocationStore((state) => state.locations);
-  const loading = useLocationStore((state) => state.loading);
-  const loadLocations = useLocationStore((state) => state.loadLocations);
-  const toggleLocation = useLocationStore((state) => state.toggleLocation);
-
-  useEffect(() => {
-    void loadLocations().catch((error: unknown) => {
-      Alert.alert('Erro ao carregar locais', error instanceof Error ? error.message : 'Não foi possível carregar os pontos de serviço.');
-    });
-  }, [loadLocations]);
+  const { data: locations = [], isLoading: loading, isError, error, refetch } = useLocationsQuery();
+  const setLocationActive = useSetLocationActiveMutation();
 
   const confirmToggle = (id: string, name: string, active: boolean) => {
     Alert.alert(
@@ -29,8 +20,8 @@ export default function ManageLocationsScreen() {
         {
           text: active ? 'Pausar' : 'Activar',
           onPress: () => {
-            void toggleLocation(id).catch((error: unknown) => {
-              Alert.alert('Não foi possível actualizar', error instanceof Error ? error.message : 'Tente novamente.');
+            setLocationActive.mutate({ id, isActive: !active }, {
+              onError: (mutationError) => Alert.alert('Não foi possível actualizar', mutationError instanceof Error ? mutationError.message : 'Tente novamente.'),
             });
           },
         },
@@ -68,7 +59,7 @@ export default function ManageLocationsScreen() {
           </View>
         ) : null}
 
-        {!loading ? locations.map((location) => (
+        {!loading && !isError ? locations.map((location) => (
           <View key={location.id} className="mb-3 rounded-xl border border-slate-200 bg-white p-4">
             <View className="flex-row items-start gap-3">
               <View className="h-11 w-11 items-center justify-center rounded-xl bg-blue-50">
@@ -104,7 +95,9 @@ export default function ManageLocationsScreen() {
           </View>
         )) : null}
 
-        {!loading && locations.length === 0 ? (
+        {isError ? <View className="rounded-xl border border-red-200 bg-red-50 p-4"><Text className="text-sm text-red-800">{error instanceof Error ? error.message : 'Não foi possível carregar os locais.'}</Text><Pressable onPress={() => void refetch()} className="mt-3 self-start rounded-lg bg-white px-3 py-2"><Text className="text-sm font-semibold text-blue-700">Tentar novamente</Text></Pressable></View> : null}
+
+        {!loading && !isError && locations.length === 0 ? (
           <View className="items-center rounded-xl border border-slate-200 bg-white px-6 py-10">
             <MapPinIcon size={32} color="#94A3B8" />
             <Text className="mt-3 text-base font-semibold text-slate-800">Ainda não há locais</Text>

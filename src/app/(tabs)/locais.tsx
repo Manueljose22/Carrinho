@@ -11,13 +11,13 @@ import {
   MapTrifoldIcon,
   CalendarBlankIcon,
 } from 'phosphor-react-native';
-import { useLocationStore } from '../../features/coordenador/locais/locais-store';
+import { useLocationsQuery } from '../../features/coordenador/locais/locais-hooks';
 import { useShiftStore } from '../../features/coordenador/turnos/turnos-store';
 import { EmptyState } from '../../components/states/InterfaceStates';
 
 export default function ServicePointsScreen() {
   const router = useRouter();
-  const locations = useLocationStore((state) => state.locations);
+  const { data: locations = [] } = useLocationsQuery();
   const shifts = useShiftStore((state) => state.shifts);
   const [view, setView] = useState<'list' | 'map'>('list');
   const [search, setSearch] = useState('');

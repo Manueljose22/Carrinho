@@ -3,33 +3,30 @@ import { ArrowLeftIcon } from 'phosphor-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocationStore } from '../../../features/coordenador/locais/locais-store';
+import { useCreateLocationMutation } from '../../../features/coordenador/locais/locais-hooks';
 
 const fieldClass = 'rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900';
 
 export default function NewLocationScreen() {
   const router = useRouter();
-  const createLocation = useLocationStore((state) => state.createLocation);
+  const createLocation = useCreateLocationMutation();
   const [name, setName] = useState('');
   const [address, setAddress] = useState('');
   const [pickup, setPickup] = useState('');
   const [instructions, setInstructions] = useState('');
   const [active, setActive] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const saving = createLocation.isPending;
 
   const save = async () => {
     if (!name.trim() || !address.trim() || !pickup.trim()) {
       Alert.alert('Campos obrigatórios', 'Preencha o nome, a referência/localização e o ponto de recolha do carrinho.');
       return;
     }
-    setSaving(true);
     try {
-      await createLocation({ name: name.trim(), address: address.trim(), pickup: pickup.trim(), instructions: instructions.trim(), active });
+      await createLocation.mutateAsync({ name: name.trim(), address: address.trim(), pickup: pickup.trim(), instructions: instructions.trim(), active });
       Alert.alert('Ponto criado', 'O ponto de serviço foi guardado na congregação.', [{ text: 'Continuar', onPress: () => router.replace('/coordenador/locais' as never) }]);
     } catch (error) {
       Alert.alert('Erro ao criar ponto', error instanceof Error ? error.message : 'Não foi possível guardar o ponto de serviço.');
-    } finally {
-      setSaving(false);
     }
   };
 

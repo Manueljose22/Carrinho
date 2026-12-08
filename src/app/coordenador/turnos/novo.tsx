@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeftIcon, MapPinIcon } from 'phosphor-react-native';
 import { useShiftStore } from '../../../features/coordenador/turnos/turnos-store';
-import { useLocationStore } from '../../../features/coordenador/locais/locais-store';
+import { useLocationsQuery } from '../../../features/coordenador/locais/locais-hooks';
 import { getDefaultShiftDate, isValidShiftDate, isValidShiftPeriod } from '../../../features/coordenador/turnos/turnos-validation';
 
 const fieldClass = 'rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900';
@@ -12,7 +12,7 @@ const fieldClass = 'rounded-xl border border-slate-200 bg-white px-3.5 py-3 text
 export default function NewShiftScreen() {
   const router = useRouter();
   const createShift = useShiftStore((state) => state.createShift);
-  const locations = useLocationStore((state) => state.locations);
+  const { data: locations = [] } = useLocationsQuery();
   const activeLocations = locations.filter((location) => location.active);
   const [placeId, setPlaceId] = useState('');
   const [date, setDate] = useState(getDefaultShiftDate);
