@@ -64,6 +64,10 @@ function toShift(record: ShiftRecord): Shift {
 }
 
 function toDatabaseInput(input: ShiftInput) {
+  if (!input.placeId) {
+    throw new Error('Selecciona um ponto de serviço válido.');
+  }
+
   return {
     service_point_id: input.placeId,
     starts_at: toIsoInLuanda(input.date, input.start),
