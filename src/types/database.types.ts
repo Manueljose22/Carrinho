@@ -447,14 +447,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      validate_invitation: {
-        Args: { p_token: string }
-        Returns: {
-          valid: boolean
-          congregation_name: string | null
-          invited_by_name: string | null
-        }[]
-      }
       accept_invitation: {
         Args: { p_full_name: string; p_phone?: string; p_token: string }
         Returns: {

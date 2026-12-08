@@ -9,15 +9,16 @@ export type InviteValidation = {
 export const authService = {
   async validateInvite(code: string): Promise<InviteValidation> {
     try {
-      const result = await invitationsService.validate(code) as {
+      const rows = await invitationsService.validate(code) as {
         valid: boolean;
         congregation_name?: string | null;
         invited_by_name?: string | null;
-      };
+      }[];
+      const result = rows[0];
       return {
-        valid: result.valid,
-        congregation: result.congregation_name ?? undefined,
-        invitedBy: result.invited_by_name ?? undefined,
+        valid: Boolean(result?.valid),
+        congregation: result?.congregation_name ?? undefined,
+        invitedBy: result?.invited_by_name ?? undefined,
       };
     } catch {
       return { valid: false };

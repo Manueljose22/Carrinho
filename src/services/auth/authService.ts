@@ -1,53 +1,37 @@
 import type { Session } from '@supabase/supabase-js';
-import * as Linking from 'expo-linking';
 import { ServiceError } from '../shared/ServiceError';
 import { supabase } from '@/src/lib/supabase';
 
 const check = (error: { message: string; code?: string } | null) => {
-  if (error) throw new ServiceError(error.message, error.code);
-};
-
-export type PublisherRegistration = {
-  email: string;
-  password: string;
-  fullName: string;
-  phone: string;
-  invitationToken: string;
+  if (error) {
+    throw new ServiceError(error.message, error.code);
+  }
 };
 
 export const authService = {
-  async login(email: string, password: string): Promise<Session> {
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: email.trim().toLowerCase(),
-      password,
-    });
+  async login(identity: string, password: string): Promise<Session> {
+    const normalizedIdentity = identity.trim();
+    const credentials = normalizedIdentity.includes('@')
+      ? { email: normalizedIdentity, password }
+      : { phone: normalizedIdentity, password };
+
+    const { data, error } = await supabase.auth.signInWithPassword(credentials);
     check(error);
-    if (!data.session) throw new ServiceError('Não foi possível iniciar a sessão.');
+
+    if (!data.session) {
+      throw new ServiceError('Não foi possível iniciar a sessão.');
+    }
+
     return data.session;
   },
 
-  async signUp(input: PublisherRegistration) {
+  async signUp(email: string, password: string): Promise<Session | null> {
     const { data, error } = await supabase.auth.signUp({
-      email: input.email.trim().toLowerCase(),
-      password: input.password,
-      options: {
-        emailRedirectTo: Linking.createURL('/auth/confirmacao'),
-        data: {
-          full_name: input.fullName.trim(),
-          phone: input.phone.trim(),
-          invitation_token: input.invitationToken.trim(),
-          registration_role: 'publisher',
-        },
-      },
+      email: email.trim(),
+      password,
     });
-    check(error);
-    return data;
-  },
 
-  async completeEmailConfirmation(code: string) {
-    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     check(error);
-    if (!data.session) throw new ServiceError('Não foi possível confirmar o endereço de e-mail.');
     return data.session;
   },
 
@@ -63,7 +47,7 @@ export const authService = {
   },
 
   async resetPassword(email: string): Promise<void> {
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase());
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
     check(error);
   },
 
@@ -73,7 +57,10 @@ export const authService = {
   },
 
   onAuthChange(callback: (session: Session | null) => void) {
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => callback(session));
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      callback(session);
+    });
+
     return () => data.subscription.unsubscribe();
   },
 };
