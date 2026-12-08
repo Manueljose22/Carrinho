@@ -1,29 +1,33 @@
+import { invitationsService } from '../../services/invitations/invitationsService';
+
 export type InviteValidation = {
   valid: boolean;
   congregation?: string;
   invitedBy?: string;
 };
 
-const DEMO_INVITE_CODE = 'MAIANGA-4829';
-
-/**
- * Validação temporária para demonstração da interface.
- * A validação real deverá ser feita pela API quando o backend estiver disponível.
- */
 export const authService = {
-  validateInvite(code: string): InviteValidation {
-    if (code.trim().toUpperCase() === DEMO_INVITE_CODE) {
-      return {
-        valid: true,
-        congregation: 'Congregação Maianga',
-        invitedBy: 'Mateus Domingos',
+  async validateInvite(code: string): Promise<InviteValidation> {
+    try {
+      const result = await invitationsService.validate(code) as {
+        valid: boolean;
+        congregation_name?: string | null;
+        invited_by_name?: string | null;
       };
+      return {
+        valid: result.valid,
+        congregation: result.congregation_name ?? undefined,
+        invitedBy: result.invited_by_name ?? undefined,
+      };
+    } catch {
+      return { valid: false };
     }
-
-    return { valid: false };
   },
 
-  isValidRegistration(name: string, phone: string, password: string) {
-    return name.trim().length >= 3 && phone.trim().length >= 9 && password.length >= 8;
+  isValidRegistration(name: string, phone: string, email: string, password: string) {
+    return name.trim().length >= 3
+      && /^\+?[0-9\s()-]{9,20}$/.test(phone.trim())
+      && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+      && password.length >= 8;
   },
 };
