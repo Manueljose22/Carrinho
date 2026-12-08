@@ -4,8 +4,7 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeftIcon, CaretLeftIcon, CaretRightIcon, ClockIcon, MapPinIcon, PlusIcon, UserPlusIcon, PencilSimpleIcon, XCircleIcon } from 'phosphor-react-native';
 import { useShiftStore } from '../../../features/coordenador/turnos/turnos-store';
-import { useLocationStore } from '../../../features/coordenador/locais/locais-store';
-import { usePublisherStore } from '../../../features/coordenador/publicadores/publicadores-store';
+import { usePublishersQuery } from '../../../features/coordenador/publicadores/hooks/publicadores-hooks';
 import { EmptyShiftsState } from '../../../components/states/InterfaceStates';
 
 const days = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
@@ -33,17 +32,16 @@ export default function ManageShiftsScreen() {
   const loadRange = useShiftStore((state) => state.loadRange);
   const loading = useShiftStore((state) => state.loading);
   const loadError = useShiftStore((state) => state.error);
-  const locations = useLocationStore((state) => state.locations);
+  const { data: publishers = [] } = usePublishersQuery();
   const cancelShift = useShiftStore((state) => state.cancelShift);
   const reactivateShift = useShiftStore((state) => state.reactivateShift);
   const addPublisher = useShiftStore((state) => state.addPublisher);
   const removePublisher = useShiftStore((state) => state.removePublisher);
-  const publishers = usePublisherStore((state) => state.publishers);
   const [registrationShiftId, setRegistrationShiftId] = useState<string | null>(null);
   const registrationShift = shifts.find((shift) => shift.id === registrationShiftId) ?? null;
   const availablePublishers = publishers.filter((publisher) => publisher.active && publisher.role === 'Publicador' && !registrationShift?.signups.some((signup) => signup.profileId === publisher.id));
   const [weekOffset, setWeekOffset] = useState(0);
-  const [selectedDay, setSelectedDay] = useState(1);
+  const [selectedDay, setSelectedDay] = useState(() => (new Date().getDay() + 6) % 7);
   const weekStart = useMemo(() => {
     const date = mondayOf(new Date());
     date.setDate(date.getDate() + weekOffset * 7);
@@ -147,7 +145,7 @@ export default function ManageShiftsScreen() {
 
         {loading ? <Text className="rounded-xl bg-white p-4 text-sm text-slate-500">A carregar turnos...</Text> : loadError ? <View className="rounded-xl border border-red-100 bg-red-50 p-4"><Text className="text-sm text-red-700">{loadError}</Text><Pressable onPress={() => void loadRange(weekStart, plusDays(weekStart, 7)).catch(() => undefined)} className="mt-3 self-start rounded-lg bg-white px-3 py-2"><Text className="text-xs font-semibold text-red-700">Tentar novamente</Text></Pressable></View> : dayShifts.length ? dayShifts.map((shift) => {
           const full = shift.publishers.length >= shift.capacity;
-          const locationName = locations.find((location) => location.id === shift.placeId)?.name ?? shift.place;
+          const locationName = shift.place;
           return <View key={shift.id} className="mb-3 rounded-xl border border-slate-200 bg-white p-4">
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center gap-2">
