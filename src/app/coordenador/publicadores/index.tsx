@@ -117,7 +117,7 @@ export default function ManagePublishersScreen() {
             </View>
             <CaretRightIcon size={19} color="#94A3B8" />
           </Pressable>
-        ))}
+        )) : null}
 
         {!isLoading && !isError && filtered.length === 0 ? (
           <View className="items-center rounded-xl border border-slate-200 bg-white px-6 py-10">
