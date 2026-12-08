@@ -20,8 +20,9 @@ export default function NewShiftScreen() {
   const [end, setEnd] = useState('10:00');
   const [capacity, setCapacity] = useState<2 | 3>(2);
   const [instructions, setInstructions] = useState('');
+  const [saving, setSaving] = useState(false);
 
-  const save = () => {
+  const save = async () => {
     const selectedLocation = activeLocations.find((location) => location.id === placeId);
     if (!selectedLocation) {
       Alert.alert('Ponto de serviço obrigatório', 'Seleccione um dos pontos de serviço activos.');
@@ -35,8 +36,15 @@ export default function NewShiftScreen() {
       Alert.alert('Horário inválido', 'Use horários válidos no formato HH:MM e indique um término posterior ao início.');
       return;
     }
-    createShift({ placeId: selectedLocation.id, place: selectedLocation.name, date, start, end, capacity, instructions });
-    Alert.alert('Turno criado', 'O turno foi adicionado à escala de demonstração.', [{ text: 'Continuar', onPress: () => router.replace('/coordenador/turnos' as never) }]);
+    setSaving(true);
+    try {
+      await createShift({ placeId: selectedLocation.id, place: selectedLocation.name, date, start, end, capacity, instructions });
+      Alert.alert('Turno criado', 'O turno foi guardado no Supabase.', [{ text: 'Continuar', onPress: () => router.replace('/coordenador/turnos' as never) }]);
+    } catch (error) {
+      Alert.alert('Não foi possível criar o turno', error instanceof Error ? error.message : 'Verifique a ligação e tente novamente.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return <SafeAreaView className="flex-1 bg-slate-50" edges={['top']}>
@@ -66,8 +74,8 @@ export default function NewShiftScreen() {
       <View className="flex-row gap-2">{([2, 3] as const).map((value) => <Pressable key={value} onPress={() => setCapacity(value)} className={`flex-1 rounded-xl border px-4 py-3 ${capacity === value ? 'border-blue-600 bg-blue-50' : 'border-slate-200 bg-white'}`}><Text className={`text-center text-sm font-semibold ${capacity === value ? 'text-blue-700' : 'text-slate-700'}`}>{value} publicadores</Text></Pressable>)}</View>
       <Text className="mb-2 mt-4 text-sm font-semibold text-slate-700">Instruções (opcional)</Text>
       <TextInput value={instructions} onChangeText={setInstructions} placeholder="Informações adicionais para o turno" multiline numberOfLines={4} textAlignVertical="top" className={`${fieldClass} min-h-24`} />
-      <Pressable onPress={save} disabled={!activeLocations.length} className={`mt-6 min-h-12 items-center justify-center rounded-xl px-4 ${activeLocations.length ? 'bg-blue-600 active:bg-blue-700' : 'bg-slate-300'}`}>
-        <Text className="text-sm font-bold text-white">Guardar turno</Text>
+      <Pressable onPress={save} disabled={!activeLocations.length || saving} className={`mt-6 min-h-12 items-center justify-center rounded-xl px-4 ${activeLocations.length && !saving ? 'bg-blue-600 active:bg-blue-700' : 'bg-slate-300'}`}>
+        <Text className="text-sm font-bold text-white">{saving ? 'A guardar...' : 'Guardar turno'}</Text>
       </Pressable>
     </ScrollView>
   </SafeAreaView>;

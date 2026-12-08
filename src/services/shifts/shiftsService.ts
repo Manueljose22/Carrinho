@@ -248,6 +248,47 @@ async getById(id: string) {
     return shiftsService.update(id, { status });
   },
 
+  async addPublisherByCoordinator(shiftId: string, profileId: string) {
+    const { congregationId, role } = await getMyContext();
+
+    if (role !== 'coordinator') {
+      throw new ServiceError('Apenas coordenadores podem gerir inscrições.');
+    }
+
+    if (!congregationId) {
+      throw new ServiceError('Não estás associado a nenhuma congregação.');
+    }
+
+    return unwrap(
+      await supabase.rpc('coordinator_add_shift_signup', {
+        p_shift_id: shiftId,
+        p_profile_id: profileId,
+      })
+    );
+  },
+
+  async removePublisherByCoordinator(shiftId: string, signupId: string) {
+    const { congregationId, role } = await getMyContext();
+
+    if (role !== 'coordinator') {
+      throw new ServiceError('Apenas coordenadores podem gerir inscrições.');
+    }
+
+    if (!congregationId) {
+      throw new ServiceError('Não estás associado a nenhuma congregação.');
+    }
+
+    return unwrap(
+      await supabase
+        .from('shift_signups')
+        .update({ status: 'cancelled', cancelled_at: new Date().toISOString() })
+        .eq('id', signupId)
+        .eq('shift_id', shiftId)
+        .select()
+        .single()
+    );
+  },
+
   // --- Tempo real ---
 
   subscribe(onChange: () => void) {

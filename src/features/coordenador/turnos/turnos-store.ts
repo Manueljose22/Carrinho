@@ -5,12 +5,18 @@ import { useNoticeStore } from '../avisos/avisos-store';
 
 type ShiftStore = {
   shifts: Shift[];
-  createShift: (input: ShiftInput) => void;
-  updateShift: (id: string, input: ShiftInput) => void;
-  cancelShift: (id: string) => void;
-  reactivateShift: (id: string) => void;
-  addPublisher: (id: string, name: string) => void;
-  removePublisher: (id: string, name: string) => void;
+  loading: boolean;
+  error: string | null;
+  range: { from: Date; to: Date } | null;
+  loadRange: (from: Date, to: Date) => Promise<void>;
+  loadShift: (id: string) => Promise<void>;
+  refreshRange: () => Promise<void>;
+  createShift: (input: ShiftInput) => Promise<void>;
+  updateShift: (id: string, input: ShiftInput) => Promise<void>;
+  cancelShift: (id: string) => Promise<void>;
+  reactivateShift: (id: string) => Promise<void>;
+  addPublisher: (id: string, profileId: string) => Promise<void>;
+  removePublisher: (id: string, signupId: string) => Promise<void>;
 };
 
 function formatShiftDate(date: string) {
@@ -22,32 +28,68 @@ function shiftDescription(shift: Pick<Shift, 'date' | 'start' | 'end' | 'place'>
   return `${formatShiftDate(shift.date)}, das ${shift.start} às ${shift.end}, em ${shift.place}`;
 }
 
-export const useShiftStore = create<ShiftStore>((set, get) => ({
-  shifts: turnosService.getInitialData(),
+function getErrorMessage(error: unknown) {
+  return error instanceof Error ? error.message : 'Não foi possível concluir a operação.';
+}
 
-  createShift: (input) => {
-    void turnosService.create(input).then((shifts) => {
-      set({ shifts });
-      const created = shifts[shifts.length - 1];
-      if (!created) return;
-      useNoticeStore.getState().createNotice({
-        title: `Novo turno na escala — ${created.place}`,
-        category: 'Alteração de escala',
-        message: `Foi criado um novo turno: ${shiftDescription(created)}. Consulte a escala para ver os detalhes e inscrever-se.`,
-        pinned: true,
-      });
+export const useShiftStore = create<ShiftStore>((set, get) => ({
+  shifts: [],
+  loading: false,
+  error: null,
+  range: null,
+
+  loadRange: async (from, to) => {
+    set({ loading: true, error: null, range: { from, to } });
+    try {
+      const shifts = await turnosService.list(from, to);
+      set({ shifts, loading: false });
+    } catch (error) {
+      set({ loading: false, error: getErrorMessage(error) });
+      throw error;
+    }
+  },
+
+  loadShift: async (id) => {
+    try {
+      const shift = await turnosService.getById(id);
+      set((state) => ({
+        shifts: [...state.shifts.filter((item) => item.id !== id), shift],
+        error: null,
+      }));
+    } catch (error) {
+      set({ error: getErrorMessage(error) });
+      throw error;
+    }
+  },
+
+  refreshRange: async () => {
+    const range = get().range;
+    if (range) await get().loadRange(range.from, range.to);
+  },
+
+  createShift: async (input) => {
+    const created = await turnosService.create(input);
+    set((state) => ({
+      shifts: [...state.shifts.filter((item) => item.id !== created.id), created],
+      error: null,
+    }));
+    useNoticeStore.getState().createNotice({
+      title: `Novo turno na escala — ${created.place}`,
+      category: 'Alteração de escala',
+      message: `Foi criado um novo turno: ${shiftDescription(created)}. Consulte a escala para ver os detalhes e inscrever-se.`,
+      pinned: true,
     });
   },
 
-  updateShift: (id, input) => {
+  updateShift: async (id, input) => {
     const previous = get().shifts.find((shift) => shift.id === id);
-    if (!previous || previous.cancelled) return;
+    const updated = await turnosService.update(id, input);
+    set((state) => ({
+      shifts: [...state.shifts.filter((item) => item.id !== id), updated],
+      error: null,
+    }));
 
-    void turnosService.update(id, input).then((shifts) => {
-      set({ shifts });
-      const updated = shifts.find((shift) => shift.id === id);
-      if (!updated) return;
-
+    if (previous) {
       const changed = previous.date !== updated.date
         || previous.start !== updated.start
         || previous.end !== updated.end
@@ -63,47 +105,56 @@ export const useShiftStore = create<ShiftStore>((set, get) => ({
           pinned: true,
         });
       }
-    });
+    }
   },
 
-  cancelShift: (id) => {
-    const shift = get().shifts.find((item) => item.id === id);
-    if (!shift || shift.cancelled) return;
-
-    void turnosService.cancel(id).then((shifts) => {
-      set({ shifts });
-      const registered = shift.publishers.length
-        ? ` Publicadores inscritos: ${shift.publishers.join(', ')}.`
+  cancelShift: async (id) => {
+    const previous = get().shifts.find((item) => item.id === id);
+    const updated = await turnosService.cancel(id);
+    set((state) => ({
+      shifts: state.shifts.map((item) => item.id === id ? updated : item),
+      error: null,
+    }));
+    if (previous) {
+      const registered = previous.publishers.length
+        ? ` Publicadores inscritos: ${previous.publishers.join(', ')}.`
         : '';
       useNoticeStore.getState().createNotice({
-        title: `Turno cancelado — ${shift.place}`,
+        title: `Turno cancelado — ${previous.place}`,
         category: 'Urgente',
-        message: `O turno de ${shiftDescription(shift)} foi cancelado.${registered} Consulte a escala para verificar outras opções.`,
+        message: `O turno de ${shiftDescription(previous)} foi cancelado.${registered} Consulte a escala para verificar outras opções.`,
         pinned: true,
       });
+    }
+  },
+
+  reactivateShift: async (id) => {
+    const updated = await turnosService.reactivate(id);
+    set((state) => ({
+      shifts: state.shifts.map((item) => item.id === id ? updated : item),
+      error: null,
+    }));
+    useNoticeStore.getState().createNotice({
+      title: `Turno reactivado — ${updated.place}`,
+      category: 'Alteração de escala',
+      message: `O turno de ${shiftDescription(updated)} foi reactivado e voltou a estar disponível na escala.`,
+      pinned: true,
     });
   },
 
-  reactivateShift: (id) => {
-    const shift = get().shifts.find((item) => item.id === id);
-    if (!shift || !shift.cancelled) return;
-
-    void turnosService.reactivate(id).then((shifts) => {
-      set({ shifts });
-      useNoticeStore.getState().createNotice({
-        title: `Turno reactivado — ${shift.place}`,
-        category: 'Alteração de escala',
-        message: `O turno de ${shiftDescription(shift)} foi reactivado e voltou a estar disponível na escala.`,
-        pinned: true,
-      });
-    });
+  addPublisher: async (id, profileId) => {
+    const updated = await turnosService.addPublisher(id, profileId);
+    set((state) => ({
+      shifts: state.shifts.map((item) => item.id === id ? updated : item),
+      error: null,
+    }));
   },
 
-  addPublisher: (id, name) => {
-    void turnosService.addPublisher(id, name).then((shifts) => set({ shifts }));
-  },
-
-  removePublisher: (id, name) => {
-    void turnosService.removePublisher(id, name).then((shifts) => set({ shifts }));
+  removePublisher: async (id, signupId) => {
+    const updated = await turnosService.removePublisher(id, signupId);
+    set((state) => ({
+      shifts: state.shifts.map((item) => item.id === id ? updated : item),
+      error: null,
+    }));
   },
 }));

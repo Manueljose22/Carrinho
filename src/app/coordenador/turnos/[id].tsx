@@ -14,8 +14,20 @@ export default function EditShiftScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const shift = useShiftStore((state) => state.shifts.find((item) => item.id === id));
   const updateShift = useShiftStore((state) => state.updateShift);
+  const loadShift = useShiftStore((state) => state.loadShift);
+  const [loadingShift, setLoadingShift] = useState(true);
+  const [saving, setSaving] = useState(false);
   const { data: locations = [] } = useLocationsQuery();
   const activeLocations = locations.filter((location) => location.active);
+  useEffect(() => {
+    let active = true;
+    setLoadingShift(true);
+    void loadShift(id).catch(() => undefined).finally(() => {
+      if (active) setLoadingShift(false);
+    });
+    return () => { active = false; };
+  }, [id, loadShift]);
+
   const [placeId, setPlaceId] = useState('');
   const [date, setDate] = useState('');
   const [start, setStart] = useState('');
@@ -36,7 +48,7 @@ export default function EditShiftScreen() {
     setInstructions(shift.instructions);
   }, [shift, locations]);
 
-  const save = () => {
+  const save = async () => {
     if (!shift) return;
     const selectedLocation = activeLocations.find((location) => location.id === placeId);
     if (!selectedLocation || !isValidShiftDate(date)) {
@@ -47,9 +59,19 @@ export default function EditShiftScreen() {
       Alert.alert('Horário inválido', 'Use horários válidos no formato HH:MM e indique um término posterior ao início.');
       return;
     }
-    updateShift(shift.id, { placeId: selectedLocation.id, place: selectedLocation.name, date, start, end, capacity, instructions, publishers: shift.publishers, cancelled: shift.cancelled });
-    Alert.alert('Alterações guardadas', 'O turno foi actualizado na escala de demonstração.', [{ text: 'OK', onPress: () => router.replace('/coordenador/turnos' as never) }]);
+
+    setSaving(true);
+    try {
+      await updateShift(shift.id, { placeId: selectedLocation.id, place: selectedLocation.name, date, start, end, capacity, instructions });
+      Alert.alert('Alterações guardadas', 'O turno foi actualizado no Supabase.', [{ text: 'OK', onPress: () => router.replace('/coordenador/turnos' as never) }]);
+    } catch (error) {
+      Alert.alert('Não foi possível actualizar', error instanceof Error ? error.message : 'Verifique a ligação e tente novamente.');
+    } finally {
+      setSaving(false);
+    }
   };
+
+  if (!shift && loadingShift) return <SafeAreaView className="flex-1 items-center justify-center bg-slate-50" edges={['top']}><Text className="text-sm text-slate-500">A carregar turno...</Text></SafeAreaView>;
 
   if (!shift) return <SafeAreaView className="flex-1 items-center justify-center bg-slate-50 px-6" edges={['top']}>
     <Text className="text-base font-semibold text-slate-800">Turno não encontrado</Text>
@@ -89,7 +111,7 @@ export default function EditShiftScreen() {
       <View className="flex-row gap-2">{([2, 3] as const).map((value) => <Pressable key={value} onPress={() => setCapacity(value)} className={`flex-1 rounded-xl border px-4 py-3 ${capacity === value ? 'border-blue-600 bg-blue-50' : 'border-slate-200 bg-white'}`}><Text className={`text-center text-sm font-semibold ${capacity === value ? 'text-blue-700' : 'text-slate-700'}`}>{value} publicadores</Text></Pressable>)}</View>
       <Text className="mb-2 mt-4 text-sm font-semibold text-slate-700">Instruções</Text>
       <TextInput value={instructions} onChangeText={setInstructions} multiline numberOfLines={4} textAlignVertical="top" className={`${inputClass} min-h-24`} />
-      <Pressable onPress={save} className="mt-6 min-h-12 items-center justify-center rounded-xl bg-blue-600 px-4"><Text className="text-sm font-bold text-white">Guardar alterações</Text></Pressable>
+      <Pressable onPress={save} disabled={saving} className={`mt-6 min-h-12 items-center justify-center rounded-xl px-4 ${saving ? "bg-blue-300" : "bg-blue-600"}`}><Text className="text-sm font-bold text-white">{saving ? "A guardar..." : "Guardar alterações"}</Text></Pressable>
     </ScrollView>
   </SafeAreaView>;
 }
