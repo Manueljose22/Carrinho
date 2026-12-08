@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Alert, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -30,6 +30,9 @@ function dateKey(date: Date) {
 export default function ManageShiftsScreen() {
   const router = useRouter();
   const shifts = useShiftStore((state) => state.shifts);
+  const loadRange = useShiftStore((state) => state.loadRange);
+  const loading = useShiftStore((state) => state.loading);
+  const loadError = useShiftStore((state) => state.error);
   const locations = useLocationStore((state) => state.locations);
   const cancelShift = useShiftStore((state) => state.cancelShift);
   const reactivateShift = useShiftStore((state) => state.reactivateShift);
@@ -38,7 +41,7 @@ export default function ManageShiftsScreen() {
   const publishers = usePublisherStore((state) => state.publishers);
   const [registrationShiftId, setRegistrationShiftId] = useState<string | null>(null);
   const registrationShift = shifts.find((shift) => shift.id === registrationShiftId) ?? null;
-  const availablePublishers = publishers.filter((publisher) => publisher.active && publisher.role === 'Publicador' && !registrationShift?.publishers.includes(publisher.name));
+  const availablePublishers = publishers.filter((publisher) => publisher.active && publisher.role === 'Publicador' && !registrationShift?.signups.some((signup) => signup.profileId === publisher.id));
   const [weekOffset, setWeekOffset] = useState(0);
   const [selectedDay, setSelectedDay] = useState(1);
   const weekStart = useMemo(() => {
@@ -47,6 +50,10 @@ export default function ManageShiftsScreen() {
     return date;
   }, [weekOffset]);
   const dates = useMemo(() => days.map((_, index) => plusDays(weekStart, index)), [weekStart]);
+  useEffect(() => {
+    void loadRange(weekStart, plusDays(weekStart, 7)).catch(() => undefined);
+  }, [weekStart, loadRange]);
+
   const selectedDate = dates[selectedDay];
   const dayShifts = shifts.filter((shift) => shift.date === dateKey(selectedDate));
   const range = `${dates[0].getDate()}–${dates[6].getDate()} ${months[dates[6].getMonth()]}`;
@@ -55,12 +62,12 @@ export default function ManageShiftsScreen() {
 
   const confirmCancel = (id: string) => Alert.alert('Cancelar turno', 'O turno será marcado como cancelado. Os publicadores inscritos devem ser notificados.', [
     { text: 'Manter turno', style: 'cancel' },
-    { text: 'Cancelar turno', style: 'destructive', onPress: () => cancelShift(id) },
+    { text: 'Cancelar turno', style: 'destructive', onPress: () => { void cancelShift(id).catch((error) => Alert.alert('Erro', error instanceof Error ? error.message : 'Não foi possível cancelar o turno.')); } },
   ]);
 
   const confirmReactivate = (id: string) => Alert.alert('Reactivar turno', 'O turno voltará a ficar activo na escala. Confirma?', [
     { text: 'Não', style: 'cancel' },
-    { text: 'Reactivar', onPress: () => reactivateShift(id) },
+    { text: 'Reactivar', onPress: () => { void reactivateShift(id).catch((error) => Alert.alert('Erro', error instanceof Error ? error.message : 'Não foi possível reactivar o turno.')); } },
   ]);
 
   return (
@@ -115,15 +122,15 @@ export default function ManageShiftsScreen() {
             </View>
             <Text className="mb-2 text-sm font-semibold text-slate-700">Publicadores inscritos</Text>
             <ScrollView className="max-h-48" showsVerticalScrollIndicator={false}>
-              {registrationShift?.publishers.map((name) => <View key={name} className="mb-2 flex-row items-center justify-between rounded-xl border border-slate-200 p-3">
-                <Text className="flex-1 text-sm font-medium text-slate-800">{name}</Text>
-                <Pressable onPress={() => registrationShiftId && removePublisher(registrationShiftId, name)} className="rounded-lg bg-red-50 px-3 py-2"><Text className="text-xs font-semibold text-red-700">Remover</Text></Pressable>
+              {registrationShift?.signups.map((signup) => <View key={signup.id} className="mb-2 flex-row items-center justify-between rounded-xl border border-slate-200 p-3">
+                <Text className="flex-1 text-sm font-medium text-slate-800">{signup.name}</Text>
+                <Pressable onPress={() => registrationShiftId && void removePublisher(registrationShiftId, signup.id).catch((error) => Alert.alert('Erro', error instanceof Error ? error.message : 'Não foi possível remover a inscrição.'))} className="rounded-lg bg-red-50 px-3 py-2"><Text className="text-xs font-semibold text-red-700">Remover</Text></Pressable>
               </View>)}
-              {!registrationShift?.publishers.length && <Text className="rounded-xl bg-slate-50 p-3 text-sm text-slate-500">Ainda não há publicadores inscritos.</Text>}
+              {!registrationShift?.signups.length && <Text className="rounded-xl bg-slate-50 p-3 text-sm text-slate-500">Ainda não há publicadores inscritos.</Text>}
             </ScrollView>
             <Text className="mb-2 mt-5 text-sm font-semibold text-slate-700">Adicionar publicador</Text>
             {registrationShift && registrationShift.publishers.length >= registrationShift.capacity ? <Text className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">Este turno já atingiu a capacidade máxima.</Text> : availablePublishers.length ? <ScrollView className="max-h-52" showsVerticalScrollIndicator={false}>
-              {availablePublishers.map((publisher) => <Pressable key={publisher.id} onPress={() => registrationShiftId && addPublisher(registrationShiftId, publisher.name)} className="mb-2 flex-row items-center justify-between rounded-xl border border-slate-200 p-3 active:bg-blue-50">
+              {availablePublishers.map((publisher) => <Pressable key={publisher.id} onPress={() => registrationShiftId && void addPublisher(registrationShiftId, publisher.id).catch((error) => Alert.alert('Erro', error instanceof Error ? error.message : 'Não foi possível adicionar o publicador.'))} className="mb-2 flex-row items-center justify-between rounded-xl border border-slate-200 p-3 active:bg-blue-50">
                 <View><Text className="text-sm font-semibold text-slate-800">{publisher.name}</Text><Text className="mt-1 text-xs text-slate-500">{publisher.phone}</Text></View>
                 <View className="rounded-lg bg-blue-50 px-3 py-2"><Text className="text-xs font-semibold text-blue-700">Adicionar</Text></View>
               </Pressable>)}
@@ -138,7 +145,7 @@ export default function ManageShiftsScreen() {
           <Text className="text-xs text-slate-500">{dayShifts.length} turnos</Text>
         </View>
 
-        {dayShifts.length ? dayShifts.map((shift) => {
+        {loading ? <Text className="rounded-xl bg-white p-4 text-sm text-slate-500">A carregar turnos...</Text> : loadError ? <View className="rounded-xl border border-red-100 bg-red-50 p-4"><Text className="text-sm text-red-700">{loadError}</Text><Pressable onPress={() => void loadRange(weekStart, plusDays(weekStart, 7)).catch(() => undefined)} className="mt-3 self-start rounded-lg bg-white px-3 py-2"><Text className="text-xs font-semibold text-red-700">Tentar novamente</Text></Pressable></View> : dayShifts.length ? dayShifts.map((shift) => {
           const full = shift.publishers.length >= shift.capacity;
           const locationName = locations.find((location) => location.id === shift.placeId)?.name ?? shift.place;
           return <View key={shift.id} className="mb-3 rounded-xl border border-slate-200 bg-white p-4">
