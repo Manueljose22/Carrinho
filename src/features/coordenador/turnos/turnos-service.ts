@@ -15,12 +15,15 @@ export interface TurnosService {
 type ShiftRecord = Awaited<ReturnType<typeof shiftsService.getById>>;
 
 function dateInLuanda(value: string) {
-  return new Intl.DateTimeFormat('en-CA', {
+  const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Africa/Luanda',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-  }).format(new Date(value));
+  }).formatToParts(new Date(value));
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((item) => item.type === type)?.value ?? '';
+  return `${part('year')}-${part('month')}-${part('day')}`;
 }
 
 function timeInLuanda(value: string) {
