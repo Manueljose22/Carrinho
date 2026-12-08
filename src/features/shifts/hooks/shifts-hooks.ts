@@ -3,6 +3,25 @@ import { shiftsService } from '../../../services/shifts/shiftsService';
 
 export const myShiftSignupsQueryKey = ['my-shift-signups'] as const;
 
+export const shiftsQueryKey = ['shifts'] as const;
+
+export function useShiftsRangeQuery(from: Date, to: Date) {
+  return useQuery({
+    queryKey: [...shiftsQueryKey, from.toISOString(), to.toISOString()],
+    queryFn: () => shiftsService.listByRange(from, to),
+    staleTime: 30_000,
+  });
+}
+
+export function useShiftDetailsQuery(shiftId: string) {
+  return useQuery({
+    queryKey: ['shift', shiftId],
+    queryFn: () => shiftsService.getById(shiftId),
+    enabled: Boolean(shiftId),
+    staleTime: 30_000,
+  });
+}
+
 export function useMyShiftSignupsQuery() {
   return useQuery({
     queryKey: myShiftSignupsQueryKey,
