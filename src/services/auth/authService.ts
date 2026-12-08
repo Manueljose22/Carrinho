@@ -1,9 +1,6 @@
-
 import type { Session } from '@supabase/supabase-js';
 import { ServiceError } from '../shared/ServiceError';
 import { supabase } from '@/src/lib/supabase';
-
-
 
 const check = (error: { message: string; code?: string } | null) => {
   if (error) {
@@ -12,12 +9,13 @@ const check = (error: { message: string; code?: string } | null) => {
 };
 
 export const authService = {
-  async login(email: string, password: string): Promise<Session> {
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
+  async login(identity: string, password: string): Promise<Session> {
+    const normalizedIdentity = identity.trim();
+    const credentials = normalizedIdentity.includes('@')
+      ? { email: normalizedIdentity, password }
+      : { phone: normalizedIdentity, password };
 
+    const { data, error } = await supabase.auth.signInWithPassword(credentials);
     check(error);
 
     if (!data.session) {
@@ -34,8 +32,6 @@ export const authService = {
     });
 
     check(error);
-
-    // Pode ser null quando a confirmação do email está activada.
     return data.session;
   },
 
@@ -47,30 +43,23 @@ export const authService = {
   async getSession(): Promise<Session | null> {
     const { data, error } = await supabase.auth.getSession();
     check(error);
-
     return data.session;
   },
 
   async resetPassword(email: string): Promise<void> {
-    const { error } = await supabase.auth.resetPasswordForEmail(
-      email.trim()
-    );
-
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
     check(error);
   },
 
   async updatePassword(password: string): Promise<void> {
-    const { error } = await supabase.auth.updateUser({
-      password,
-    });
-
+    const { error } = await supabase.auth.updateUser({ password });
     check(error);
   },
 
   onAuthChange(callback: (session: Session | null) => void) {
-    const { data } = supabase.auth.onAuthStateChange(
-      (_event, session) => callback(session)
-    );
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      callback(session);
+    });
 
     return () => data.subscription.unsubscribe();
   },
