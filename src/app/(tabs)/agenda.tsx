@@ -8,16 +8,15 @@ import {
 } from 'phosphor-react-native';
 import { colors } from '../../constants/Colors';
 import { EmptyShiftsState } from '../../components/states/InterfaceStates';
-import { useShiftStore } from '../../features/coordenador/turnos/turnos-store';
-import { useLocationStore } from '../../features/coordenador/locais/locais-store';
-import type { Shift } from '../../features/coordenador/turnos/turnos-types';
+import { useShiftsRangeQuery } from '../../features/shifts/hooks/shifts-hooks';
 
-type ShiftStatus = 'needsPartner' | 'available' | 'full' | 'cancelled' | 'done';
+type ShiftStatus = 'needsPartner' | 'available' | 'full' | 'closed' | 'cancelled' | 'done';
 
 const statusInfo: Record<ShiftStatus, { label: string; bg: string; fg: string }> = {
   needsPartner: { label: 'Vagas disponíveis', bg: colors.warningContainer, fg: '#92400E' },
   available: { label: 'Disponível', bg: colors.successContainer, fg: '#166534' },
   full: { label: 'Completo', bg: colors.surfaceSubtle, fg: '#0F172A' },
+  closed: { label: 'Inscrições encerradas', bg: colors.surfaceSubtle, fg: '#475569' },
   cancelled: { label: 'Cancelado', bg: colors.errorContainer, fg: '#991B1B' },
   done: { label: 'Concluído', bg: colors.surfaceSubtle, fg: '#64748B' },
 };
@@ -46,32 +45,56 @@ function dateKey(date: Date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
+function luandaDateParts(value: string | Date) {
+  const date = value instanceof Date ? value : new Date(value);
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Luanda',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+  return Object.fromEntries(parts.map((part) => [part.type, part.value]));
+}
+
+function shiftDateKey(startsAt: string) {
+  const parts = luandaDateParts(startsAt);
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+function shiftTime(value: string) {
+  return new Intl.DateTimeFormat('pt-AO', {
+    timeZone: 'Africa/Luanda',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(new Date(value));
+}
+
 function formatShortDate(date: Date) {
   return String(date.getDate()).padStart(2, '0');
 }
 
-function getShiftStatus(shift: Shift): ShiftStatus {
-  if (shift.cancelled) return 'cancelled';
+function getShiftStatus(shift: {
+  status: string;
+  starts_at: string;
+  ends_at: string;
+  max_participants: number;
+  signups: { id: string }[];
+}): ShiftStatus {
+  if (shift.status === 'cancelled') return 'cancelled';
 
-  const today = new Date();
-  const shiftDate = shift.date;
-  const todayKey = dateKey(today);
+  const now = new Date();
+  if (new Date(shift.ends_at).getTime() <= now.getTime()) return 'done';
+  if (shift.status === 'closed') return 'closed';
 
-  if (shiftDate < todayKey) return 'done';
-  if (shiftDate === todayKey) {
-    const now = `${String(today.getHours()).padStart(2, '0')}:${String(today.getMinutes()).padStart(2, '0')}`;
-    if (shift.end <= now) return 'done';
-  }
-
-  if (shift.publishers.length >= shift.capacity) return 'full';
-  if (shift.publishers.length > 0) return 'needsPartner';
+  const count = shift.signups.length;
+  if (count >= shift.max_participants) return 'full';
+  if (count > 0) return 'needsPartner';
   return 'available';
 }
 
 export default function AgendaScreen() {
   const router = useRouter();
-  const shifts = useShiftStore((state) => state.shifts);
-  const locations = useLocationStore((state) => state.locations);
   const [weekOffset, setWeekOffset] = useState(0);
   const [selectedDay, setSelectedDay] = useState(() => (new Date().getDay() + 6) % 7);
 
@@ -86,11 +109,23 @@ export default function AgendaScreen() {
     [weekStart],
   );
 
+  // Os turnos são guardados em timestamptz. A fronteira +01:00 representa Africa/Luanda.
+  const queryFrom = useMemo(
+    () => new Date(`${dateKey(weekStart)}T00:00:00+01:00`),
+    [weekStart],
+  );
+  const queryTo = useMemo(
+    () => new Date(queryFrom.getTime() + 7 * 24 * 60 * 60 * 1000),
+    [queryFrom],
+  );
+  const shiftsQuery = useShiftsRangeQuery(queryFrom, queryTo);
+  const shifts = shiftsQuery.data ?? [];
+
   const selectedDate = weekDates[selectedDay];
   const selectedDateKey = dateKey(selectedDate);
   const dayShifts = shifts
-    .filter((shift) => shift.date === selectedDateKey)
-    .sort((a, b) => a.start.localeCompare(b.start));
+    .filter((shift) => shiftDateKey(shift.starts_at) === selectedDateKey)
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
 
   const rangeLabel = `${formatShortDate(weekDates[0])} – ${formatShortDate(weekDates[6])} ${monthNames[weekDates[6].getMonth()].slice(0, 3)}`;
 
@@ -125,7 +160,9 @@ export default function AgendaScreen() {
         <View className="flex-row gap-1">
           {weekDates.map((date, index) => {
             const active = selectedDay === index;
-            const count = shifts.filter((shift) => shift.date === dateKey(date) && !shift.cancelled).length;
+            const count = shifts.filter(
+              (shift) => shiftDateKey(shift.starts_at) === dateKey(date) && shift.status !== 'cancelled',
+            ).length;
             return (
               <Pressable
                 key={dateKey(date)}
@@ -159,17 +196,31 @@ export default function AgendaScreen() {
           <Text className="ml-2 text-xs text-slate-500">{dayShifts.length} turnos</Text>
         </View>
 
-        {dayShifts.length ? (
+        {shiftsQuery.isLoading ? (
+          <View className="rounded-xl border border-slate-200 bg-white p-5">
+            <Text className="text-sm text-slate-500">A carregar a escala...</Text>
+          </View>
+        ) : shiftsQuery.isError ? (
+          <View className="rounded-xl border border-red-200 bg-white p-4">
+            <Text className="text-sm font-semibold text-red-700">Não foi possível carregar a escala.</Text>
+            <Text className="mt-1 text-sm text-slate-600">
+              {shiftsQuery.error instanceof Error ? shiftsQuery.error.message : 'Verifica a ligação e tenta novamente.'}
+            </Text>
+            <Pressable onPress={() => shiftsQuery.refetch()} className="mt-3 self-start rounded-lg bg-blue-600 px-4 py-2.5">
+              <Text className="text-sm font-semibold text-white">Tentar novamente</Text>
+            </Pressable>
+          </View>
+        ) : dayShifts.length ? (
           <View className="gap-4">
             {dayShifts.map((shift) => {
               const statusKey = getShiftStatus(shift);
               const status = statusInfo[statusKey];
               const muted = statusKey === 'cancelled' || statusKey === 'done';
-              const locationName = locations.find((location) => location.id === shift.placeId)?.name ?? shift.place;
-              const publisherNames = shift.publishers.length
-                ? shift.publishers.join(', ')
+              const locationName = shift.service_point?.name ?? 'Local de serviço';
+              const publisherNames = shift.signups.length
+                ? shift.signups.map((signup) => signup.profile?.full_name ?? 'Publicador').join(', ')
                 : 'Sem publicadores inscritos';
-              const vacancies = Math.max(shift.capacity - shift.publishers.length, 0);
+              const vacancies = Math.max(shift.max_participants - shift.signups.length, 0);
               const actionLabel = statusKey === 'needsPartner'
                 ? 'Juntar-se a este turno'
                 : statusKey === 'available' ? 'Inscrever-se' : 'Ver detalhes';
@@ -185,7 +236,7 @@ export default function AgendaScreen() {
                     <View className="flex-row items-center gap-2">
                       <ClockIcon size={20} color={muted ? '#94A3B8' : colors.primary} />
                       <Text className={`text-base font-semibold tabular-nums ${muted ? 'text-slate-500' : 'text-slate-900'}`}>
-                        {shift.start} – {shift.end}
+                        {shiftTime(shift.starts_at)} – {shiftTime(shift.ends_at)}
                       </Text>
                     </View>
                     <View className="max-w-[58%] flex-row items-center gap-1 rounded-full px-2.5 py-1" style={{ backgroundColor: status.bg }}>
@@ -202,7 +253,7 @@ export default function AgendaScreen() {
                   <Text className="mt-1 text-sm leading-5 text-slate-500">
                     {publisherNames}
                     {statusKey === 'needsPartner' || statusKey === 'available' || statusKey === 'full'
-                      ? ` · ${shift.publishers.length}/${shift.capacity} vagas`
+                      ? ` · ${shift.signups.length}/${shift.max_participants} vagas`
                       : ''}
                   </Text>
 
