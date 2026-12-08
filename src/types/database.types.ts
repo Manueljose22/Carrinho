@@ -491,6 +491,23 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      coordinator_add_shift_signup: {
+        Args: { p_profile_id: string; p_shift_id: string }
+        Returns: {
+          cancelled_at: string | null
+          id: string
+          profile_id: string
+          shift_id: string
+          signed_up_at: string
+          status: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "shift_signups"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       is_congregation_coordinator: {
         Args: { target_congregation: string }
         Returns: boolean
