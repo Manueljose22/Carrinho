@@ -11,7 +11,7 @@ import {
   MapTrifoldIcon,
   CalendarBlankIcon,
 } from 'phosphor-react-native';
-import { useLocationsQuery } from '../../features/coordenador/locais/locais-hooks';
+import { useLocationsQuery } from '../../features/coordenador/locais/hooks/locais-hooks';
 import { useShiftStore } from '../../features/coordenador/turnos/turnos-store';
 import { EmptyState } from '../../components/states/InterfaceStates';
 

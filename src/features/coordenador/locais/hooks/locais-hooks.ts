@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { locaisService } from './locais-service';
-import type { ServiceLocation, ServiceLocationInput } from './locais-types';
+import { locaisService } from '../locais-service';
+import type { ServiceLocation, ServiceLocationInput } from '../locais-types';
 
 export const locationQueryKey = ['service-points'] as const;
 

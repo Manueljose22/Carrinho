@@ -2,7 +2,7 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'rea
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeftIcon, MapPinIcon, PlusIcon, PencilSimpleIcon, PauseCircleIcon, PlayCircleIcon } from 'phosphor-react-native';
-import { useLocationsQuery, useSetLocationActiveMutation } from '../../../features/coordenador/locais/locais-hooks';
+import { useLocationsQuery, useSetLocationActiveMutation } from '../../../features/coordenador/locais/hooks/locais-hooks';
 
 export default function ManageLocationsScreen() {
   const router = useRouter();

@@ -3,7 +3,7 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, Switch, Text, TextInpu
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeftIcon } from 'phosphor-react-native';
-import { useLocationsQuery, useUpdateLocationMutation } from '../../../features/coordenador/locais/locais-hooks';
+import { useLocationsQuery, useUpdateLocationMutation } from '../../../features/coordenador/locais/hooks/locais-hooks';
 
 const fieldClass = 'rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900';
 
