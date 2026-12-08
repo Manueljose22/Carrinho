@@ -8,6 +8,7 @@ const SHIFT_SELECT = `
     name,
     service_address,
     pickup_address,
+    notes,
     service_latitude,
     service_longitude,
     pickup_latitude,
