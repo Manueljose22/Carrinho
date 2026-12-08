@@ -1,11 +1,14 @@
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   BellRingingIcon, CalendarDotsIcon, CaretRightIcon,
   GearIcon, IdentificationCardIcon, SignOutIcon, ShieldCheckIcon,
 } from 'phosphor-react-native';
 import { colors } from '../../constants/Colors';
+import { useAuth } from '../../features/auth/AuthProvider';
+import { authService } from '../../services/auth/authService';
 
 type ProfileRowProps = {
   icon: React.ReactNode;
@@ -29,8 +32,14 @@ function ProfileRow({ icon, title, onPress, trailing }: ProfileRowProps) {
   );
 }
 
+function initials(name: string) {
+  return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? '').join('') || 'C';
+}
+
 export default function ProfileScreen() {
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const { profile, session } = useAuth();
 
   const openCoordinatorArea = () => router.push('/coordenador');
 
@@ -41,9 +50,31 @@ export default function ProfileScreen() {
 
   const signOut = () => Alert.alert(
     'Terminar sessão',
-    'A autenticação ainda não está ligada. Esta acção ficará disponível quando o sistema de contas estiver implementado.',
-    [{ text: 'Fechar', style: 'cancel' }],
+    'Queres sair desta conta neste dispositivo?',
+    [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Terminar sessão',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await authService.logout();
+            queryClient.clear();
+            router.replace('/auth/signIn');
+          } catch (error) {
+            Alert.alert(
+              'Não foi possível terminar sessão',
+              error instanceof Error ? error.message : 'Verifica a ligação à internet e tenta novamente.',
+            );
+          }
+        },
+      },
+    ],
   );
+
+  const name = profile?.full_name?.trim() || session?.user.email || 'Utilizador';
+  const roleLabel = profile?.role === 'coordinator' ? 'Coordenador' : 'Publicador';
+  const congregationName = profile?.congregation?.name || 'Congregação';
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50" edges={['top']}>
@@ -58,42 +89,44 @@ export default function ProfileScreen() {
       >
         <View className="flex-row items-center gap-4 rounded-xl border border-slate-200 bg-white p-4">
           <View className="h-16 w-16 shrink-0 items-center justify-center rounded-full bg-blue-600">
-            <Text className="text-xl font-bold text-white">MD</Text>
+            <Text className="text-xl font-bold text-white">{initials(name)}</Text>
           </View>
           <View className="min-w-0 flex-1 gap-1">
             <View className="flex-row flex-wrap items-center gap-2">
-              <Text className="text-lg font-semibold text-slate-900">Mateus Domingos</Text>
+              <Text className="text-lg font-semibold text-slate-900">{name}</Text>
               <View className="rounded-full bg-blue-50 px-2 py-1">
-                <Text className="text-[10px] font-semibold text-blue-900">Coordenador</Text>
+                <Text className="text-[10px] font-semibold text-blue-900">{roleLabel}</Text>
               </View>
             </View>
-            <Text className="text-sm text-slate-500">Congregação Maianga</Text>
-            <Text className="text-xs font-medium tabular-nums text-slate-500">+244 923 456 789</Text>
+            <Text className="text-sm text-slate-500">{congregationName}</Text>
+            {!!profile?.phone && <Text className="text-xs font-medium tabular-nums text-slate-500">{profile.phone}</Text>}
+            {!!session?.user.email && <Text className="text-xs text-slate-500">{session.user.email}</Text>}
           </View>
         </View>
 
-        <Pressable
-          onPress={openCoordinatorArea}
-          className="flex-row items-center justify-between gap-3 rounded-xl border border-blue-600 bg-blue-50 p-4 active:bg-white"
-        >
-          <View className="flex-1 flex-row items-center gap-3">
-            <View className="h-11 w-11 items-center justify-center rounded-lg bg-blue-600">
-              <ShieldCheckIcon size={23} color="#FFFFFF" weight="fill" />
+        {profile?.role === 'coordinator' && (
+          <Pressable
+            onPress={openCoordinatorArea}
+            className="flex-row items-center justify-between gap-3 rounded-xl border border-blue-600 bg-blue-50 p-4 active:bg-white"
+          >
+            <View className="flex-1 flex-row items-center gap-3">
+              <View className="h-11 w-11 items-center justify-center rounded-lg bg-blue-600">
+                <ShieldCheckIcon size={23} color="#FFFFFF" weight="fill" />
+              </View>
+              <View className="flex-1">
+                <Text className="text-base font-semibold text-blue-900">Área do Coordenador</Text>
+                <Text className="mt-1 text-sm leading-5 text-blue-900">Gerir turnos, locais, publicadores e avisos</Text>
+              </View>
             </View>
-            <View className="flex-1">
-              <Text className="text-base font-semibold text-blue-900">Área do Coordenador</Text>
-              <Text className="mt-1 text-sm leading-5 text-blue-900">Gerir turnos, locais, publicadores e avisos</Text>
-            </View>
-          </View>
-          <CaretRightIcon size={22} color="#2563EB" />
-        </Pressable>
+            <CaretRightIcon size={22} color="#2563EB" />
+          </Pressable>
+        )}
 
         <View className="overflow-hidden rounded-xl border border-slate-200 bg-white">
           <ProfileRow
             icon={<CalendarDotsIcon size={22} color={colors.primary} />}
             title="Meus turnos"
             onPress={() => router.push('/turno/meus-turnos')}
-            trailing={<View className="rounded-full bg-slate-100 px-2 py-1"><Text className="text-[11px] font-semibold text-slate-800">2</Text></View>}
           />
           <View className="h-px bg-slate-200" />
           <ProfileRow
@@ -111,7 +144,7 @@ export default function ProfileScreen() {
           <ProfileRow
             icon={<IdentificationCardIcon size={22} color={colors.primary} />}
             title="Informações da conta"
-            onPress={() => Alert.alert('Informações da conta', 'Os dados apresentados neste perfil são de demonstração.')}
+            onPress={() => Alert.alert('Informações da conta', session?.user.email ?? 'Conta autenticada')}
           />
         </View>
 
@@ -123,7 +156,7 @@ export default function ProfileScreen() {
           <Text className="text-sm font-semibold text-red-800">Terminar sessão</Text>
         </Pressable>
 
-        <Text className="text-center text-xs text-slate-400">Carrinho · Perfil de demonstração</Text>
+        <Text className="text-center text-xs text-slate-400">Carrinho</Text>
       </ScrollView>
     </SafeAreaView>
   );
