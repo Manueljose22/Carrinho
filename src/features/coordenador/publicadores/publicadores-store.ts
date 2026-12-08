@@ -10,12 +10,22 @@ type PublisherStore = {
   toggleActive: (id: string) => void;
 };
 
-export const usePublisherStore = create<PublisherStore>((set) => ({
-  publishers: publicadoresService.getInitialData(),
+export const usePublisherStore = create<PublisherStore>((set, get) => ({
+  publishers: [],
   updateRole: (id, role) => {
-    void publicadoresService.updateRole(id, role).then((publishers) => set({ publishers }));
+    void publicadoresService.updateRole(id, role).then((updated) =>
+      set((state) => ({
+        publishers: state.publishers.map((publisher) => publisher.id === id ? updated : publisher),
+      })),
+    );
   },
   toggleActive: (id) => {
-    void publicadoresService.toggleActive(id).then((publishers) => set({ publishers }));
+    const current = get().publishers.find((publisher) => publisher.id === id);
+    if (!current) return;
+    void publicadoresService.setActive(id, !current.active).then((updated) =>
+      set((state) => ({
+        publishers: state.publishers.map((publisher) => publisher.id === id ? updated : publisher),
+      })),
+    );
   },
 }));
