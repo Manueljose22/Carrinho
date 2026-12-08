@@ -1,15 +1,18 @@
 import { useMemo } from 'react';
+import { Alert } from 'react-native';
+import { useQueryClient } from '@tanstack/react-query';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ArrowLeftIcon, CalendarBlankIcon, MapPinIcon, UsersThreeIcon,
-  MegaphoneIcon, PlusIcon, CaretRightIcon, UserPlusIcon, ClockIcon,
+  MegaphoneIcon, PlusIcon, CaretRightIcon, UserPlusIcon, ClockIcon, SignOutIcon,
 } from 'phosphor-react-native';
 import { useShiftStore } from '../../features/coordenador/turnos/turnos-store';
 import { useLocationsQuery } from '../../features/coordenador/locais/hooks/locais-hooks';
 import { usePublishersQuery } from '../../features/coordenador/publicadores/hooks/publicadores-hooks';
 import { useInviteStore } from '../../features/coordenador/convites/convites-store';
+import { authService } from '../../services/auth/authService';
 
 const tools = [
   {
@@ -56,6 +59,7 @@ function formatShiftDate(value: string) {
 
 export default function CoordinatorDashboardScreen() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const shifts = useShiftStore((state) => state.shifts);
   const { data: locations = [] } = useLocationsQuery();
   const { data: publishers = [] } = usePublishersQuery();
@@ -94,6 +98,36 @@ export default function CoordinatorDashboardScreen() {
             <Text className="text-xs font-medium text-slate-500">Congregação Maianga</Text>
             <Text className="text-xl font-bold text-slate-900">Área do Coordenador</Text>
           </View>
+          <Pressable
+            onPress={() => Alert.alert(
+              'Terminar sessão',
+              'Queres sair desta conta neste dispositivo?',
+              [
+                { text: 'Cancelar', style: 'cancel' },
+                {
+                  text: 'Terminar sessão',
+                  style: 'destructive',
+                  onPress: async () => {
+                    try {
+                      await authService.logout();
+                      queryClient.clear();
+                      router.replace('/auth/signIn');
+                    } catch (error) {
+                      Alert.alert(
+                        'Não foi possível terminar sessão',
+                        error instanceof Error ? error.message : 'Verifica a ligação à internet e tenta novamente.',
+                      );
+                    }
+                  },
+                },
+              ],
+            )}
+            className="mr-2 h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white active:bg-slate-100"
+            accessibilityRole="button"
+            accessibilityLabel="Terminar sessão"
+          >
+            <SignOutIcon size={21} color="#B91C1C" />
+          </Pressable>
           <Pressable
             onPress={() => router.push('/coordenador/turnos/novo' as never)}
             className="h-11 w-11 items-center justify-center rounded-xl bg-blue-600 active:bg-blue-700"
