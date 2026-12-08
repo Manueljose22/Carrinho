@@ -1,40 +1,34 @@
+import { profilesService } from '../../../services/profile/profilesService';
 import type { Publisher, PublisherRole } from './publicadores-types';
 
-export interface PublicadoresService {
-  getInitialData(): Publisher[];
-  updateRole(id: string, role: PublisherRole): Promise<Publisher[]>;
-  toggleActive(id: string): Promise<Publisher[]>;
+type Profile = Awaited<ReturnType<typeof profilesService.listMembers>>[number];
+
+function toPublisher(profile: Profile): Publisher {
+  return {
+    id: profile.id,
+    name: profile.full_name,
+    phone: profile.phone ?? '',
+    role: profile.role === 'coordinator' ? 'Coordenador' : 'Publicador',
+    active: profile.is_active,
+  };
 }
 
-const initialPublishers: Publisher[] = [
-  { id: 'publisher-1', name: 'Mateus Domingos', phone: '+244 923 000 101', role: 'Coordenador', active: true },
-  { id: 'publisher-2', name: 'Ana Paula', phone: '+244 923 000 102', role: 'Publicador', active: true },
-  { id: 'publisher-3', name: 'João Baptista', phone: '+244 923 000 103', role: 'Publicador', active: true },
-  { id: 'publisher-4', name: 'Maria Fernandes', phone: '+244 923 000 104', role: 'Publicador', active: true },
-  { id: 'publisher-5', name: 'Pedro Manuel', phone: '+244 923 000 105', role: 'Publicador', active: false },
-  { id: 'publisher-6', name: 'Carla Domingos', phone: '+244 923 000 106', role: 'Publicador', active: true },
-];
+export const publicadoresService = {
+  async list(): Promise<Publisher[]> {
+    const profiles = await profilesService.listMembers({ includeInactive: true });
+    return profiles.map(toPublisher);
+  },
 
-class LocalPublicadoresService implements PublicadoresService {
-  private publishers = initialPublishers.map((publisher) => ({ ...publisher }));
-
-  getInitialData(): Publisher[] {
-    return this.publishers.map((publisher) => ({ ...publisher }));
-  }
-
-  async updateRole(id: string, role: PublisherRole): Promise<Publisher[]> {
-    this.publishers = this.publishers.map((publisher) =>
-      publisher.id === id ? { ...publisher, role } : publisher,
+  async updateRole(id: string, role: PublisherRole): Promise<Publisher> {
+    const profile = await profilesService.setRole(
+      id,
+      role === 'Coordenador' ? 'coordinator' : 'publisher',
     );
-    return this.getInitialData();
-  }
+    return toPublisher(profile);
+  },
 
-  async toggleActive(id: string): Promise<Publisher[]> {
-    this.publishers = this.publishers.map((publisher) =>
-      publisher.id === id ? { ...publisher, active: !publisher.active } : publisher,
-    );
-    return this.getInitialData();
-  }
-}
-
-export const publicadoresService: PublicadoresService = new LocalPublicadoresService();
+  async setActive(id: string, active: boolean): Promise<Publisher> {
+    const profile = await profilesService.setActive(id, active);
+    return toPublisher(profile);
+  },
+};

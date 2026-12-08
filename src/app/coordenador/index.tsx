@@ -8,7 +8,7 @@ import {
 } from 'phosphor-react-native';
 import { useShiftStore } from '../../features/coordenador/turnos/turnos-store';
 import { useLocationsQuery } from '../../features/coordenador/locais/hooks/locais-hooks';
-import { usePublisherStore } from '../../features/coordenador/publicadores/publicadores-store';
+import { usePublishersQuery } from '../../features/coordenador/publicadores/hooks/publicadores-hooks';
 import { useInviteStore } from '../../features/coordenador/convites/convites-store';
 
 const tools = [
@@ -58,7 +58,7 @@ export default function CoordinatorDashboardScreen() {
   const router = useRouter();
   const shifts = useShiftStore((state) => state.shifts);
   const { data: locations = [] } = useLocationsQuery();
-  const publishers = usePublisherStore((state) => state.publishers);
+  const { data: publishers = [] } = usePublishersQuery();
   const invites = useInviteStore((state) => state.invites);
 
   const weekShifts = useMemo(() => {

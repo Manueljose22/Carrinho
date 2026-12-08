@@ -3,15 +3,17 @@ import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-nativ
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeftIcon, MagnifyingGlassIcon, UsersThreeIcon, UserPlusIcon, PhoneIcon, CaretRightIcon } from 'phosphor-react-native';
-import { usePublisherStore } from '../../../features/coordenador/publicadores/publicadores-store';
-import type { Publisher } from '../../../features/coordenador/publicadores/publicadores-store';
+import type { Publisher } from '../../../features/coordenador/publicadores/publicadores-types';
+import { usePublishersQuery, useSetPublisherActiveMutation, useUpdatePublisherRoleMutation } from '../../../features/coordenador/publicadores/hooks/publicadores-hooks';
 import { useInviteStore } from '../../../features/coordenador/convites/convites-store';
 
 export default function ManagePublishersScreen() {
   const router = useRouter();
-  const publishers = usePublisherStore((state) => state.publishers);
-  const updateRole = usePublisherStore((state) => state.updateRole);
-  const toggleActive = usePublisherStore((state) => state.toggleActive);
+  const { data: publishers = [], isLoading, isError, refetch } = usePublishersQuery();
+  const updateRoleMutation = useUpdatePublisherRoleMutation();
+  const setActiveMutation = useSetPublisherActiveMutation();
+  const updateRole = (id: string, role: Publisher['role']) => updateRoleMutation.mutate({ id, role });
+  const toggleActive = (id: string, active: boolean) => setActiveMutation.mutate({ id, active });
   const [search, setSearch] = useState('');
   const invites = useInviteStore((state) => state.invites);
 
@@ -36,7 +38,7 @@ export default function ManagePublishersScreen() {
         : 'Este membro voltará a poder utilizar as funcionalidades disponíveis.',
       [
         { text: 'Voltar', style: 'cancel' },
-        { text: publisher.active ? 'Desactivar' : 'Reactivar', style: publisher.active ? 'destructive' : 'default', onPress: () => toggleActive(publisher.id) },
+        { text: publisher.active ? 'Desactivar' : 'Reactivar', style: publisher.active ? 'destructive' : 'default', onPress: () => toggleActive(publisher.id, !publisher.active) },
       ],
     );
 
@@ -89,7 +91,13 @@ export default function ManagePublishersScreen() {
           <Text className="text-xs text-slate-500">{filtered.length} resultados</Text>
         </View>
 
-        {filtered.map((publisher) => (
+        {isLoading ? (
+          <View className="rounded-xl border border-slate-200 bg-white px-5 py-8"><Text className="text-center text-sm text-slate-500">A carregar membros...</Text></View>
+        ) : isError ? (
+          <Pressable onPress={() => refetch()} className="rounded-xl border border-red-100 bg-white px-5 py-8"><Text className="text-center text-sm font-semibold text-red-700">Não foi possível carregar os membros. Toque para tentar novamente.</Text></Pressable>
+        ) : null}
+
+        {!isLoading && !isError ? filtered.map((publisher) => (
           <Pressable key={publisher.id} onPress={() => showDetails(publisher)} className="mb-2 flex-row items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 active:bg-blue-50">
             <View className={`h-11 w-11 items-center justify-center rounded-full ${publisher.active ? 'bg-blue-50' : 'bg-slate-100'}`}>
               <UsersThreeIcon size={21} color={publisher.active ? '#2563EB' : '#94A3B8'} weight="duotone" />
@@ -111,7 +119,7 @@ export default function ManagePublishersScreen() {
           </Pressable>
         ))}
 
-        {filtered.length === 0 ? (
+        {!isLoading && !isError && filtered.length === 0 ? (
           <View className="items-center rounded-xl border border-slate-200 bg-white px-6 py-10">
             <MagnifyingGlassIcon size={30} color="#94A3B8" />
             <Text className="mt-3 text-base font-semibold text-slate-800">Nenhum membro encontrado</Text>
