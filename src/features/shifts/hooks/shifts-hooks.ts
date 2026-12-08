@@ -39,6 +39,7 @@ export function useSignupForShiftMutation() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: myShiftSignupsQueryKey }),
         queryClient.invalidateQueries({ queryKey: ['shifts'] }),
+        queryClient.invalidateQueries({ queryKey: ['shift'] }),
       ]);
     },
   });
