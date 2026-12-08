@@ -107,7 +107,7 @@ async getById(id: string) {
   // --- Participação pessoal (publicadores e coordenadores) ---
 
   async signupForShift(shiftId: string) {
-    const { congregationId, profileId } = await getMyContext();
+    const { congregationId } = await getMyContext();
 
     if (!congregationId) {
       throw new ServiceError('Não estás associado a nenhuma congregação.');
