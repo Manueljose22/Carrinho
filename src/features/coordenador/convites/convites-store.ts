@@ -1,28 +1,33 @@
 import { create } from 'zustand';
-import type { PublisherRole } from '../publicadores/publicadores-types';
-import type { InviteStatus, PublisherInvite } from './convites-types';
+import type { PublisherInvite } from './convites-types';
 import { convitesService } from './convites-service';
 
 export type { InviteStatus, PublisherInvite } from './convites-types';
 
 type InviteStore = {
   invites: PublisherInvite[];
-  createInvite: (name: string, role: PublisherRole) => Promise<PublisherInvite>;
-  cancelInvite: (id: string) => void;
-  setInviteStatus: (id: string, status: InviteStatus) => void;
+  loadInvites: () => Promise<void>;
+  createInvite: () => Promise<PublisherInvite & { token: string }>;
+  cancelInvite: (id: string) => Promise<void>;
 };
 
 export const useInviteStore = create<InviteStore>((set) => ({
-  invites: convitesService.getInitialData(),
-  createInvite: async (name, role) => {
-    const invite = await convitesService.create(name, role);
+  invites: [],
+  loadInvites: async () => {
+    const invites = await convitesService.list();
+    set({ invites });
+  },
+  createInvite: async () => {
+    const invite = await convitesService.create();
     set((state) => ({ invites: [invite, ...state.invites] }));
     return invite;
   },
-  cancelInvite: (id) => {
-    void convitesService.cancel(id).then((invites) => set({ invites }));
-  },
-  setInviteStatus: (id, status) => {
-    void convitesService.setStatus(id, status).then((invites) => set({ invites }));
+  cancelInvite: async (id) => {
+    await convitesService.cancel(id);
+    set((state) => ({
+      invites: state.invites.map((invite) =>
+        invite.id === id ? { ...invite, status: 'cancelled' } : invite,
+      ),
+    }));
   },
 }));
