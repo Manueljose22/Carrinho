@@ -1,21 +1,48 @@
-import { useState } from 'react';
-import { Alert, Pressable, Text, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, Pressable, Text, TextInput, View } from 'react-native';
 import { EyeIcon, EyeSlashIcon } from 'phosphor-react-native';
 import { useRouter } from 'expo-router';
 import { AuthLayout, FieldLabel, PrimaryButton, inputClassName } from '../../features/auth/components/AuthLayout';
+import { useAuth } from '../../features/auth/AuthProvider';
+import { useSignIn } from '../../features/auth/auth-hooks';
+
+function getHomeRoute(role: string) {
+  return role === 'coordinator' ? '/coordenador' : '/(tabs)';
+}
 
 export default function SignInScreen() {
   const router = useRouter();
+  const { session, profile, isInitializing, isProfileLoading } = useAuth();
+  const signIn = useSignIn();
   const [identity, setIdentity] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
-  const submit = () => {
+  useEffect(() => {
+    if (!isInitializing && session && profile) {
+      router.replace(getHomeRoute(profile.role) as never);
+    }
+  }, [isInitializing, session, profile, router]);
+
+  const submit = async () => {
     if (!identity.trim() || !password) {
       Alert.alert('Dados em falta', 'Introduza o telefone ou e-mail e a palavra-passe.');
       return;
     }
-    Alert.alert('Ligação pendente', 'O início de sessão será activado quando a API de autenticação estiver ligada.');
+
+    try {
+      const result = await signIn.mutateAsync({ identity, password });
+
+      if (!result.profile.is_active) {
+        Alert.alert('Conta inactiva', 'Esta conta está desactivada. Contacte o coordenador da congregação.');
+        return;
+      }
+
+      router.replace(getHomeRoute(result.profile.role) as never);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Não foi possível iniciar sessão.';
+      Alert.alert('Falha no início de sessão', message);
+    }
   };
 
   return (
@@ -32,11 +59,12 @@ export default function SignInScreen() {
           <TextInput
             value={identity}
             onChangeText={setIdentity}
-            placeholder="+244 923 456 789"
+            placeholder="E-mail ou +244 923 456 789"
             placeholderTextColor="#94A3B8"
             autoCapitalize="none"
-            keyboardType="email-address"
+            keyboardType="default"
             autoCorrect={false}
+            editable={!signIn.isPending}
             className={inputClassName}
           />
         </FieldLabel>
@@ -49,6 +77,7 @@ export default function SignInScreen() {
               placeholder="••••••••"
               placeholderTextColor="#94A3B8"
               secureTextEntry={!showPassword}
+              editable={!signIn.isPending}
               className="min-h-12 flex-1 px-4 text-sm text-slate-900"
             />
             <Pressable
@@ -62,11 +91,24 @@ export default function SignInScreen() {
           </View>
         </FieldLabel>
 
-        <Pressable onPress={() => Alert.alert('Recuperação de acesso', 'A recuperação da palavra-passe será disponibilizada com a API de autenticação.')} className="self-end py-1">
+        <Pressable
+          onPress={() => Alert.alert('Recuperação de acesso', 'A recuperação da palavra-passe será ligada na próxima etapa da autenticação.')}
+          className="self-end py-1"
+        >
           <Text className="text-xs font-semibold text-blue-600">Esqueceu a palavra-passe?</Text>
         </Pressable>
 
-        <PrimaryButton label="Entrar" onPress={submit} />
+        <PrimaryButton
+          label={signIn.isPending || isProfileLoading ? 'A entrar...' : 'Entrar'}
+          onPress={submit}
+          disabled={signIn.isPending || isInitializing || isProfileLoading}
+        />
+        {(isInitializing || isProfileLoading) && (
+          <View className="flex-row items-center justify-center gap-2">
+            <ActivityIndicator size="small" color="#2563EB" />
+            <Text className="text-xs text-slate-500">A verificar a sessão...</Text>
+          </View>
+        )}
       </View>
 
       <View className="mt-8 border-t border-slate-200 pt-5">
