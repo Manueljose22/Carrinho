@@ -19,7 +19,7 @@ import { colors } from '@/src/constants/Colors';
 import { SectionHeading } from '@/src/components/home/SectionHeading';
 import { QuickAccessCard } from '@/src/components/home/QuickAccessCard';
 import { useShiftStore } from '../../features/coordenador/turnos/turnos-store';
-import { useLocationStore } from '../../features/coordenador/locais/locais-store';
+import { useLocationsQuery } from '../../features/coordenador/locais/hooks/locais-hooks';
 import { useNoticeStore } from '../../features/coordenador/avisos/avisos-store';
 import { EmptyState } from '../../components/states/InterfaceStates';
 
@@ -51,7 +51,7 @@ function formatNoticeDate(value: string) {
 export default function HomeScreen() {
   const router = useRouter();
   const shifts = useShiftStore((state) => state.shifts);
-  const locations = useLocationStore((state) => state.locations);
+  const { data: locations = [], isLoading: locationsLoading } = useLocationsQuery();
   const notices = useNoticeStore((state) => state.notices);
 
   const now = new Date();
@@ -194,7 +194,7 @@ export default function HomeScreen() {
           <QuickAccessCard
             icon={<MapTrifoldIcon size={22} color={colors.primary} weight="duotone" />}
             title="Pontos de serviço"
-            subtitle={`${activeLocations} locais activos`}
+            subtitle={locationsLoading ? "A carregar locais..." : `${activeLocations} locais activos`}
             onPress={() => router.push('/locais')}
           />
         </View>
