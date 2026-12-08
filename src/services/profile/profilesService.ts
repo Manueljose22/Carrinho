@@ -1,26 +1,41 @@
 import { supabase } from "@/src/lib/supabase";
-import { getMyContext, getUserId, ServiceError, unwrap, Update } from "../shared/ServiceError";
+import {
+    getMyContext,
+    getUserId,
+    ServiceError,
+    unwrap,
+    Update,
+    Row,
+} from "../shared/ServiceError";
 
-
-
-
+export type MyProfile = Row<'profiles'> & {
+    congregation: Pick<Row<'congregations'>, 'id' | 'name' | 'timezone'> | null;
+};
 
 export const profilesService = {
-
-    async getMyProfile() {
+    async getMyProfile(): Promise<MyProfile> {
         const id = await getUserId();
 
-        return unwrap(
-            await supabase
-                .from('profiles')
-                .select('*, congregation:congregations(id, name, timezone)')
-                .eq('id', id)
-                .single()
-        );
+        const { data, error } = await supabase
+            .from('profiles')
+            .select('*, congregation:congregations(id, name, timezone)')
+            .eq('id', id)
+            .single();
+
+        if (error) {
+            throw new ServiceError(error.message, error.code);
+        }
+
+        if (!data) {
+            throw new ServiceError('Perfil não encontrado.');
+        }
+
+        // O tipo gerado pelo PostgREST não resolve correctamente esta relação
+        // nomeada no schema actual; validamos a resposta e declaramos o contrato.
+        return data as unknown as MyProfile;
     },
 
     async updateMyProfile(changes: Pick<Update<'profiles'>, 'full_name' | 'phone'>) {
-
         const id = await getUserId();
 
         return unwrap(
@@ -31,11 +46,9 @@ export const profilesService = {
                 .select()
                 .single()
         );
-
     },
 
     async listMembers({ includeInactive = false } = {}) {
-
         let query = supabase
             .from('profiles')
             .select('*')
@@ -48,16 +61,11 @@ export const profilesService = {
         return unwrap(await query);
     },
 
-    // --- Gestão de membros: apenas coordenadores ---
-
     async setRole(profileId: string, role: 'publisher' | 'coordinator') {
-
         const { role: myRole } = await getMyContext();
 
         if (myRole !== 'coordinator') {
-            throw new ServiceError(
-                'Apenas coordenadores podem alterar funções.'
-            );
+            throw new ServiceError('Apenas coordenadores podem alterar funções.');
         }
 
         return unwrap(
@@ -68,17 +76,13 @@ export const profilesService = {
                 .select()
                 .single()
         );
-
     },
 
     async setActive(profileId: string, isActive: boolean) {
-
         const { role: myRole } = await getMyContext();
 
         if (myRole !== 'coordinator') {
-            throw new ServiceError(
-                'Apenas coordenadores podem alterar o estado dos membros.'
-            );
+            throw new ServiceError('Apenas coordenadores podem alterar o estado dos membros.');
         }
 
         return unwrap(
