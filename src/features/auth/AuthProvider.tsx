@@ -2,6 +2,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useState,
   type ReactNode,
 } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -23,22 +24,32 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const { data: session, isLoading: isInitializing } = useQuery({
-    queryKey: ['auth', 'session'],
-    queryFn: () => authService.getSession(),
-    staleTime: Infinity,
-    retry: false,
-  });
+  const [session, setSession] = useState<Session | null>(null);
+  const [isInitializing, setIsInitializing] = useState(true);
 
   useEffect(() => {
+    let mounted = true;
+
     const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      // A sessão é mantida no cache para que toda a aplicação observe a mesma autenticação.
-      import('@tanstack/react-query').then(({ useQueryClient }) => {
-        // O estado da sessão também é actualizado pelo evento abaixo através do evento nativo.
-      });
+      setSession(nextSession);
     });
 
-    return () => data.subscription.unsubscribe();
+    authService
+      .getSession()
+      .then((currentSession) => {
+        if (mounted) setSession(currentSession);
+      })
+      .catch(() => {
+        if (mounted) setSession(null);
+      })
+      .finally(() => {
+        if (mounted) setIsInitializing(false);
+      });
+
+    return () => {
+      mounted = false;
+      data.subscription.unsubscribe();
+    };
   }, []);
 
   const profileQuery = useQuery({
@@ -52,7 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider
       value={{
-        session: session ?? null,
+        session,
         profile: profileQuery.data ?? null,
         isInitializing,
         isProfileLoading: Boolean(session) && profileQuery.isLoading,
