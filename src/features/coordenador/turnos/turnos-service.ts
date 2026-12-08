@@ -1,87 +1,115 @@
+import { shiftsService } from '../../../services/shifts/shiftsService';
 import type { Shift, ShiftInput } from './turnos-types';
 
 export interface TurnosService {
-  getInitialData(): Shift[];
-  create(input: ShiftInput): Promise<Shift[]>;
-  update(id: string, input: ShiftInput): Promise<Shift[]>;
-  cancel(id: string): Promise<Shift[]>;
-  reactivate(id: string): Promise<Shift[]>;
-  addPublisher(id: string, name: string): Promise<Shift[]>;
-  removePublisher(id: string, name: string): Promise<Shift[]>;
+  list(from: Date, to: Date): Promise<Shift[]>;
+  getById(id: string): Promise<Shift>;
+  create(input: ShiftInput): Promise<Shift>;
+  update(id: string, input: ShiftInput): Promise<Shift>;
+  cancel(id: string): Promise<Shift>;
+  reactivate(id: string): Promise<Shift>;
+  addPublisher(shiftId: string, profileId: string): Promise<Shift>;
+  removePublisher(shiftId: string, signupId: string): Promise<Shift>;
 }
 
-const demoShifts: Shift[] = [
-  { id: 'shift-1', date: '2026-12-08', start: '08:00', end: '10:00', placeId: 'location-1', place: 'Praça da Independência', publishers: ['Mateus Domingos', 'Ana Paula'], capacity: 2, instructions: '', cancelled: false },
-  { id: 'shift-2', date: '2026-12-08', start: '10:00', end: '12:00', placeId: 'location-2', place: 'Largo do Kinaxixi', publishers: ['João Baptista'], capacity: 2, instructions: '', cancelled: false },
-  { id: 'shift-3', date: '2026-12-08', start: '14:00', end: '16:00', placeId: null, place: 'Marginal de Luanda', publishers: [], capacity: 2, instructions: '', cancelled: false },
-];
+type ShiftRecord = Awaited<ReturnType<typeof shiftsService.getById>>;
 
-class LocalTurnosService implements TurnosService {
-  private shifts = demoShifts.map((shift) => ({ ...shift, publishers: [...shift.publishers] }));
+function dateInLuanda(value: string) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Luanda',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date(value));
+}
 
-  getInitialData() {
-    return this.shifts.map((shift) => ({ ...shift, publishers: [...shift.publishers] }));
-  }
+function timeInLuanda(value: string) {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Africa/Luanda',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(new Date(value));
+}
 
-  async create(input: ShiftInput) {
-    const shift: Shift = {
-      ...input,
-      id: `shift-${Date.now()}`,
-      publishers: input.publishers ?? [],
-      cancelled: false,
-    };
-    this.shifts = [...this.shifts, shift];
-    return this.getInitialData();
-  }
+function toIsoInLuanda(date: string, time: string) {
+  return new Date(`${date}T${time}:00+01:00`).toISOString();
+}
 
-  async update(id: string, input: ShiftInput) {
-    this.shifts = this.shifts.map((shift) => {
-      if (shift.id !== id || shift.cancelled) return shift;
-      return {
-        ...shift,
-        ...input,
-        id,
-        publishers: input.publishers ?? shift.publishers,
-        cancelled: input.cancelled ?? shift.cancelled,
-      };
+function toShift(record: ShiftRecord): Shift {
+  const signups = (record.signups ?? [])
+    .filter((signup: any) => signup.status === 'active')
+    .map((signup: any) => ({
+      id: signup.id as string,
+      profileId: signup.profile_id as string,
+      name: signup.profile?.full_name ?? 'Publicador',
+    }));
+
+  return {
+    id: record.id,
+    date: dateInLuanda(record.starts_at),
+    start: timeInLuanda(record.starts_at),
+    end: timeInLuanda(record.ends_at),
+    placeId: record.service_point_id,
+    place: record.service_point?.name ?? 'Ponto de serviço',
+    publishers: signups.map((signup: { name: string }) => signup.name),
+    signups,
+    capacity: record.max_participants as 2 | 3,
+    instructions: record.notes ?? '',
+    cancelled: record.status === 'cancelled',
+  };
+}
+
+function toDatabaseInput(input: ShiftInput) {
+  return {
+    service_point_id: input.placeId,
+    starts_at: toIsoInLuanda(input.date, input.start),
+    ends_at: toIsoInLuanda(input.date, input.end),
+    max_participants: input.capacity,
+    notes: input.instructions.trim() || null,
+  };
+}
+
+export const turnosService: TurnosService = {
+  async list(from, to) {
+    const records = await shiftsService.listByRange(from, to, { includeCancelled: true });
+    return records.map((record) => toShift(record as ShiftRecord));
+  },
+
+  async getById(id) {
+    return toShift(await shiftsService.getById(id) as ShiftRecord);
+  },
+
+  async create(input) {
+    const created = await shiftsService.create({
+      ...toDatabaseInput(input),
+      status: 'open',
     });
-    return this.getInitialData();
-  }
+    return toShift(await shiftsService.getById(created.id) as ShiftRecord);
+  },
 
-  async cancel(id: string) {
-    this.shifts = this.shifts.map((shift) =>
-      shift.id === id && !shift.cancelled ? { ...shift, cancelled: true } : shift
-    );
-    return this.getInitialData();
-  }
+  async update(id, input) {
+    await shiftsService.update(id, toDatabaseInput(input));
+    return toShift(await shiftsService.getById(id) as ShiftRecord);
+  },
 
-  async reactivate(id: string) {
-    this.shifts = this.shifts.map((shift) =>
-      shift.id === id && shift.cancelled ? { ...shift, cancelled: false } : shift
-    );
-    return this.getInitialData();
-  }
+  async cancel(id) {
+    await shiftsService.setStatus(id, 'cancelled');
+    return toShift(await shiftsService.getById(id) as ShiftRecord);
+  },
 
-  async addPublisher(id: string, name: string) {
-    this.shifts = this.shifts.map((shift) =>
-      shift.id === id
-      && !shift.cancelled
-      && !shift.publishers.includes(name)
-      && shift.publishers.length < shift.capacity
-        ? { ...shift, publishers: [...shift.publishers, name] }
-        : shift
-    );
-    return this.getInitialData();
-  }
+  async reactivate(id) {
+    await shiftsService.setStatus(id, 'open');
+    return toShift(await shiftsService.getById(id) as ShiftRecord);
+  },
 
-  async removePublisher(id: string, name: string) {
-    this.shifts = this.shifts.map((shift) =>
-      shift.id === id && !shift.cancelled
-        ? { ...shift, publishers: shift.publishers.filter((publisher) => publisher !== name) }
-        : shift
-    );
-    return this.getInitialData();
-  }
-}
+  async addPublisher(shiftId, profileId) {
+    await shiftsService.addPublisherByCoordinator(shiftId, profileId);
+    return toShift(await shiftsService.getById(shiftId) as ShiftRecord);
+  },
 
-export const turnosService: TurnosService = new LocalTurnosService();
+  async removePublisher(shiftId, signupId) {
+    await shiftsService.removePublisherByCoordinator(shiftId, signupId);
+    return toShift(await shiftsService.getById(shiftId) as ShiftRecord);
+  },
+};
