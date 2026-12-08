@@ -104,6 +104,62 @@ async getById(id: string) {
 },
 
 
+  // --- Participação pessoal (publicadores e coordenadores) ---
+
+  async signupForShift(shiftId: string) {
+    const { congregationId } = await getMyContext();
+
+    if (!congregationId) {
+      throw new ServiceError('Não estás associado a nenhuma congregação.');
+    }
+
+    // A função RPC valida disponibilidade, duplicados e pertença à congregação.
+    return unwrap(
+      await supabase.rpc('signup_for_shift', { p_shift_id: shiftId })
+    );
+  },
+
+  async cancelSignup(signupId: string) {
+    const { congregationId } = await getMyContext();
+
+    if (!congregationId) {
+      throw new ServiceError('Não estás associado a nenhuma congregação.');
+    }
+
+    return unwrap(
+      await supabase.rpc('cancel_shift_signup', { p_signup_id: signupId })
+    );
+  },
+
+  async listMySignups() {
+    const { profileId, congregationId } = await getMyContext();
+
+    if (!congregationId) {
+      throw new ServiceError('Não estás associado a nenhuma congregação.');
+    }
+
+    return unwrap(
+      await supabase
+        .from('shift_signups')
+        .select(`
+          id,
+          status,
+          signed_up_at,
+          cancelled_at,
+          shift:shifts(
+            id,
+            starts_at,
+            ends_at,
+            status,
+            max_participants,
+            service_point:service_points(id, name, service_address)
+          )
+        `)
+        .eq('profile_id', profileId)
+        .order('signed_up_at', { ascending: false })
+    );
+  },
+
   // --- Coordenadores ---
 
   async create(input: NewShift) {
