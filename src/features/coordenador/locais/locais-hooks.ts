@@ -18,9 +18,15 @@ export function useCreateLocationMutation() {
   return useMutation({
     mutationFn: (input: ServiceLocationInput) => locaisService.create(input),
     onSuccess: (created) => {
-      queryClient.setQueryData<ServiceLocation[]>(locationQueryKey, (current) =>
-        current ? [...current, created].sort((a, b) => a.name.localeCompare(b.name, 'pt-AO')) : [created],
-      );
+      const current = queryClient.getQueryData<ServiceLocation[]>(locationQueryKey);
+      if (current) {
+        queryClient.setQueryData<ServiceLocation[]>(
+          locationQueryKey,
+          [...current, created].sort((a, b) => a.name.localeCompare(b.name, 'pt-AO')),
+        );
+      } else {
+        void queryClient.invalidateQueries({ queryKey: locationQueryKey });
+      }
     },
   });
 }
@@ -30,9 +36,15 @@ export function useUpdateLocationMutation() {
   return useMutation({
     mutationFn: ({ id, input }: { id: string; input: ServiceLocationInput }) => locaisService.update(id, input),
     onSuccess: (updated) => {
-      queryClient.setQueryData<ServiceLocation[]>(locationQueryKey, (current) =>
-        current?.map((location) => location.id === updated.id ? updated : location),
-      );
+      const current = queryClient.getQueryData<ServiceLocation[]>(locationQueryKey);
+      if (current) {
+        queryClient.setQueryData<ServiceLocation[]>(
+          locationQueryKey,
+          current.map((location) => location.id === updated.id ? updated : location),
+        );
+      } else {
+        void queryClient.invalidateQueries({ queryKey: locationQueryKey });
+      }
     },
   });
 }
