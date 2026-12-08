@@ -163,7 +163,7 @@ async getById(id: string) {
 
   // --- Coordenadores ---
 
-  async create(input: NewShift) {
+  async create(input: NewShift): Promise<{ id: string }> {
     const { congregationId, profileId, role } = await getMyContext();
 
     if (role !== 'coordinator') {
@@ -174,7 +174,7 @@ async getById(id: string) {
       throw new ServiceError('Não estás associado a nenhuma congregação.');
     }
 
-    return unwrap(
+    const created = unwrap(
       await supabase
         .from('shifts')
         .insert({
@@ -182,9 +182,11 @@ async getById(id: string) {
           congregation_id: congregationId,
           created_by: profileId,
         })
-        .select()
+        .select('id')
         .single()
-    );
+    ) as { id: string };
+
+    return { id: created.id };
   },
 
   async createMany(inputs: NewShift[]) {
