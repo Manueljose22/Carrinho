@@ -40,12 +40,12 @@ export default function PublisherInvitesScreen() {
   const pendingInvites = invites.filter((invite) => invite.status === 'pending');
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-50" edges={['top']}>
-      <View className="flex-row items-center border-b border-slate-200 bg-white px-4 py-3">
+    <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950" edges={['top']}>
+      <View className="flex-row items-center border-b border-slate-200 bg-white dark:bg-slate-900 px-4 py-3">
         <Pressable onPress={() => router.back()} className="mr-2 h-10 w-10 items-center justify-center rounded-full"><ArrowLeftIcon size={22} color="#0F172A" /></Pressable>
         <View className="flex-1">
-          <Text className="text-xl font-bold text-slate-900">Convidar publicador</Text>
-          <Text className="mt-0.5 text-xs text-slate-500">Convites individuais da congregação</Text>
+          <Text className="text-xl font-bold text-slate-900 dark:text-slate-100">Convidar publicador</Text>
+          <Text className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Convites individuais da congregação</Text>
         </View>
       </View>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 36 }} keyboardShouldPersistTaps="handled">
@@ -59,30 +59,30 @@ export default function PublisherInvitesScreen() {
           <Text className="text-sm font-bold text-white">{createMutation.isPending ? 'A gerar...' : 'Gerar código de convite'}</Text>
         </Pressable>
         {createdInvite ? (
-          <View className="mt-4 rounded-xl border border-emerald-200 bg-white p-4">
+          <View className="mt-4 rounded-xl border border-emerald-200 bg-white dark:bg-slate-900 p-4">
             <Text className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Código gerado — guardar e partilhar agora</Text>
-            <Text selectable className="mt-2 text-sm font-bold text-slate-900">{createdInvite.token}</Text>
-            <Text className="mt-2 text-xs text-slate-500">Expira em {formatDate(createdInvite.expiresAt)}</Text>
+            <Text selectable className="mt-2 text-sm font-bold text-slate-900 dark:text-slate-100">{createdInvite.token}</Text>
+            <Text className="mt-2 text-xs text-slate-500 dark:text-slate-400">Expira em {formatDate(createdInvite.expiresAt)}</Text>
             <Pressable onPress={() => shareCode(createdInvite)} className="mt-3 min-h-10 flex-row items-center justify-center gap-2 rounded-lg bg-blue-50 px-3">
               <CopyIcon size={17} color="#2563EB" /><Text className="text-sm font-semibold text-blue-700">Partilhar código</Text>
             </Pressable>
           </View>
         ) : null}
         <View className="mb-3 mt-7 flex-row items-center justify-between">
-          <Text className="text-base font-bold text-slate-900">Convites</Text>
-          <Text className="text-xs text-slate-500">{pendingInvites.length} pendentes</Text>
+          <Text className="text-base font-bold text-slate-900 dark:text-slate-100">Convites</Text>
+          <Text className="text-xs text-slate-500 dark:text-slate-400">{pendingInvites.length} pendentes</Text>
         </View>
-        {isLoading ? <Text className="py-8 text-center text-sm text-slate-500">A carregar convites...</Text> : null}
+        {isLoading ? <Text className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">A carregar convites...</Text> : null}
         {isError ? <Pressable onPress={() => refetch()} className="py-8"><Text className="text-center text-sm font-semibold text-red-700">Não foi possível carregar. Toque para tentar novamente.</Text></Pressable> : null}
         {!isLoading && !isError && invites.map((invite) => (
-          <View key={invite.id} className="mb-2 rounded-xl border border-slate-200 bg-white p-4">
+          <View key={invite.id} className="mb-2 rounded-xl border border-slate-200 bg-white dark:bg-slate-900 p-4">
             <View className="flex-row items-center justify-between">
-              <Text className="flex-1 text-sm font-semibold text-slate-900">{invite.name}</Text>
-              <Text className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${invite.status === 'pending' ? 'bg-amber-50 text-amber-800' : invite.status === 'accepted' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>
+              <Text className="flex-1 text-sm font-semibold text-slate-900 dark:text-slate-100">{invite.name}</Text>
+              <Text className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${invite.status === 'pending' ? 'bg-amber-50 text-amber-800' : invite.status === 'accepted' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>
                 {invite.status === 'pending' ? 'Pendente' : invite.status === 'accepted' ? 'Aceite' : invite.status === 'expired' ? 'Expirado' : 'Cancelado'}
               </Text>
             </View>
-            <Text className="mt-2 text-xs text-slate-500">Publicador · Expira em {formatDate(invite.expiresAt)}</Text>
+            <Text className="mt-2 text-xs text-slate-500 dark:text-slate-400">Publicador · Expira em {formatDate(invite.expiresAt)}</Text>
             {invite.status === 'pending' ? (
               <Pressable onPress={() => confirmCancel(invite)} className="mt-3 min-h-10 flex-row items-center justify-center gap-1.5 rounded-lg border border-red-100 px-3">
                 <XCircleIcon size={16} color="#B91C1C" /><Text className="text-xs font-semibold text-red-700">Cancelar convite</Text>
