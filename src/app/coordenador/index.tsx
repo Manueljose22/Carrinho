@@ -14,6 +14,7 @@ import { usePublishersQuery } from '../../features/coordenador/publicadores/hook
 import { useInviteStore } from '../../features/coordenador/convites/convites-store';
 import { useNoticeStore } from '../../features/coordenador/avisos/avisos-store';
 import { authService } from '../../services/auth/authService';
+import { useAuth } from '../../features/auth/AuthProvider';
 
 const tools = [
   {
@@ -60,6 +61,7 @@ function formatShiftDate(value: string) {
 
 export default function CoordinatorDashboardScreen() {
   const router = useRouter();
+  const { profile } = useAuth();
   const queryClient = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
   const loadRange = useShiftStore((state) => state.loadRange);
@@ -106,7 +108,7 @@ export default function CoordinatorDashboardScreen() {
     return shifts.filter((shift) => !shift.cancelled && shift.date >= startKey && shift.date < endKey);
   }, [shifts]);
 
-  const completeShifts = weekShifts.filter((shift) => shift.publishers.length === 2).length;
+  const completeShifts = weekShifts.filter((shift) => shift.publishers.length >= shift.capacity).length;
   const needingPartner = weekShifts
     .filter((shift) => shift.publishers.length < shift.capacity)
     .sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
@@ -127,7 +129,7 @@ export default function CoordinatorDashboardScreen() {
             <ArrowLeftIcon size={23} color="#0F172A" />
           </Pressable>
           <View className="flex-1">
-            <Text className="text-xs font-medium text-slate-500">Congregação Maianga</Text>
+            <Text className="text-xs font-medium text-slate-500">{profile?.congregation?.name ?? 'A carregar congregação...'}</Text>
             <Text className="text-xl font-bold text-slate-900">Área do Coordenador</Text>
           </View>
           <Pressable
@@ -177,7 +179,7 @@ export default function CoordinatorDashboardScreen() {
           </View>
           <View className="flex-1 rounded-xl border border-slate-200 bg-white p-3">
             <Text className="text-2xl font-bold text-slate-900">{completeShifts}</Text>
-            <Text className="mt-1 text-xs text-slate-500">Com 2 publicadores</Text>
+            <Text className="mt-1 text-xs text-slate-500">Turnos completos</Text>
           </View>
           <View className="flex-1 rounded-xl bg-amber-50 p-3">
             <Text className="text-2xl font-bold text-amber-800">{needingPartner.length}</Text>
