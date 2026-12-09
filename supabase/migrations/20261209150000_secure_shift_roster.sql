@@ -34,21 +34,16 @@ begin
     s.id,
     count(ss.id)::integer as active_count,
     coalesce(bool_or(ss.profile_id = current_user_id), false) as is_signed_up,
-    case
-      when viewer_role = 'coordinator'
-        or bool_or(ss.profile_id = current_user_id)
-      then coalesce(
-        jsonb_agg(
-          jsonb_build_object(
-            'id', ss.id,
-            'profile_id', p.id,
-            'full_name', p.full_name
-          ) order by ss.signed_up_at
-        ) filter (where ss.id is not null),
-        '[]'::jsonb
-      )
-      else '[]'::jsonb
-    end as participants
+    coalesce(
+      jsonb_agg(
+        jsonb_build_object(
+          'id', ss.id,
+          'profile_id', p.id,
+          'full_name', p.full_name
+        ) order by ss.signed_up_at
+      ) filter (where ss.id is not null and p.id is not null),
+      '[]'::jsonb
+    ) as participants
   from public.shifts s
   left join public.shift_signups ss
     on ss.shift_id = s.id
