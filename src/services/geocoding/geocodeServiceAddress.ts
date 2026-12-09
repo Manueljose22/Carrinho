@@ -28,7 +28,7 @@ export async function geocodeServiceAddress(address: string): Promise<GeoCoordin
   lastRequestAt = Date.now();
 
   try {
-    const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=ao&q=${encodeURIComponent(query)}`;
+    const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&countrycodes=ao&q=${encodeURIComponent(query)}`;
     const response = await fetch(url, {
       headers: {
         Accept: 'application/json',
