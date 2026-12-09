@@ -13,8 +13,24 @@ export default function ManagePublishersScreen() {
   const { data: invites = [] } = useInvitationsQuery();
   const updateRoleMutation = useUpdatePublisherRoleMutation();
   const setActiveMutation = useSetPublisherActiveMutation();
-  const updateRole = (id: string, role: Publisher['role']) => updateRoleMutation.mutate({ id, role });
-  const toggleActive = (id: string, active: boolean) => setActiveMutation.mutate({ id, active });
+  const updateRole = async (id: string, role: Publisher['role']) => {
+    try {
+      await updateRoleMutation.mutateAsync({ id, role });
+      Alert.alert('Função actualizada', 'A função do membro foi alterada com sucesso.');
+    } catch (error) {
+      Alert.alert('Não foi possível alterar a função', error instanceof Error ? error.message : 'Tente novamente.');
+    }
+  };
+  const toggleActive = async (id: string, active: boolean) => {
+    try {
+      await setActiveMutation.mutateAsync({ id, active });
+      Alert.alert(active ? 'Acesso reactivado' : 'Acesso desactivado', active
+        ? 'O membro voltou a ter acesso à aplicação.'
+        : 'O acesso do membro foi desactivado com sucesso.');
+    } catch (error) {
+      Alert.alert('Não foi possível actualizar o acesso', error instanceof Error ? error.message : 'Tente novamente.');
+    }
+  };
   const [search, setSearch] = useState('');
 
   const filtered = useMemo(() => {
