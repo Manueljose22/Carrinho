@@ -13,6 +13,7 @@ import {
 } from 'phosphor-react-native';
 import { useRouter } from 'expo-router';
 import { ScrollView, Text, View, Pressable, Image } from 'react-native';
+import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '@/src/constants/Colors';
@@ -53,6 +54,8 @@ export default function HomeScreen() {
   const shifts = useShiftStore((state) => state.shifts);
   const { data: locations = [], isLoading: locationsLoading } = useLocationsQuery();
   const notices = useNoticeStore((state) => state.notices);
+  const loadNotices = useNoticeStore((state) => state.loadNotices);
+  useEffect(() => { void loadNotices(false); }, [loadNotices]);
 
   const now = new Date();
   const nextShift = shifts
