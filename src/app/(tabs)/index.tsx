@@ -16,8 +16,9 @@ import { ScrollView, Text, View, Pressable, Image, RefreshControl } from 'react-
 import { useEffect, useState, useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { StatusBar } from 'expo-status-bar';
+import { useColorScheme } from 'nativewind';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors } from '@/src/constants/Colors';
+import { colors as baseColors } from '@/src/constants/Colors';
 import { SectionHeading } from '@/src/components/home/SectionHeading';
 import { QuickAccessCard } from '@/src/components/home/QuickAccessCard';
 import { useShiftStore } from '../../features/coordenador/turnos/turnos-store';
@@ -44,6 +45,8 @@ function formatNoticeDate(value: string) {
 
 export default function HomeScreen() {
   const router = useRouter();
+  const { colorScheme } = useColorScheme();
+  const colors = colorScheme === 'dark' ? { ...baseColors, background: '#020617', surface: '#0F172A', surfaceSubtle: '#1E293B', outline: '#334155', text: '#F1F5F9', secondary: '#94A3B8', primaryContainer: '#172554', warningContainer: '#422006', warningText: '#FBBF24', errorContainer: '#450A0A', error: '#F87171' } : baseColors;
   const queryClient = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
   const shifts = useShiftStore((state) => state.shifts);
@@ -108,7 +111,7 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }} edges={['top']}>
-      <StatusBar style="dark" />
+      <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
       <ScrollView
         className="flex-1"
         contentContainerClassName="px-5 pb-7"
