@@ -52,17 +52,19 @@ export const announcementsService = {
   async markAsRead(announcementId: string) {
     const profileId = await getUserId();
 
-    unwrap(
-      await supabase
-        .from('announcement_reads')
-        .upsert(
-          {
-            announcement_id: announcementId,
-            profile_id: profileId,
-          },
-          { ignoreDuplicates: true }
-        )
-    );
+    const { error } = await supabase
+      .from('announcement_reads')
+      .upsert(
+        {
+          announcement_id: announcementId,
+          profile_id: profileId,
+        },
+        { onConflict: 'announcement_id,profile_id', ignoreDuplicates: true }
+      );
+
+    if (error) {
+      throw new ServiceError(error.message, error.code);
+    }
   },
 
   // --- Coordenadores ---
