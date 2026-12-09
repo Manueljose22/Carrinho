@@ -231,7 +231,9 @@ export default function ShiftDetailsScreen() {
             })
           ) : (
             <Text className="py-2 text-sm leading-5 text-slate-500">
-              Já existem participantes inscritos. Os nomes ficam visíveis depois de te inscreveres.
+              {publisherCount > 0
+                ? 'Já existem participantes inscritos. Os nomes ficam visíveis depois de te inscreveres.'
+                : 'Ainda não há publicadores inscritos neste turno.'}
             </Text>
           )}
 
