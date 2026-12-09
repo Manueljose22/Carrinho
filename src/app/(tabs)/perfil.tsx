@@ -44,10 +44,7 @@ export default function ProfileScreen() {
 
   const openCoordinatorArea = () => router.push('/coordenador');
 
-  const openSettings = () => Alert.alert(
-    'Definições da aplicação',
-    'As definições de conta e aplicação serão disponibilizadas nesta secção.',
-  );
+  const openSettings = () => router.push('/definicoes');
 
   const signOut = () => Alert.alert(
     'Terminar sessão',
