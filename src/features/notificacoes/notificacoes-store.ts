@@ -34,6 +34,9 @@ export const useNotificationStore = create<NotificationStore>()(
         try {
           const permission = await notificacoesService.getPermissionState();
           set({ permission });
+          if (permission === 'granted') {
+            await notificacoesService.registerDevice();
+          }
         } catch {
           set({ permission: 'undetermined' });
         }
@@ -44,6 +47,9 @@ export const useNotificationStore = create<NotificationStore>()(
         try {
           const permission = await notificacoesService.requestPermission();
           set({ permission });
+          if (permission === 'granted') {
+            await notificacoesService.registerDevice();
+          }
         } finally {
           set({ permissionLoading: false });
         }
