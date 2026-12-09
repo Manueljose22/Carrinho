@@ -1,7 +1,30 @@
 import type { Notice, NoticeCategory, NoticeInput } from './avisos-types';
+import { announcementsService } from '../../../services/announcements/announcementsService';
+import { getMyContext } from '../../../services/shared/ServiceError';
+
+type AnnouncementRow = Awaited<ReturnType<typeof announcementsService.listAll>>[number];
+
+function categoryFromType(type: string): NoticeCategory {
+  const allowed: NoticeCategory[] = ['Geral', 'Alteração de escala', 'Importante', 'Urgente'];
+  return allowed.includes(type as NoticeCategory) ? type as NoticeCategory : 'Geral';
+}
+
+function toNotice(row: AnnouncementRow, acknowledged = false): Notice {
+  return {
+    id: row.id,
+    title: row.title,
+    category: categoryFromType(row.type),
+    message: row.content,
+    pinned: row.is_pinned,
+    archived: row.is_archived,
+    acknowledged,
+    createdAt: row.created_at,
+  };
+}
 
 export interface AvisosService {
   getInitialData(): Notice[];
+  list(coordinator: boolean): Promise<Notice[]>;
   create(input: NoticeInput): Promise<Notice[]>;
   update(id: string, input: NoticeInput): Promise<Notice[]>;
   togglePinned(id: string): Promise<Notice[]>;
@@ -9,48 +32,53 @@ export interface AvisosService {
   acknowledge(id: string): Promise<Notice[]>;
 }
 
-const demoNotices: Notice[] = [];
-
-
-
-class LocalAvisosService implements AvisosService {
-  private notices = demoNotices.map((notice) => ({ ...notice }));
-
-  getInitialData(): Notice[] {
-    return this.notices.map((notice) => ({ ...notice }));
-  }
-
-  async create(input: NoticeInput): Promise<Notice[]> {
-    const notice: Notice = {
-      ...input,
-      id: `notice-${Date.now()}`,
-      archived: false,
-      acknowledged: false,
-      createdAt: new Date().toISOString(),
-    };
-    this.notices = [notice, ...this.notices];
-    return this.getInitialData();
-  }
-
-  async update(id: string, input: NoticeInput): Promise<Notice[]> {
-    this.notices = this.notices.map((notice) => notice.id === id ? { ...notice, ...input } : notice);
-    return this.getInitialData();
-  }
-
-  async togglePinned(id: string): Promise<Notice[]> {
-    this.notices = this.notices.map((notice) => notice.id === id ? { ...notice, pinned: !notice.pinned } : notice);
-    return this.getInitialData();
-  }
-
-  async toggleArchived(id: string): Promise<Notice[]> {
-    this.notices = this.notices.map((notice) => notice.id === id ? { ...notice, archived: !notice.archived } : notice);
-    return this.getInitialData();
-  }
-
-  async acknowledge(id: string): Promise<Notice[]> {
-    this.notices = this.notices.map((notice) => notice.id === id ? { ...notice, acknowledged: true } : notice);
-    return this.getInitialData();
-  }
-}
-
-export const avisosService: AvisosService = new LocalAvisosService();
+export const avisosService: AvisosService = {
+  getInitialData: () => [],
+  async list(coordinator) {
+    if (coordinator) {
+      const { profileId } = await getMyContext();
+      const rows = await announcementsService.listAll();
+      return rows.map((row) => toNotice(
+        row,
+        Array.isArray(row.reads) && row.reads.some((read) => read.profile_id === profileId),
+      ));
+    }
+    const rows = await announcementsService.listVisible();
+    return rows.map((row) => toNotice(row, row.isRead));
+  },
+  async create(input) {
+    await announcementsService.create({
+      title: input.title.trim(),
+      content: input.message.trim(),
+      type: input.category,
+      is_pinned: input.pinned,
+      expires_at: null,
+    });
+    return avisosService.list(true);
+  },
+  async update(id, input) {
+    await announcementsService.update(id, {
+      title: input.title.trim(),
+      content: input.message.trim(),
+      type: input.category,
+      is_pinned: input.pinned,
+    });
+    return avisosService.list(true);
+  },
+  async togglePinned(id) {
+    const current = (await avisosService.list(true)).find((notice) => notice.id === id);
+    if (!current) throw new Error('Aviso não encontrado.');
+    await announcementsService.update(id, { is_pinned: !current.pinned });
+    return avisosService.list(true);
+  },
+  async toggleArchived(id) {
+    const current = (await avisosService.list(true)).find((notice) => notice.id === id);
+    if (!current) throw new Error('Aviso não encontrado.');
+    await announcementsService.update(id, { is_archived: !current.archived });
+    return avisosService.list(true);
+  },
+  async acknowledge(id) {
+    await announcementsService.markAsRead(id);
+    return avisosService.list(false);
+  },
+};
