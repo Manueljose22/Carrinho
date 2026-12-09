@@ -33,14 +33,13 @@ export const announcementsService = {
         .not('published_at', 'is', null)
         .lte('published_at', now)
         .or(`expires_at.is.null,expires_at.gt.${now}`)
-        .eq('reads.profile_id', profileId)
         .order('is_pinned', { ascending: false })
         .order('published_at', { ascending: false })
     );
 
     return rows.map((announcement) => ({
       ...announcement,
-      isRead: announcement.reads.length > 0,
+      isRead: announcement.reads.some((read: { profile_id: string }) => read.profile_id === profileId),
     }));
   },
 
