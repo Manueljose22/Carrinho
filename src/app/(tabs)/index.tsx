@@ -50,6 +50,7 @@ export default function HomeScreen() {
   const loadRange = useShiftStore((state) => state.loadRange);
   const { data: locations = [], isLoading: locationsLoading } = useLocationsQuery();
   const mySignupsQuery = useMyShiftSignupsQuery();
+  const refetchMySignups = mySignupsQuery.refetch;
   const notices = useNoticeStore((state) => state.notices);
   const loadNotices = useNoticeStore((state) => state.loadNotices);
   useEffect(() => {
@@ -71,19 +72,20 @@ export default function HomeScreen() {
       await Promise.allSettled([
         loadRange(from, to),
         loadNotices(false),
-        mySignupsQuery.refetch(),
+        refetchMySignups(),
         queryClient.invalidateQueries(),
       ]);
     } finally {
       setRefreshing(false);
     }
-  }, [loadRange, loadNotices, mySignupsQuery, queryClient]);
+  }, [loadRange, loadNotices, refetchMySignups, queryClient]);
 
   const now = Date.now();
   const nextSignup = (mySignupsQuery.data ?? [])
     .filter((signup) => (
       signup.status === 'active'
       && signup.shift
+      && signup.shift.status !== 'cancelled'
       && new Date(signup.shift.ends_at).getTime() >= now
     ))
     .sort((a, b) => (
@@ -206,10 +208,12 @@ export default function HomeScreen() {
         ) : (
           <View className="mb-7">
             <EmptyState
-              title={mySignupsQuery.isLoading ? "A carregar a tua inscrição..." : "Sem próximos turnos inscritos"}
-              description="Quando te inscreveres num turno da agenda, o próximo compromisso aparecerá aqui."
+              title={mySignupsQuery.isLoading ? "A carregar a tua inscrição..." : mySignupsQuery.isError ? "Não foi possível carregar a tua inscrição" : "Sem próximos turnos inscritos"}
+              description={mySignupsQuery.isError ? mySignupsQuery.error.message : "Quando te inscreveres num turno da agenda, o próximo compromisso aparecerá aqui."}
               icon={<CalendarBlankIcon size={27} color={colors.primary} />}
-              action={{ label: 'Abrir agenda', onPress: () => router.push('/agenda') }}
+              action={mySignupsQuery.isError
+                ? { label: 'Tentar novamente', onPress: () => void refetchMySignups() }
+                : { label: 'Abrir agenda', onPress: () => router.push('/agenda') }}
             />
           </View>
         )}
