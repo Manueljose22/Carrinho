@@ -13,14 +13,14 @@ as $function$
 declare
   current_user_id uuid := auth.uid();
   current_congregation_id uuid;
-  current_role text;
+  viewer_role text;
 begin
   if current_user_id is null then
     raise exception 'É necessário iniciar sessão.' using errcode = '28000';
   end if;
 
   select p.congregation_id, p.role
-    into current_congregation_id, current_role
+    into current_congregation_id, viewer_role
     from public.profiles p
    where p.id = current_user_id
      and p.is_active = true;
@@ -35,7 +35,7 @@ begin
     count(ss.id)::integer as active_count,
     coalesce(bool_or(ss.profile_id = current_user_id), false) as is_signed_up,
     case
-      when current_role = 'coordinator'
+      when viewer_role = 'coordinator'
         or bool_or(ss.profile_id = current_user_id)
       then coalesce(
         jsonb_agg(
