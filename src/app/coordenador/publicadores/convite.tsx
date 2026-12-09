@@ -32,9 +32,18 @@ export default function PublisherInvitesScreen() {
     await Share.share({ message: `Convite para o Carrinho\nCódigo: ${invite.code}\nVálido até: ${formatDate(invite.expiresAt)}` });
   };
 
-  const confirmCancel = (invite: PublisherInvite) => Alert.alert('Cancelar convite', 'Este código deixará de ser válido.', [
+  const cancelInvite = async (invite: PublisherInvite) => {
+    try {
+      await revokeMutation.mutateAsync(invite.id);
+      Alert.alert('Convite cancelado', 'O código foi eliminado e já não pode ser utilizado.');
+    } catch (error) {
+      Alert.alert('Não foi possível cancelar o convite', error instanceof Error ? error.message : 'Tente novamente.');
+    }
+  };
+
+  const confirmCancel = (invite: PublisherInvite) => Alert.alert('Cancelar convite', 'Este código deixará de ser válido e será eliminado imediatamente.', [
     { text: 'Voltar', style: 'cancel' },
-    { text: 'Cancelar convite', style: 'destructive', onPress: () => revokeMutation.mutate(invite.id) },
+    { text: 'Cancelar convite', style: 'destructive', onPress: () => { void cancelInvite(invite); } },
   ]);
 
   const pendingInvites = invites.filter((invite) => invite.status === 'pending');
