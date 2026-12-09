@@ -1,7 +1,7 @@
-import { useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -12,6 +12,7 @@ import { useShiftStore } from '../../features/coordenador/turnos/turnos-store';
 import { useLocationsQuery } from '../../features/coordenador/locais/hooks/locais-hooks';
 import { usePublishersQuery } from '../../features/coordenador/publicadores/hooks/publicadores-hooks';
 import { useInviteStore } from '../../features/coordenador/convites/convites-store';
+import { useNoticeStore } from '../../features/coordenador/avisos/avisos-store';
 import { authService } from '../../services/auth/authService';
 
 const tools = [
@@ -60,10 +61,41 @@ function formatShiftDate(value: string) {
 export default function CoordinatorDashboardScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const [refreshing, setRefreshing] = useState(false);
+  const loadRange = useShiftStore((state) => state.loadRange);
+  const loadInvites = useInviteStore((state) => state.loadInvites);
+  const loadNotices = useNoticeStore((state) => state.loadNotices);
   const shifts = useShiftStore((state) => state.shifts);
   const { data: locations = [] } = useLocationsQuery();
   const { data: publishers = [] } = usePublishersQuery();
   const invites = useInviteStore((state) => state.invites);
+
+  const currentWeekStart = useMemo(() => mondayOf(new Date()), []);
+  const currentWeekEnd = useMemo(() => {
+    const end = new Date(currentWeekStart);
+    end.setDate(end.getDate() + 7);
+    return end;
+  }, [currentWeekStart]);
+
+  useEffect(() => {
+    void loadRange(currentWeekStart, currentWeekEnd).catch(() => undefined);
+    void loadInvites().catch(() => undefined);
+    void loadNotices(true);
+  }, [currentWeekStart, currentWeekEnd, loadRange, loadInvites, loadNotices]);
+
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await Promise.allSettled([
+        loadRange(currentWeekStart, currentWeekEnd),
+        loadInvites(),
+        loadNotices(true),
+        queryClient.invalidateQueries(),
+      ]);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [currentWeekStart, currentWeekEnd, loadRange, loadInvites, loadNotices, queryClient]);
 
   const weekShifts = useMemo(() => {
     const start = mondayOf(new Date());
@@ -158,6 +190,7 @@ export default function CoordinatorDashboardScreen() {
         className="flex-1"
         contentContainerStyle={{ padding: 16, paddingBottom: 32, gap: 12 }}
         showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor="#2563EB" colors={["#2563EB"]} />}
       >
         <Text className="mb-1 text-base font-bold text-slate-900">Ferramentas de gestão</Text>
 
