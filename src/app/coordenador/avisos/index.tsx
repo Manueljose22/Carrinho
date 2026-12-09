@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -21,6 +21,10 @@ export default function ManageNoticesScreen() {
   const router = useRouter();
   const notices = useNoticeStore((state) => state.notices);
   const togglePinned = useNoticeStore((state) => state.togglePinned);
+  const loadNotices = useNoticeStore((state) => state.loadNotices);
+  const loading = useNoticeStore((state) => state.loading);
+  const error = useNoticeStore((state) => state.error);
+  useEffect(() => { void loadNotices(true); }, [loadNotices]);
   const toggleArchived = useNoticeStore((state) => state.toggleArchived);
   const [showArchived, setShowArchived] = useState(false);
 
@@ -76,7 +80,9 @@ export default function ManageNoticesScreen() {
         </Pressable>
       </View>
 
+      {error ? <Text className="px-4 pt-2 text-sm text-red-600">{error}</Text> : null}
       <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 10, paddingBottom: 32, gap: 12 }} showsVerticalScrollIndicator={false}>
+        {loading && visible.length === 0 ? <Text className="text-center text-sm text-slate-500">A carregar avisos...</Text> : null}
         {visible.map((notice) => {
           const colors = palette[notice.category];
           return (
