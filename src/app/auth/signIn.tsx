@@ -43,8 +43,8 @@ export default function SignInScreen() {
   return (
     <AuthLayout backTo="/">
       <View className="gap-2">
-        <Text className="text-2xl font-bold text-slate-900">Iniciar sessão</Text>
-        <Text className="text-sm leading-5 text-slate-500">Introduza o e-mail confirmado e a palavra-passe da sua conta.</Text>
+        <Text className="text-2xl font-bold text-slate-900 dark:text-slate-100">Iniciar sessão</Text>
+        <Text className="text-sm leading-5 text-slate-500 dark:text-slate-400">Introduza o e-mail confirmado e a palavra-passe da sua conta.</Text>
       </View>
       <View className="mt-7 gap-5">
         <FieldLabel label="E-mail">
@@ -52,9 +52,9 @@ export default function SignInScreen() {
             autoCapitalize="none" keyboardType="email-address" autoCorrect={false} editable={!signIn.isPending} className={inputClassName} />
         </FieldLabel>
         <FieldLabel label="Palavra-passe">
-          <View className="flex-row items-center rounded-lg border border-slate-300 bg-slate-50 pr-2">
+          <View className="flex-row items-center rounded-lg border border-slate-300 bg-slate-50 dark:bg-slate-950 pr-2">
             <TextInput value={password} onChangeText={setPassword} placeholder="••••••••" placeholderTextColor="#94A3B8"
-              secureTextEntry={!showPassword} editable={!signIn.isPending} className="min-h-12 flex-1 px-4 text-sm text-slate-900" />
+              secureTextEntry={!showPassword} editable={!signIn.isPending} className="min-h-12 flex-1 px-4 text-sm text-slate-900 dark:text-slate-100" />
             <Pressable onPress={() => setShowPassword(value => !value)} accessibilityRole="button"
               accessibilityLabel={showPassword ? 'Ocultar palavra-passe' : 'Mostrar palavra-passe'} className="h-10 w-10 items-center justify-center">
               {showPassword ? <EyeSlashIcon size={20} color="#64748B" /> : <EyeIcon size={20} color="#64748B" />}
@@ -70,12 +70,12 @@ export default function SignInScreen() {
         {(isInitializing || isProfileLoading) && (
           <View className="flex-row items-center justify-center gap-2">
             <ActivityIndicator size="small" color="#2563EB" />
-            <Text className="text-xs text-slate-500">A verificar a sessão...</Text>
+            <Text className="text-xs text-slate-500 dark:text-slate-400">A verificar a sessão...</Text>
           </View>
         )}
       </View>
-      <View className="mt-8 border-t border-slate-200 pt-5">
-        <Text className="text-center text-sm text-slate-500">
+      <View className="mt-8 border-t border-slate-200 dark:border-slate-800 pt-5">
+        <Text className="text-center text-sm text-slate-500 dark:text-slate-400">
           Ainda não tem acesso?{' '}
           <Text onPress={() => router.push('/auth/codigo-convite')} className="font-semibold text-blue-600">Usar código de convite</Text>
         </Text>
