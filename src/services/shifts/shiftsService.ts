@@ -13,18 +13,47 @@ const SHIFT_SELECT = `
     service_longitude,
     pickup_latitude,
     pickup_longitude
-  ),
-  signups:shift_signups(
-    id,
-    status,
-    profile_id,
-    profile:profiles(id, full_name, phone)
   )
 `;
 
 type NewShift = Omit<Insert<'shifts'>,'id' | 'congregation_id' | 'created_by'>;
 
 type ShiftStatus = 'open' | 'closed' | 'cancelled';
+
+type ShiftParticipant = {
+  id: string;
+  profile_id: string;
+  full_name: string;
+};
+
+async function attachShiftRoster<T extends { id: string; max_participants: number }>(shifts: T[]) {
+  if (shifts.length === 0) return [];
+
+  const roster = unwrap(await supabase.rpc('get_shift_roster', {
+    p_shift_ids: shifts.map((shift) => shift.id),
+  })) as {
+    shift_id: string;
+    active_count: number;
+    is_signed_up: boolean;
+    participants: ShiftParticipant[];
+  }[];
+
+  const rosterByShift = new Map(roster.map((item) => [item.shift_id, item]));
+
+  return shifts.map((shift) => {
+    const summary = rosterByShift.get(shift.id);
+    const activeCount = summary?.active_count ?? 0;
+
+    return {
+      ...shift,
+      signups: summary?.participants ?? [],
+      signupCount: activeCount,
+      isSignedUp: summary?.is_signed_up ?? false,
+      availableSpots: Math.max(0, shift.max_participants - activeCount),
+    };
+  });
+}
+
 
 let subscriptionSequence = 0;
 
@@ -61,14 +90,7 @@ export const shiftsService = {
     }
 
     const shifts = unwrap(await query);
-
-    return shifts.map((shift) => ({
-      ...shift,
-      availableSpots: Math.max(
-        0,
-        shift.max_participants - shift.signups.length
-      ),
-    }));
+    return attachShiftRoster(shifts);
   },
 
  
@@ -95,13 +117,8 @@ async getById(id: string) {
     throw new ServiceError('Turno não encontrado.');
   }
 
-  return {
-    ...data,
-    availableSpots: Math.max(
-      0,
-      data.max_participants - data.signups.length
-    ),
-  };
+  const [enriched] = await attachShiftRoster([data]);
+  return enriched;
 },
 
 
