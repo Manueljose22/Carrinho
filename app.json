@@ -18,7 +18,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.carrinho.app",
-      "googleServicesFile": "D:\\_PROJECTOS\\_ambiente\\carrinhoTools\\google-services.json"
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "bundler": "metro",

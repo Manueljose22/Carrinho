@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "934850177917",
+    "project_id": "carrinho-c3444",
+    "storage_bucket": "carrinho-c3444.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:934850177917:android:2acb8ed622b7616992fa14",
+        "android_client_info": {
+          "package_name": "com.carrinho.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBSyF5BMcTEqzlizWi9GIObkBmFLT0lmgE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
