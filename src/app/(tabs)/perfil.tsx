@@ -9,6 +9,7 @@ import {
 import { colors } from '../../constants/Colors';
 import { useAuth } from '../../features/auth/AuthProvider';
 import { authService } from '../../services/auth/authService';
+import { notificacoesService } from '../../features/notificacoes/notificacoes-service';
 
 type ProfileRowProps = {
   icon: React.ReactNode;
@@ -58,6 +59,7 @@ export default function ProfileScreen() {
         style: 'destructive',
         onPress: async () => {
           try {
+            await notificacoesService.deactivateDevice();
             await authService.logout();
             queryClient.clear();
             router.replace('/auth/signIn');
