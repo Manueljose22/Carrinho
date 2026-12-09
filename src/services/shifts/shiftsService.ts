@@ -78,7 +78,6 @@ export const shiftsService = {
       .eq('congregation_id', congregationId)
       .gte('starts_at', from.toISOString())
       .lt('starts_at', to.toISOString())
-      .eq('signups.status', 'active')
       .order('starts_at');
 
     if (opts.servicePointId) {
@@ -106,7 +105,6 @@ async getById(id: string) {
     .select(SHIFT_SELECT)
     .eq('id', id)
     .eq('congregation_id', congregationId)
-    .eq('signups.status', 'active')
     .single();
 
   if (error) {
