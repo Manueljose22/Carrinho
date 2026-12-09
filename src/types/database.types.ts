@@ -516,6 +516,15 @@ export type Database = {
         Args: { target_congregation: string }
         Returns: boolean
       }
+      get_shift_roster: {
+        Args: { p_shift_ids: string[] }
+        Returns: {
+          shift_id: string
+          active_count: number
+          is_signed_up: boolean
+          participants: Json
+        }[]
+      }
       signup_for_shift: {
         Args: { p_shift_id: string }
         Returns: {
