@@ -47,7 +47,7 @@ export default function ConfirmEmailScreen() {
     <AuthLayout>
       <View className="flex-1 items-center justify-center">
         <ActivityIndicator size="large" color="#2563EB" />
-        <Text className="mt-4 text-center text-sm leading-6 text-slate-600">{message}</Text>
+        <Text className="mt-4 text-center text-sm leading-6 text-slate-600 dark:text-slate-300">{message}</Text>
       </View>
     </AuthLayout>
   );
