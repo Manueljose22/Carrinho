@@ -53,7 +53,7 @@ export default function EditNoticeScreen() {
       return;
     }
     Alert.alert('Aviso actualizado', 'As alterações foram guardadas.', [
-      { text: 'Continuar', onPress: () => router.replace('/coordenador/avisos/index' as never) },
+      { text: 'Continuar', onPress: () => router.back() },
     ]);
   };
 
