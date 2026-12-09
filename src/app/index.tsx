@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { CalendarBlankIcon, MapPinIcon, UsersThreeIcon } from 'phosphor-react-native';
-import { Text, View } from 'react-native';
+import { StatusBar, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuthBrand, AuthLayout, InviteOnlyLabel, PrimaryButton } from '../features/auth/components/AuthLayout';
 
@@ -9,6 +9,8 @@ export default function WelcomeScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-white" edges={['top']}>
+      <StatusBar barStyle="dark-content" />
+
       <AuthLayout>
         <View className="flex-1 justify-center">
           <AuthBrand />

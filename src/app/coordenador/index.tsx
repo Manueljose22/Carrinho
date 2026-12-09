@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert } from 'react-native';
+import { Alert, StatusBar } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { Pressable, ScrollView, Text, View, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -118,6 +118,7 @@ export default function CoordinatorDashboardScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-slate-50" edges={['top']}>
+      <StatusBar barStyle="dark-content" />
       <View className="border-b border-slate-200 bg-white px-4 pb-4 pt-2">
         <View className="mb-3 flex-row items-center">
           <Pressable
