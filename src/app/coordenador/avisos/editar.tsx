@@ -14,11 +14,15 @@ export default function EditNoticeScreen() {
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const notices = useNoticeStore((state) => state.notices);
   const updateNotice = useNoticeStore((state) => state.updateNotice);
+  const loadNotices = useNoticeStore((state) => state.loadNotices);
+  const loading = useNoticeStore((state) => state.loading);
   const notice = notices.find((item) => item.id === id);
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<NoticeCategory>('Geral');
   const [message, setMessage] = useState('');
   const [pinned, setPinned] = useState(false);
+
+  useEffect(() => { void loadNotices(true); }, [loadNotices]);
 
   useEffect(() => {
     if (!notice) return;
@@ -28,7 +32,7 @@ export default function EditNoticeScreen() {
     setPinned(notice.pinned);
   }, [notice?.id]);
 
-  const save = () => {
+  const save = async () => {
     if (!id || !useNoticeStore.getState().notices.some((item) => item.id === id)) {
       Alert.alert('Aviso não encontrado', 'Este aviso já não está disponível.');
       router.back();
@@ -38,13 +42,18 @@ export default function EditNoticeScreen() {
       Alert.alert('Campos obrigatórios', 'Preencha o título e a mensagem do aviso.');
       return;
     }
-    updateNotice(id, { title: title.trim(), category, message: message.trim(), pinned });
+    try {
+      await updateNotice(id, { title: title.trim(), category, message: message.trim(), pinned });
+    } catch (error) {
+      Alert.alert('Não foi possível guardar', error instanceof Error ? error.message : 'Tente novamente.');
+      return;
+    }
     Alert.alert('Aviso actualizado', 'As alterações foram guardadas.', [
       { text: 'Continuar', onPress: () => router.replace('/coordenador/avisos/index' as never) },
     ]);
   };
 
-  if (!id || !notice) {
+  if (!id || (!notice && !loading)) {
     return (
       <SafeAreaView className="flex-1 items-center justify-center bg-slate-50 px-6">
         <Text className="text-base font-semibold text-slate-800">Aviso não encontrado</Text>
