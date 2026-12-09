@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Application from 'expo-application';
@@ -39,8 +39,8 @@ export default function AppSettingsScreen() {
           </View>
           <View className="gap-3 rounded-xl border border-slate-200 bg-white p-4">
             <View className="flex-row items-center gap-3">
-              <View className="h-12 w-12 items-center justify-center rounded-xl bg-blue-600">
-                <Text className="text-xl font-bold text-white">C</Text>
+              <View className="mr-3 h-14 w-14">
+                <Image source={require('../assets/images/icon.png')} className="h-full w-full" />
               </View>
               <View className="flex-1">
                 <Text className="text-base font-bold text-slate-900">Carrinho</Text>
