@@ -27,7 +27,6 @@
     "plugins": [
       "expo-router",
       [
-        
         "expo-splash-screen",
         {
           "image": "./src/assets/images/splash-carrinho.png",
@@ -41,6 +40,17 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "310c83f6-8d0e-4fe9-b477-f109d9dc739d"
+      }
+    },
+    "owner": "manuel_jose"
   }
 }
