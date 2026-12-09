@@ -47,11 +47,17 @@ export default function HomeScreen() {
   const queryClient = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
   const shifts = useShiftStore((state) => state.shifts);
+  const shiftsLoading = useShiftStore((state) => state.loading);
+  const shiftsError = useShiftStore((state) => state.error);
   const loadRange = useShiftStore((state) => state.loadRange);
-  const { data: locations = [], isLoading: locationsLoading } = useLocationsQuery();
+  const locationsQuery = useLocationsQuery();
+  const locations = locationsQuery.data ?? [];
+  const locationsLoading = locationsQuery.isLoading;
   const mySignupsQuery = useMyShiftSignupsQuery();
   const refetchMySignups = mySignupsQuery.refetch;
   const notices = useNoticeStore((state) => state.notices);
+  const noticesLoading = useNoticeStore((state) => state.loading);
+  const noticesError = useNoticeStore((state) => state.error);
   const loadNotices = useNoticeStore((state) => state.loadNotices);
   useEffect(() => {
     const from = new Date();
@@ -223,20 +229,33 @@ export default function HomeScreen() {
           <QuickAccessCard
             icon={<CalendarBlankIcon size={22} color={colors.primary} weight="duotone" />}
             title="Escala semanal"
-            subtitle={`${publishedShifts} turnos publicados`}
+            subtitle={shiftsLoading ? 'A carregar turnos...' : shiftsError ? 'Não foi possível carregar turnos' : `${publishedShifts} turnos nos próximos 90 dias`}
             onPress={() => router.push('/agenda')}
           />
           <QuickAccessCard
             icon={<MapTrifoldIcon size={22} color={colors.primary} weight="duotone" />}
             title="Pontos de serviço"
-            subtitle={locationsLoading ? "A carregar locais..." : `${activeLocations} locais activos`}
+            subtitle={locationsLoading ? "A carregar locais..." : locationsQuery.isError ? "Não foi possível carregar locais" : `${activeLocations} locais activos`}
             onPress={() => router.push('/locais')}
           />
         </View>
 
         <SectionHeading title="Avisos importantes" action="Ver todos" onPress={() => router.push('/avisos')} />
         <View className="gap-3">
-          {recentNotices.map((notice) => (
+          {noticesLoading ? (
+            <EmptyState
+              title="A carregar avisos..."
+              description="Estamos a consultar os avisos publicados pela congregação."
+              icon={<MegaphoneIcon size={27} color={colors.primary} />}
+            />
+          ) : noticesError ? (
+            <EmptyState
+              title="Não foi possível carregar os avisos"
+              description={noticesError}
+              icon={<MegaphoneIcon size={27} color={colors.primary} />}
+              action={{ label: 'Tentar novamente', onPress: () => void loadNotices(false) }}
+            />
+          ) : recentNotices.map((notice) => (
             <Pressable
               key={notice.id}
               onPress={() => router.push('/avisos')}
@@ -270,7 +289,7 @@ export default function HomeScreen() {
               <ArrowRightIcon size={17} color={colors.secondary} />
             </Pressable>
           ))}
-          {recentNotices.length === 0 ? (
+          {!noticesLoading && !noticesError && recentNotices.length === 0 ? (
             <EmptyState
               title="Sem avisos publicados"
               description="Os avisos do Coordenador aparecerão aqui."
