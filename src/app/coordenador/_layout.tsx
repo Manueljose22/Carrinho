@@ -16,7 +16,7 @@ export default function CoordinatorLayout() {
 
   if (isInitializing || (session && isProfileLoading)) {
     return (
-      <View className="flex-1 items-center justify-center bg-white">
+      <View className="flex-1 items-center justify-center bg-white dark:bg-slate-900">
         <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
