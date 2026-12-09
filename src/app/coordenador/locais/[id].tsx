@@ -41,8 +41,11 @@ export default function EditLocationScreen() {
     }
     setSaving(true);
     try {
-      await updateLocation.mutateAsync({ id: location.id, input: { name: name.trim(), address: address.trim(), pickup: pickup.trim(), instructions: instructions.trim(), active } });
-      Alert.alert('Alterações guardadas', 'O ponto de serviço foi actualizado.', [{ text: 'Continuar', onPress: () => router.replace('/coordenador/locais' as never) }]);
+      const updated = await updateLocation.mutateAsync({ id: location.id, input: { name: name.trim(), address: address.trim(), pickup: pickup.trim(), instructions: instructions.trim(), active } });
+      const message = updated.latitude !== null && updated.longitude !== null
+        ? 'O ponto foi actualizado e tem localização disponível no mapa.'
+        : 'O ponto foi actualizado, mas não foi possível identificar automaticamente as coordenadas. A lista e as direcções por endereço continuam disponíveis.';
+      Alert.alert('Alterações guardadas', message, [{ text: 'Continuar', onPress: () => router.replace('/coordenador/locais' as never) }]);
     } catch (error) {
       Alert.alert('Erro ao actualizar ponto', error instanceof Error ? error.message : 'Não foi possível guardar as alterações.');
     } finally {
