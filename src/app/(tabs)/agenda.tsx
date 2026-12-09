@@ -220,7 +220,7 @@ export default function AgendaScreen() {
               const publisherNames = shift.signups.length
                 ? shift.signups.map((signup) => signup.full_name ?? 'Publicador').join(', ')
                 : shift.signupCount > 0
-                  ? 'Participantes identificados após a inscrição'
+                  ? 'Participantes inscritos'
                   : 'Sem publicadores inscritos';
               const vacancies = shift.availableSpots;
               const actionLabel = statusKey === 'needsPartner'
