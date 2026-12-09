@@ -37,7 +37,8 @@
       ],
       "expo-sqlite",
       "expo-notifications",
-      "react-native-maps"
+      "react-native-maps",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true
