@@ -15,14 +15,14 @@ export default function EditNoticeScreen() {
   const notices = useNoticeStore((state) => state.notices);
   const updateNotice = useNoticeStore((state) => state.updateNotice);
   const loadNotices = useNoticeStore((state) => state.loadNotices);
-  const loading = useNoticeStore((state) => state.loading);
+  const [loaded, setLoaded] = useState(false);
   const notice = notices.find((item) => item.id === id);
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<NoticeCategory>('Geral');
   const [message, setMessage] = useState('');
   const [pinned, setPinned] = useState(false);
 
-  useEffect(() => { void loadNotices(true); }, [loadNotices]);
+  useEffect(() => {\n    let active = true;\n    loadNotices(true).finally(() => { if (active) setLoaded(true); });\n    return () => { active = false; };\n  }, [loadNotices]);
 
   useEffect(() => {
     if (!notice) return;
@@ -53,7 +53,7 @@ export default function EditNoticeScreen() {
     ]);
   };
 
-  if (!id || (!notice && !loading)) {
+  if (!id || (loaded && !notice)) {
     return (
       <SafeAreaView className="flex-1 items-center justify-center bg-slate-50 px-6">
         <Text className="text-base font-semibold text-slate-800">Aviso não encontrado</Text>
