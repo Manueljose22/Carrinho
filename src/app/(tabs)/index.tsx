@@ -12,8 +12,9 @@ import {
   UsersIcon,
 } from 'phosphor-react-native';
 import { useRouter } from 'expo-router';
-import { ScrollView, Text, View, Pressable, Image } from 'react-native';
-import { useEffect } from 'react';
+import { ScrollView, Text, View, Pressable, Image, RefreshControl } from 'react-native';
+import { useEffect, useState, useCallback } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '@/src/constants/Colors';
@@ -51,11 +52,38 @@ function formatNoticeDate(value: string) {
 
 export default function HomeScreen() {
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const [refreshing, setRefreshing] = useState(false);
   const shifts = useShiftStore((state) => state.shifts);
+  const loadRange = useShiftStore((state) => state.loadRange);
   const { data: locations = [], isLoading: locationsLoading } = useLocationsQuery();
   const notices = useNoticeStore((state) => state.notices);
   const loadNotices = useNoticeStore((state) => state.loadNotices);
-  useEffect(() => { void loadNotices(false); }, [loadNotices]);
+  useEffect(() => {
+    const from = new Date();
+    from.setHours(0, 0, 0, 0);
+    const to = new Date(from);
+    to.setDate(to.getDate() + 90);
+    void loadRange(from, to).catch(() => undefined);
+    void loadNotices(false);
+  }, [loadRange, loadNotices]);
+
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      const from = new Date();
+      from.setHours(0, 0, 0, 0);
+      const to = new Date(from);
+      to.setDate(to.getDate() + 90);
+      await Promise.allSettled([
+        loadRange(from, to),
+        loadNotices(false),
+        queryClient.invalidateQueries(),
+      ]);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [loadRange, loadNotices, queryClient]);
 
   const now = new Date();
   const nextShift = shifts
@@ -78,6 +106,7 @@ export default function HomeScreen() {
         className="flex-1"
         contentContainerClassName="px-5 pb-7"
         showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.primary} colors={[colors.primary]} />}
       >
         <View className="mb-7 mt-2 flex-row items-center justify-between">
           <View className="flex-row items-center">
