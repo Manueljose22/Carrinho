@@ -7,7 +7,7 @@ import { useShiftStore } from '../../../features/coordenador/turnos/turnos-store
 import { useLocationsQuery } from '../../../features/coordenador/locais/hooks/locais-hooks';
 import { isValidShiftDate, isValidShiftPeriod } from '../../../features/coordenador/turnos/turnos-validation';
 
-const inputClass = 'rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900';
+const inputClass = 'rounded-xl border border-slate-200 bg-white dark:bg-slate-900 px-3.5 py-3 text-sm text-slate-900 dark:text-slate-100';
 
 export default function EditShiftScreen() {
   const router = useRouter();
@@ -71,49 +71,49 @@ export default function EditShiftScreen() {
     }
   };
 
-  if (!shift && loadingShift) return <SafeAreaView className="flex-1 items-center justify-center bg-slate-50" edges={['top']}><Text className="text-sm text-slate-500">A carregar turno...</Text></SafeAreaView>;
+  if (!shift && loadingShift) return <SafeAreaView className="flex-1 items-center justify-center bg-slate-50 dark:bg-slate-950" edges={['top']}><Text className="text-sm text-slate-500 dark:text-slate-400">A carregar turno...</Text></SafeAreaView>;
 
-  if (!shift) return <SafeAreaView className="flex-1 items-center justify-center bg-slate-50 px-6" edges={['top']}>
-    <Text className="text-base font-semibold text-slate-800">Turno não encontrado</Text>
+  if (!shift) return <SafeAreaView className="flex-1 items-center justify-center bg-slate-50 dark:bg-slate-950 px-6" edges={['top']}>
+    <Text className="text-base font-semibold text-slate-800 dark:text-slate-200">Turno não encontrado</Text>
     <Pressable onPress={() => router.replace('/coordenador/turnos' as never)} className="mt-4 rounded-lg bg-blue-600 px-4 py-3"><Text className="font-semibold text-white">Voltar à escala</Text></Pressable>
   </SafeAreaView>;
 
-  if (shift.cancelled) return <SafeAreaView className="flex-1 items-center justify-center bg-slate-50 px-6" edges={['top']}>
-    <Text className="text-base font-semibold text-slate-800">Este turno está cancelado</Text>
-    <Text className="mt-2 text-center text-sm leading-5 text-slate-500">Para alterar este turno, reactive-o primeiro na escala de turnos.</Text>
+  if (shift.cancelled) return <SafeAreaView className="flex-1 items-center justify-center bg-slate-50 dark:bg-slate-950 px-6" edges={['top']}>
+    <Text className="text-base font-semibold text-slate-800 dark:text-slate-200">Este turno está cancelado</Text>
+    <Text className="mt-2 text-center text-sm leading-5 text-slate-500 dark:text-slate-400">Para alterar este turno, reactive-o primeiro na escala de turnos.</Text>
     <Pressable onPress={() => router.replace('/coordenador/turnos' as never)} className="mt-4 rounded-lg bg-blue-600 px-4 py-3"><Text className="font-semibold text-white">Voltar à escala</Text></Pressable>
   </SafeAreaView>;
 
   const currentLocationInactive = !activeLocations.some((location) => location.id === placeId);
 
-  return <SafeAreaView className="flex-1 bg-slate-50" edges={['top']}>
-    <View className="flex-row items-center border-b border-slate-200 bg-white px-4 py-3">
+  return <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950" edges={['top']}>
+    <View className="flex-row items-center border-b border-slate-200 bg-white dark:bg-slate-900 px-4 py-3">
       <Pressable onPress={() => router.back()} className="mr-2 h-10 w-10 items-center justify-center rounded-full"><ArrowLeftIcon size={22} color="#0F172A" /></Pressable>
-      <Text className="text-xl font-bold text-slate-900">Editar turno</Text>
+      <Text className="text-xl font-bold text-slate-900 dark:text-slate-100">Editar turno</Text>
     </View>
 
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 36 }} keyboardShouldPersistTaps="handled">
-      <Text className="mb-2 text-sm font-semibold text-slate-700">Ponto de serviço *</Text>
+      <Text className="mb-2 text-sm font-semibold text-slate-700 dark:text-slate-300">Ponto de serviço *</Text>
       {currentLocationInactive && <View className="mb-2 rounded-xl border border-amber-200 bg-amber-50 p-3"><Text className="text-xs leading-5 text-amber-800">O local actual está inactivo ou não foi encontrado. Seleccione um ponto activo para o substituir.</Text><Text className="mt-1 text-sm font-semibold text-amber-900">{shift.place}</Text></View>}
       <View className="gap-2">
-        {activeLocations.map((location) => <Pressable key={location.id} onPress={() => setPlaceId(location.id)} className={`flex-row items-center gap-3 rounded-xl border p-3.5 ${placeId === location.id ? 'border-blue-600 bg-blue-50' : 'border-slate-200 bg-white'}`}>
+        {activeLocations.map((location) => <Pressable key={location.id} onPress={() => setPlaceId(location.id)} className={`flex-row items-center gap-3 rounded-xl border p-3.5 ${placeId === location.id ? 'border-blue-600 bg-blue-50' : 'border-slate-200 bg-white dark:bg-slate-900'}`}>
           <MapPinIcon size={20} color={placeId === location.id ? '#2563EB' : '#64748B'} />
-          <View className="flex-1"><Text className={`text-sm font-semibold ${placeId === location.id ? 'text-blue-800' : 'text-slate-800'}`}>{location.name}</Text><Text className="mt-1 text-xs text-slate-500">{location.address}</Text></View>
+          <View className="flex-1"><Text className={`text-sm font-semibold ${placeId === location.id ? 'text-blue-800' : 'text-slate-800 dark:text-slate-200'}`}>{location.name}</Text><Text className="mt-1 text-xs text-slate-500 dark:text-slate-400">{location.address}</Text></View>
           {placeId === location.id && <Text className="text-xs font-bold text-blue-700">Seleccionado</Text>}
         </Pressable>)}
       </View>
 
-      <Text className="mb-2 mt-4 text-sm font-semibold text-slate-700">Data * (AAAA-MM-DD)</Text>
+      <Text className="mb-2 mt-4 text-sm font-semibold text-slate-700 dark:text-slate-300">Data * (AAAA-MM-DD)</Text>
       <TextInput value={date} onChangeText={setDate} className={inputClass} />
       
       <View className="mt-4 flex-row gap-3">
-        <View className="flex-1"><Text className="mb-2 text-sm font-semibold text-slate-700">Início *</Text><TextInput value={start} onChangeText={setStart} className={inputClass} /></View>
-        <View className="flex-1"><Text className="mb-2 text-sm font-semibold text-slate-700">Término *</Text><TextInput value={end} onChangeText={setEnd} className={inputClass} /></View>
+        <View className="flex-1"><Text className="mb-2 text-sm font-semibold text-slate-700 dark:text-slate-300">Início *</Text><TextInput value={start} onChangeText={setStart} className={inputClass} /></View>
+        <View className="flex-1"><Text className="mb-2 text-sm font-semibold text-slate-700 dark:text-slate-300">Término *</Text><TextInput value={end} onChangeText={setEnd} className={inputClass} /></View>
       </View>
 
-      <Text className="mb-2 mt-4 text-sm font-semibold text-slate-700">Capacidade</Text>
-      <View className="flex-row gap-2">{([2, 3] as const).map((value) => <Pressable key={value} onPress={() => setCapacity(value)} className={`flex-1 rounded-xl border px-4 py-3 ${capacity === value ? 'border-blue-600 bg-blue-50' : 'border-slate-200 bg-white'}`}><Text className={`text-center text-sm font-semibold ${capacity === value ? 'text-blue-700' : 'text-slate-700'}`}>{value} publicadores</Text></Pressable>)}</View>
-      <Text className="mb-2 mt-4 text-sm font-semibold text-slate-700">Instruções</Text>
+      <Text className="mb-2 mt-4 text-sm font-semibold text-slate-700 dark:text-slate-300">Capacidade</Text>
+      <View className="flex-row gap-2">{([2, 3] as const).map((value) => <Pressable key={value} onPress={() => setCapacity(value)} className={`flex-1 rounded-xl border px-4 py-3 ${capacity === value ? 'border-blue-600 bg-blue-50' : 'border-slate-200 bg-white dark:bg-slate-900'}`}><Text className={`text-center text-sm font-semibold ${capacity === value ? 'text-blue-700' : 'text-slate-700 dark:text-slate-300'}`}>{value} publicadores</Text></Pressable>)}</View>
+      <Text className="mb-2 mt-4 text-sm font-semibold text-slate-700 dark:text-slate-300">Instruções</Text>
       <TextInput value={instructions} onChangeText={setInstructions} multiline numberOfLines={4} textAlignVertical="top" className={`${inputClass} min-h-24`} />
       <Pressable onPress={save} disabled={saving} className={`mt-6 min-h-12 items-center justify-center rounded-xl px-4 ${saving ? "bg-blue-300" : "bg-blue-600"}`}><Text className="text-sm font-bold text-white">{saving ? "A guardar..." : "Guardar alterações"}</Text></Pressable>
     
