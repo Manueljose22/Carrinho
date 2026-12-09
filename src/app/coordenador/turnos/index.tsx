@@ -39,7 +39,7 @@ export default function ManageShiftsScreen() {
   const removePublisher = useShiftStore((state) => state.removePublisher);
   const [registrationShiftId, setRegistrationShiftId] = useState<string | null>(null);
   const registrationShift = shifts.find((shift) => shift.id === registrationShiftId) ?? null;
-  const availablePublishers = publishers.filter((publisher) => publisher.active && publisher.role === 'Publicador' && !registrationShift?.signups.some((signup) => signup.profileId === publisher.id));
+  const availablePublishers = publishers.filter((publisher) => publisher.active && !registrationShift?.signups.some((signup) => signup.profileId === publisher.id));
   const [weekOffset, setWeekOffset] = useState(0);
   const [selectedDay, setSelectedDay] = useState(() => (new Date().getDay() + 6) % 7);
   const weekStart = useMemo(() => {
