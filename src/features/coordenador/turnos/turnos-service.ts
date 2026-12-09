@@ -40,13 +40,13 @@ function toIsoInLuanda(date: string, time: string) {
 }
 
 function toShift(record: ShiftRecord): Shift {
-  const signups = (record.signups ?? [])
-    .filter((signup: any) => signup.status === 'active')
-    .map((signup: any) => ({
-      id: signup.id as string,
-      profileId: signup.profile_id as string,
-      name: signup.profile?.full_name ?? 'Publicador',
-    }));
+  // get_shift_roster já devolve apenas inscrições activas e usa full_name directamente.
+  // Mantemos o fallback para o formato antigo, caso algum serviço ainda o utilize.
+  const signups = (record.signups ?? []).map((signup: any) => ({
+    id: signup.id as string,
+    profileId: signup.profile_id as string,
+    name: signup.full_name ?? signup.profile?.full_name ?? 'Publicador',
+  }));
 
   return {
     id: record.id,
