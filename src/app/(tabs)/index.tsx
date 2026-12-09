@@ -24,15 +24,7 @@ import { useShiftStore } from '../../features/coordenador/turnos/turnos-store';
 import { useLocationsQuery } from '../../features/coordenador/locais/hooks/locais-hooks';
 import { useNoticeStore } from '../../features/coordenador/avisos/avisos-store';
 import { EmptyState } from '../../components/states/InterfaceStates';
-
-function getShiftStart(date: string, time: string) {
-  const [year, month, day] = date.split('-').map(Number);
-  const [hours, minutes] = time.split(':').map(Number);
-  if (!year || !month || !day || Number.isNaN(hours) || Number.isNaN(minutes)) {
-    return null;
-  }
-  return new Date(year, month - 1, day, hours, minutes);
-}
+import { useMyShiftSignupsQuery } from '../../features/shifts/hooks/shifts-hooks';
 
 function formatShiftDate(date: string) {
   const [year, month, day] = date.split('-').map(Number);
@@ -57,6 +49,7 @@ export default function HomeScreen() {
   const shifts = useShiftStore((state) => state.shifts);
   const loadRange = useShiftStore((state) => state.loadRange);
   const { data: locations = [], isLoading: locationsLoading } = useLocationsQuery();
+  const mySignupsQuery = useMyShiftSignupsQuery();
   const notices = useNoticeStore((state) => state.notices);
   const loadNotices = useNoticeStore((state) => state.loadNotices);
   useEffect(() => {
@@ -78,19 +71,25 @@ export default function HomeScreen() {
       await Promise.allSettled([
         loadRange(from, to),
         loadNotices(false),
+        mySignupsQuery.refetch(),
         queryClient.invalidateQueries(),
       ]);
     } finally {
       setRefreshing(false);
     }
-  }, [loadRange, loadNotices, queryClient]);
+  }, [loadRange, loadNotices, mySignupsQuery, queryClient]);
 
-  const now = new Date();
-  const nextShift = shifts
-    .filter((shift) => !shift.cancelled)
-    .map((shift) => ({ shift, startsAt: getShiftStart(shift.date, shift.start) }))
-    .filter((item) => item.startsAt && item.startsAt.getTime() >= now.getTime())
-    .sort((a, b) => a.startsAt!.getTime() - b.startsAt!.getTime())[0]?.shift;
+  const now = Date.now();
+  const nextSignup = (mySignupsQuery.data ?? [])
+    .filter((signup) => (
+      signup.status === 'active'
+      && signup.shift
+      && new Date(signup.shift.ends_at).getTime() >= now
+    ))
+    .sort((a, b) => (
+      new Date(a.shift!.starts_at).getTime() - new Date(b.shift!.starts_at).getTime()
+    ))[0];
+  const nextShift = nextSignup?.shift ?? null;
 
   const activeLocations = locations.filter((location) => location.active).length;
   const publishedShifts = shifts.filter((shift) => !shift.cancelled).length;
@@ -146,7 +145,7 @@ export default function HomeScreen() {
         </View>
 
         <SectionHeading
-          title="Próximo turno publicado"
+          title="O teu próximo turno"
           action="Ver agenda"
           onPress={() => router.push('/agenda')}
         />
@@ -158,19 +157,19 @@ export default function HomeScreen() {
                 <View className="flex-row items-center rounded-full px-3 py-1.5" style={{ backgroundColor: colors.primaryContainer }}>
                   <View className="mr-2 h-2 w-2 rounded-full" style={{ backgroundColor: colors.primary }} />
                   <Text className="text-xs font-bold" style={{ color: colors.primary }}>
-                    Publicado · {formatShiftDate(nextShift.date)}
+                    Inscrição confirmada · {formatShiftDate(nextShift.starts_at.slice(0, 10))}
                   </Text>
                 </View>
                 <CalendarCheckIcon size={21} color={colors.primary} weight="duotone" />
               </View>
 
               <Text className="text-2xl font-extrabold" style={{ color: colors.text }}>
-                {nextShift.start} – {nextShift.end}
+                {new Date(nextShift.starts_at).toLocaleTimeString('pt-AO', { hour: '2-digit', minute: '2-digit' })} – {new Date(nextShift.ends_at).toLocaleTimeString('pt-AO', { hour: '2-digit', minute: '2-digit' })}
               </Text>
               <View className="mt-3 flex-row items-center">
                 <MapPinIcon size={18} color={colors.primary} weight="fill" />
                 <Text className="ml-2 flex-1 text-sm font-semibold" style={{ color: colors.text }}>
-                  {locations.find((location) => location.id === nextShift.placeId)?.name ?? nextShift.place}
+                  {nextShift.service_point?.name ?? 'Ponto de serviço'}
                 </Text>
               </View>
 
@@ -178,19 +177,19 @@ export default function HomeScreen() {
                 <View className="mb-2 flex-row items-center">
                   <ClockIcon size={16} color={colors.secondary} />
                   <Text className="ml-2 text-xs" style={{ color: colors.secondary }}>
-                    {formatShiftDate(nextShift.date)}
+                    {formatShiftDate(nextShift.starts_at.slice(0, 10))}
                   </Text>
                 </View>
                 <View className="flex-row items-center">
                   <UsersIcon size={16} color={colors.secondary} />
                   <Text className="ml-2 text-xs" style={{ color: colors.secondary }}>
-                    {nextShift.publishers.length} de {nextShift.capacity} publicadores inscritos
+                    A tua participação está registada na escala.
                   </Text>
                 </View>
               </View>
 
               <Text className="mt-3 text-xs leading-5" style={{ color: colors.secondary }}>
-                Este é o próximo turno disponível na escala. A inscrição pessoal ainda não está ligada à conta.
+                Consulta os detalhes do turno para confirmares o local e as instruções de serviço.
               </Text>
             </View>
             <Pressable
@@ -207,8 +206,8 @@ export default function HomeScreen() {
         ) : (
           <View className="mb-7">
             <EmptyState
-              title="Sem próximos turnos publicados"
-              description="Quando o Coordenador publicar novos turnos, eles aparecerão aqui."
+              title={mySignupsQuery.isLoading ? "A carregar a tua inscrição..." : "Sem próximos turnos inscritos"}
+              description="Quando te inscreveres num turno da agenda, o próximo compromisso aparecerá aqui."
               icon={<CalendarBlankIcon size={27} color={colors.primary} />}
               action={{ label: 'Abrir agenda', onPress: () => router.push('/agenda') }}
             />
