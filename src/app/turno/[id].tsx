@@ -232,7 +232,7 @@ export default function ShiftDetailsScreen() {
           ) : (
             <Text className="py-2 text-sm leading-5 text-slate-500">
               {publisherCount > 0
-                ? 'Já existem participantes inscritos. Os nomes ficam visíveis depois de te inscreveres.'
+                ? 'As inscrições estão registadas, mas não foi possível apresentar os nomes.'
                 : 'Ainda não há publicadores inscritos neste turno.'}
             </Text>
           )}
