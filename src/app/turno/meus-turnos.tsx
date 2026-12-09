@@ -76,21 +76,21 @@ export default function MyShiftsScreen() {
       : { title: 'Sem inscrições canceladas', description: 'As inscrições que cancelares ficarão disponíveis nesta secção.', icon: <CalendarXIcon size={27} color="#2563EB" /> };
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950" edges={['top']}>
-      <View className="border-b border-slate-200 bg-white dark:bg-slate-900 px-4 pb-3 pt-3">
+    <SafeAreaView className="flex-1 bg-slate-50" edges={['top']}>
+      <View className="border-b border-slate-200 bg-white px-4 pb-3 pt-3">
         <View className="mb-3 flex-row items-center gap-2">
           <Pressable
             onPress={() => router.back()}
             accessibilityRole="button"
             accessibilityLabel="Voltar ao perfil"
-            className="-ml-2 h-11 w-11 items-center justify-center rounded-full active:bg-slate-100 dark:bg-slate-800"
+            className="-ml-2 h-11 w-11 items-center justify-center rounded-full active:bg-slate-100"
           >
             <ArrowLeftIcon size={24} color="#0F172A" />
           </Pressable>
-          <Text className="text-lg font-semibold text-slate-900 dark:text-slate-100">Meus turnos</Text>
+          <Text className="text-lg font-semibold text-slate-900">Meus turnos</Text>
         </View>
 
-        <View className="flex-row gap-1 rounded-lg bg-slate-100 dark:bg-slate-800 p-1">
+        <View className="flex-row gap-1 rounded-lg bg-slate-100 p-1">
           {tabs.map((tab) => {
             const active = activeTab === tab.key;
             return (
@@ -99,9 +99,9 @@ export default function MyShiftsScreen() {
                 onPress={() => setActiveTab(tab.key)}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: active }}
-                className={`min-h-10 flex-1 items-center justify-center rounded-md px-1 ${active ? 'border border-slate-200 bg-white dark:bg-slate-900' : ''}`}
+                className={`min-h-10 flex-1 items-center justify-center rounded-md px-1 ${active ? 'border border-slate-200 bg-white' : ''}`}
               >
-                <Text className={`text-xs font-semibold ${active ? 'text-slate-900 dark:text-slate-100' : 'text-slate-500 dark:text-slate-400'}`}>
+                <Text className={`text-xs font-semibold ${active ? 'text-slate-900' : 'text-slate-500'}`}>
                   {tab.label}
                 </Text>
               </Pressable>
@@ -112,7 +112,7 @@ export default function MyShiftsScreen() {
 
       {signupsQuery.isLoading ? (
         <View className="flex-1 items-center justify-center">
-          <Text className="text-sm text-slate-500 dark:text-slate-400">A carregar as tuas inscrições...</Text>
+          <Text className="text-sm text-slate-500">A carregar as tuas inscrições...</Text>
         </View>
       ) : signupsQuery.isError ? (
         <View className="flex-1 justify-center px-5">
@@ -138,30 +138,30 @@ export default function MyShiftsScreen() {
               const shift = signup.shift;
               const point = shift?.service_point;
               return (
-                <View key={signup.id} className="rounded-xl border border-slate-200 bg-white dark:bg-slate-900 p-4">
-                  <Text className="text-sm font-semibold capitalize text-slate-500 dark:text-slate-400">
+                <View key={signup.id} className="rounded-xl border border-slate-200 bg-white p-4">
+                  <Text className="text-sm font-semibold capitalize text-slate-500">
                     {shift ? formatDate(shift.starts_at) : 'Turno indisponível'}
                   </Text>
                   {shift ? (
                     <>
-                      <Text className="mt-1 text-xl font-bold text-slate-900 dark:text-slate-100">
+                      <Text className="mt-1 text-xl font-bold text-slate-900">
                         {new Date(shift.starts_at).toLocaleTimeString('pt-AO', { hour: '2-digit', minute: '2-digit' })}
                         {' – '}
                         {new Date(shift.ends_at).toLocaleTimeString('pt-AO', { hour: '2-digit', minute: '2-digit' })}
                       </Text>
                       <View className="mt-3 flex-row items-center">
                         <MapPinIcon size={18} color="#2563EB" />
-                        <Text className="ml-2 flex-1 text-sm text-slate-700 dark:text-slate-300">
+                        <Text className="ml-2 flex-1 text-sm text-slate-700">
                           {point?.name ?? 'Local não disponível'}
                         </Text>
                       </View>
                       {point?.service_address ? (
-                        <Text className="ml-6 mt-1 text-xs text-slate-500 dark:text-slate-400">{point.service_address}</Text>
+                        <Text className="ml-6 mt-1 text-xs text-slate-500">{point.service_address}</Text>
                       ) : null}
                     </>
                   ) : null}
                   <View className="mt-3 flex-row items-center justify-between border-t border-slate-100 pt-3">
-                    <Text className={`text-xs font-semibold ${signup.status === 'active' ? 'text-blue-700' : 'text-slate-500 dark:text-slate-400'}`}>
+                    <Text className={`text-xs font-semibold ${signup.status === 'active' ? 'text-blue-700' : 'text-slate-500'}`}>
                       {signup.status === 'active' ? 'Inscrição activa' : 'Inscrição cancelada'}
                     </Text>
                     {signup.status === 'active' && shift && new Date(shift.ends_at).getTime() >= now ? (

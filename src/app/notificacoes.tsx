@@ -17,8 +17,8 @@ function PreferenceRow({ title, description, value, onChange }: PreferenceRowPro
   return (
     <View className="min-h-[72px] flex-row items-center justify-between gap-3 px-4 py-3">
       <View className="flex-1">
-        <Text className="text-sm font-medium text-slate-900 dark:text-slate-100">{title}</Text>
-        <Text className="mt-1 text-xs leading-4 text-slate-500 dark:text-slate-400">{description}</Text>
+        <Text className="text-sm font-medium text-slate-900">{title}</Text>
+        <Text className="mt-1 text-xs leading-4 text-slate-500">{description}</Text>
       </View>
       <Pressable
         accessibilityRole="switch"
@@ -27,7 +27,7 @@ function PreferenceRow({ title, description, value, onChange }: PreferenceRowPro
         onPress={() => onChange(!value)}
         className={`h-7 w-12 justify-center rounded-full px-1 ${value ? 'bg-blue-600' : 'bg-slate-300'}`}
       >
-        <View className={`h-5 w-5 rounded-full bg-white dark:bg-slate-900 ${value ? 'self-end' : 'self-start'}`} />
+        <View className={`h-5 w-5 rounded-full bg-white ${value ? 'self-end' : 'self-start'}`} />
       </Pressable>
     </View>
   );
@@ -36,7 +36,7 @@ function PreferenceRow({ title, description, value, onChange }: PreferenceRowPro
 function PreviewCard({icon, tone,time,title,message}: {icon: React.ReactNode;tone: 'blue' | 'red' | 'amber';time: string;title: string;message: string;}) {
   const toneClass = tone === 'blue' ? 'text-blue-600' : tone === 'red' ? 'text-red-600' : 'text-amber-700';
   return (
-    <View className="gap-2 rounded-xl border border-slate-200 bg-white dark:bg-slate-900 p-3.5">
+    <View className="gap-2 rounded-xl border border-slate-200 bg-white p-3.5">
       <View className="flex-row items-center justify-between">
         <View className="flex-row items-center gap-1.5">
           {icon}
@@ -44,8 +44,8 @@ function PreviewCard({icon, tone,time,title,message}: {icon: React.ReactNode;ton
         </View>
         <Text className="text-[11px] text-slate-400">{time}</Text>
       </View>
-      <Text className="text-sm font-semibold leading-5 text-slate-900 dark:text-slate-100">{title}</Text>
-      <Text className="text-sm leading-5 text-slate-500 dark:text-slate-400">{message}</Text>
+      <Text className="text-sm font-semibold leading-5 text-slate-900">{title}</Text>
+      <Text className="text-sm leading-5 text-slate-500">{message}</Text>
     </View>
   );
 }
@@ -87,17 +87,17 @@ export default function NotificationsScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950" edges={['top']}>
-      <View className="flex-row items-center border-b border-slate-200 bg-white dark:bg-slate-900 px-4 py-3">
+    <SafeAreaView className="flex-1 bg-slate-50" edges={['top']}>
+      <View className="flex-row items-center border-b border-slate-200 bg-white px-4 py-3">
         <Pressable
           onPress={() => router.back()}
           accessibilityRole="button"
           accessibilityLabel="Voltar ao perfil"
-          className="-ml-2 mr-2 h-11 w-11 items-center justify-center rounded-full active:bg-slate-100 dark:bg-slate-800"
+          className="-ml-2 mr-2 h-11 w-11 items-center justify-center rounded-full active:bg-slate-100"
         >
           <ArrowLeftIcon size={23} color="#0F172A" />
         </Pressable>
-        <Text className="text-lg font-semibold text-slate-900 dark:text-slate-100">Notificações</Text>
+        <Text className="text-lg font-semibold text-slate-900">Notificações</Text>
       </View>
 
       <ScrollView
@@ -133,7 +133,7 @@ export default function NotificationsScreen() {
               </Text>
             </Pressable>
           ) : (
-            <View className="min-h-11 flex-row items-center justify-center gap-2 rounded-lg bg-white dark:bg-slate-900">
+            <View className="min-h-11 flex-row items-center justify-center gap-2 rounded-lg bg-white">
               <CalendarCheckIcon size={18} color="#16A34A" />
               <Text className="text-sm font-semibold text-green-700">Permissão concedida</Text>
             </View>
@@ -141,8 +141,8 @@ export default function NotificationsScreen() {
         </View>
 
         <View className="gap-2">
-          <Text className="text-base font-semibold text-slate-900 dark:text-slate-100">Preferências</Text>
-          <View className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:bg-slate-900">
+          <Text className="text-base font-semibold text-slate-900">Preferências</Text>
+          <View className="overflow-hidden rounded-xl border border-slate-200 bg-white">
             <PreferenceRow
               title="Lembrete de turno próximo"
               description="2 horas antes do início do turno"
@@ -164,13 +164,13 @@ export default function NotificationsScreen() {
               onChange={(value) => changePreference('congregationNotices', value)}
             />
           </View>
-          <Text className="text-xs leading-4 text-slate-500 dark:text-slate-400">
+          <Text className="text-xs leading-4 text-slate-500">
             As suas preferências ficam guardadas neste dispositivo. A sincronização com a conta será disponibilizada quando o backend estiver ligado.
           </Text>
         </View>
 
         <View className="gap-3">
-          <Text className="text-base font-semibold text-slate-900 dark:text-slate-100">Exemplos de notificações Android</Text>
+          <Text className="text-base font-semibold text-slate-900">Exemplos de notificações Android</Text>
           <PreviewCard
             icon={<ShoppingCartIcon size={15} color="#2563EB" />}
             tone="blue"

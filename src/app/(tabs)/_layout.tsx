@@ -2,15 +2,12 @@ import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Tabs } from 'expo-router';
-import { useColorScheme } from 'nativewind';
 import { CalendarBlankIcon, HouseIcon, MapPinIcon, MegaphoneIcon, UserCircleIcon } from 'phosphor-react-native';
 import { colors } from '../../constants/Colors';
 import { useAuth } from '../../features/auth/AuthProvider';
 
 export default function TabLayout() {
   const router = useRouter();
-  const { colorScheme } = useColorScheme();
-  const isDark = colorScheme === 'dark';
   const { session, profile, isInitializing, isProfileLoading } = useAuth();
 
   useEffect(() => {
@@ -21,7 +18,7 @@ export default function TabLayout() {
 
   if (isInitializing || (session && isProfileLoading)) {
     return (
-      <View className="flex-1 items-center justify-center bg-white dark:bg-slate-950">
+      <View className="flex-1 items-center justify-center bg-white">
         <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
@@ -34,14 +31,14 @@ export default function TabLayout() {
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: isDark ? '#94A3B8' : '#94A3B8',
+        tabBarInactiveTintColor: '#94A3B8',
         tabBarLabelStyle: { fontSize: 10, fontWeight: '600', marginBottom: 3 },
         tabBarStyle: {
           height: 64,
           paddingTop: 7,
           paddingBottom: 5,
-          borderTopColor: isDark ? '#334155' : colors.outline,
-          backgroundColor: isDark ? '#0F172A' : colors.surface,
+          borderTopColor: colors.outline,
+          backgroundColor: colors.surface,
           elevation: 8,
         },
       }}

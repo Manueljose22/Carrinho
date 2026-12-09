@@ -43,17 +43,17 @@ export default function NoticesScreen() {
     const palette = styles[notice.category];
     const urgentUnread = notice.category === 'Urgente' && !notice.acknowledged;
     return (
-      <View key={notice.id} className="gap-3 rounded-xl border bg-white dark:bg-slate-900 p-4" style={{ borderColor: urgentUnread ? '#DC2626' : '#E2E8F0' }}>
+      <View key={notice.id} className="gap-3 rounded-xl border bg-white p-4" style={{ borderColor: urgentUnread ? '#DC2626' : '#E2E8F0' }}>
         <View className="flex-row items-center justify-between gap-2">
           <View className="flex-row items-center gap-1.5 rounded-full px-2.5 py-1" style={{ backgroundColor: palette.bg }}>
             <NoticeIcon category={notice.category} color={palette.fg} />
             <Text className="text-[11px] font-semibold" style={{ color: palette.fg }}>{notice.category}</Text>
           </View>
-          <Text className="text-[11px] text-slate-500 dark:text-slate-400">{formatDate(notice.createdAt)}</Text>
+          <Text className="text-[11px] text-slate-500">{formatDate(notice.createdAt)}</Text>
         </View>
         <View>
-          <Text className="text-base font-semibold leading-6 text-slate-900 dark:text-slate-100">{notice.title}</Text>
-          <Text className="mt-1 text-sm leading-5 text-slate-500 dark:text-slate-400">{notice.message}</Text>
+          <Text className="text-base font-semibold leading-6 text-slate-900">{notice.title}</Text>
+          <Text className="mt-1 text-sm leading-5 text-slate-500">{notice.message}</Text>
         </View>
         {notice.pinned ? (
           <View className="flex-row items-center gap-1">
@@ -81,16 +81,16 @@ export default function NoticesScreen() {
   const recent = visible.filter((notice) => !notice.pinned);
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950" edges={['top']}>
-      <View className="border-b border-slate-200 bg-white dark:bg-slate-900 px-4 pb-3 pt-3">
-        <Text className="text-xl font-bold text-slate-900 dark:text-slate-100">Avisos</Text>
-        <Text className="mt-1 text-xs text-slate-500 dark:text-slate-400">Quadro de informações da congregação</Text>
+    <SafeAreaView className="flex-1 bg-slate-50" edges={['top']}>
+      <View className="border-b border-slate-200 bg-white px-4 pb-3 pt-3">
+        <Text className="text-xl font-bold text-slate-900">Avisos</Text>
+        <Text className="mt-1 text-xs text-slate-500">Quadro de informações da congregação</Text>
       </View>
       <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 20, paddingBottom: 30, gap: 20 }} showsVerticalScrollIndicator={false}>
-        {loading && visible.length === 0 ? <Text className="text-center text-sm text-slate-500 dark:text-slate-400">A carregar avisos...</Text> : null}
+        {loading && visible.length === 0 ? <Text className="text-center text-sm text-slate-500">A carregar avisos...</Text> : null}
         {error ? <Text className="text-center text-sm text-red-600">{error}</Text> : null}
-        {pinned.length > 0 ? <View className="gap-3"><Text className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Fixados no topo</Text>{pinned.map(renderNotice)}</View> : null}
-        {recent.length > 0 ? <View className="gap-3"><Text className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Recentes</Text>{recent.map(renderNotice)}</View> : null}
+        {pinned.length > 0 ? <View className="gap-3"><Text className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Fixados no topo</Text>{pinned.map(renderNotice)}</View> : null}
+        {recent.length > 0 ? <View className="gap-3"><Text className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Recentes</Text>{recent.map(renderNotice)}</View> : null}
         {visible.length === 0 ? (
           <EmptyState
             title="Sem avisos publicados"

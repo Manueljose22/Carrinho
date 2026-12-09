@@ -48,8 +48,8 @@ export default function ConfigureAccountScreen() {
   return (
     <AuthLayout backTo="/auth/codigo-convite" step="Passo 2 de 2">
       <View className="gap-2">
-        <Text className="text-2xl font-bold text-slate-900 dark:text-slate-100">Criar conta</Text>
-        <Text className="text-sm leading-5 text-slate-500 dark:text-slate-400">Use o seu e-mail para criar a conta. Enviaremos uma mensagem para confirmar o endereço.</Text>
+        <Text className="text-2xl font-bold text-slate-900">Criar conta</Text>
+        <Text className="text-sm leading-5 text-slate-500">Use o seu e-mail para criar a conta. Enviaremos uma mensagem para confirmar o endereço.</Text>
       </View>
       <View className="mt-6 gap-4">
         <FieldLabel label="Nome completo">
@@ -62,8 +62,8 @@ export default function ConfigureAccountScreen() {
           <TextInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoCorrect={false} className={inputClassName} placeholder="nome@exemplo.com" />
         </FieldLabel>
         <FieldLabel label="Congregação">
-          <View className="min-h-12 justify-center rounded-lg border border-slate-200 bg-slate-100 dark:bg-slate-800 px-4">
-            <Text className="text-sm text-slate-600 dark:text-slate-300">{congregation || 'Congregação do convite'}</Text>
+          <View className="min-h-12 justify-center rounded-lg border border-slate-200 bg-slate-100 px-4">
+            <Text className="text-sm text-slate-600">{congregation || 'Congregação do convite'}</Text>
           </View>
         </FieldLabel>
         <FieldLabel label="Criar palavra-passe">

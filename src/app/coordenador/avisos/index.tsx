@@ -42,15 +42,15 @@ export default function ManageNoticesScreen() {
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950" edges={['top']}>
-      <View className="border-b border-slate-200 bg-white dark:bg-slate-900 px-4 pb-4 pt-2">
+    <SafeAreaView className="flex-1 bg-slate-50" edges={['top']}>
+      <View className="border-b border-slate-200 bg-white px-4 pb-4 pt-2">
         <View className="flex-row items-center">
           <Pressable onPress={() => router.back()} className="mr-2 h-10 w-10 items-center justify-center rounded-full">
             <ArrowLeftIcon size={22} color="#0F172A" />
           </Pressable>
           <View className="flex-1">
-            <Text className="text-xl font-bold text-slate-900 dark:text-slate-100">Gestão de avisos</Text>
-            <Text className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Quadro de comunicação da congregação</Text>
+            <Text className="text-xl font-bold text-slate-900">Gestão de avisos</Text>
+            <Text className="mt-0.5 text-xs text-slate-500">Quadro de comunicação da congregação</Text>
           </View>
           <Pressable onPress={() => router.push('/coordenador/avisos/novo' as never)} className="h-11 w-11 items-center justify-center rounded-xl bg-blue-600">
             <PlusIcon size={22} color="#FFFFFF" weight="bold" />
@@ -61,19 +61,19 @@ export default function ManageNoticesScreen() {
             <Text className="text-2xl font-bold text-blue-900">{notices.filter((n) => !n.archived).length}</Text>
             <Text className="mt-1 text-xs text-blue-800">Publicados</Text>
           </View>
-          <View className="flex-1 rounded-xl border border-slate-200 bg-white dark:bg-slate-900 p-3">
-            <Text className="text-2xl font-bold text-slate-900 dark:text-slate-100">{notices.filter((n) => !n.archived && n.pinned).length}</Text>
-            <Text className="mt-1 text-xs text-slate-500 dark:text-slate-400">Fixados no topo</Text>
+          <View className="flex-1 rounded-xl border border-slate-200 bg-white p-3">
+            <Text className="text-2xl font-bold text-slate-900">{notices.filter((n) => !n.archived && n.pinned).length}</Text>
+            <Text className="mt-1 text-xs text-slate-500">Fixados no topo</Text>
           </View>
-          <View className="flex-1 rounded-xl bg-slate-100 dark:bg-slate-800 p-3">
-            <Text className="text-2xl font-bold text-slate-800 dark:text-slate-200">{notices.filter((n) => n.archived).length}</Text>
-            <Text className="mt-1 text-xs text-slate-600 dark:text-slate-300">Arquivados</Text>
+          <View className="flex-1 rounded-xl bg-slate-100 p-3">
+            <Text className="text-2xl font-bold text-slate-800">{notices.filter((n) => n.archived).length}</Text>
+            <Text className="mt-1 text-xs text-slate-600">Arquivados</Text>
           </View>
         </View>
       </View>
 
       <View className="flex-row items-center justify-between px-4 pt-4">
-        <Text className="text-base font-bold text-slate-900 dark:text-slate-100">{showArchived ? 'Histórico de avisos' : 'Avisos publicados'}</Text>
+        <Text className="text-base font-bold text-slate-900">{showArchived ? 'Histórico de avisos' : 'Avisos publicados'}</Text>
         <Pressable onPress={() => setShowArchived((value) => !value)} className="flex-row items-center gap-1 rounded-lg px-2 py-2">
           <ArchiveIcon size={16} color="#2563EB" />
           <Text className="text-xs font-semibold text-blue-700">{showArchived ? 'Ver publicados' : 'Ver arquivados'}</Text>
@@ -82,19 +82,19 @@ export default function ManageNoticesScreen() {
 
       {error ? <Text className="px-4 pt-2 text-sm text-red-600">{error}</Text> : null}
       <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 10, paddingBottom: 32, gap: 12 }} showsVerticalScrollIndicator={false}>
-        {loading && visible.length === 0 ? <Text className="text-center text-sm text-slate-500 dark:text-slate-400">A carregar avisos...</Text> : null}
+        {loading && visible.length === 0 ? <Text className="text-center text-sm text-slate-500">A carregar avisos...</Text> : null}
         {visible.map((notice) => {
           const colors = palette[notice.category];
           return (
-            <View key={notice.id} className="rounded-xl border border-slate-200 bg-white dark:bg-slate-900 p-4">
+            <View key={notice.id} className="rounded-xl border border-slate-200 bg-white p-4">
               <View className="flex-row items-center justify-between gap-2">
                 <View className="flex-row items-center gap-1.5 rounded-full px-2.5 py-1" style={{ backgroundColor: colors.bg }}>
                   <Text className="text-[11px] font-semibold" style={{ color: colors.text }}>{notice.category}</Text>
                 </View>
-                <Text className="text-[11px] text-slate-500 dark:text-slate-400">{formatDate(notice.createdAt)}</Text>
+                <Text className="text-[11px] text-slate-500">{formatDate(notice.createdAt)}</Text>
               </View>
-              <Text className="mt-3 text-base font-semibold text-slate-900 dark:text-slate-100">{notice.title}</Text>
-              <Text className="mt-1 text-sm leading-5 text-slate-500 dark:text-slate-400" numberOfLines={3}>{notice.message}</Text>
+              <Text className="mt-3 text-base font-semibold text-slate-900">{notice.title}</Text>
+              <Text className="mt-1 text-sm leading-5 text-slate-500" numberOfLines={3}>{notice.message}</Text>
               {notice.pinned && !notice.archived ? (
                 <View className="mt-3 flex-row items-center gap-1">
                   <PushPinIcon size={14} color="#2563EB" weight="fill" />
@@ -108,23 +108,23 @@ export default function ManageNoticesScreen() {
                     <Text className="text-xs font-semibold text-blue-700">{notice.pinned ? 'Desafixar' : 'Fixar'}</Text>
                   </Pressable>
                 ) : null}
-                <Pressable onPress={() => router.push({ pathname: '/coordenador/avisos/editar', params: { id: notice.id } } as never)} className="min-h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 px-2">
-                  <Text className="text-xs font-semibold text-slate-700 dark:text-slate-300">Editar</Text>
+                <Pressable onPress={() => router.push({ pathname: '/coordenador/avisos/editar', params: { id: notice.id } } as never)} className="min-h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-2">
+                  <Text className="text-xs font-semibold text-slate-700">Editar</Text>
                   <CaretRightIcon size={14} color="#64748B" />
                 </Pressable>
-                <Pressable onPress={() => confirmArchive(notice)} className="min-h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 px-2">
+                <Pressable onPress={() => confirmArchive(notice)} className="min-h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-2">
                   <ArchiveIcon size={15} color="#64748B" />
-                  <Text className="text-xs font-semibold text-slate-600 dark:text-slate-300">{notice.archived ? 'Restaurar' : 'Arquivar'}</Text>
+                  <Text className="text-xs font-semibold text-slate-600">{notice.archived ? 'Restaurar' : 'Arquivar'}</Text>
                 </Pressable>
               </View>
             </View>
           );
         })}
         {visible.length === 0 ? (
-          <View className="items-center rounded-xl border border-slate-200 bg-white dark:bg-slate-900 px-6 py-10">
+          <View className="items-center rounded-xl border border-slate-200 bg-white px-6 py-10">
             <BellIcon size={30} color="#94A3B8" />
-            <Text className="mt-3 text-base font-semibold text-slate-800 dark:text-slate-200">{showArchived ? 'Sem avisos arquivados' : 'Ainda não há avisos'}</Text>
-            <Text className="mt-1 text-center text-sm leading-5 text-slate-500 dark:text-slate-400">{showArchived ? 'Os avisos arquivados aparecerão aqui.' : 'Crie o primeiro aviso para os publicadores.'}</Text>
+            <Text className="mt-3 text-base font-semibold text-slate-800">{showArchived ? 'Sem avisos arquivados' : 'Ainda não há avisos'}</Text>
+            <Text className="mt-1 text-center text-sm leading-5 text-slate-500">{showArchived ? 'Os avisos arquivados aparecerão aqui.' : 'Crie o primeiro aviso para os publicadores.'}</Text>
           </View>
         ) : null}
       </ScrollView>

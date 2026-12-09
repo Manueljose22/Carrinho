@@ -37,8 +37,8 @@ export default function InviteCodeScreen() {
   return (
     <AuthLayout backTo="/" step="Passo 1 de 2">
       <View className="gap-2">
-        <Text className="text-2xl font-bold text-slate-900 dark:text-slate-100">Código de convite</Text>
-        <Text className="text-sm leading-5 text-slate-500 dark:text-slate-400">Introduza o código individual fornecido pelo coordenador da sua congregação.</Text>
+        <Text className="text-2xl font-bold text-slate-900">Código de convite</Text>
+        <Text className="text-sm leading-5 text-slate-500">Introduza o código individual fornecido pelo coordenador da sua congregação.</Text>
       </View>
       <View className="mt-7 gap-4">
         <FieldLabel label="Código de acesso">
@@ -47,9 +47,9 @@ export default function InviteCodeScreen() {
             className={inputClassName + ' font-mono'} />
         </FieldLabel>
         {checking ? (
-          <View className="flex-row items-center gap-2 rounded-xl bg-slate-50 dark:bg-slate-950 p-4">
+          <View className="flex-row items-center gap-2 rounded-xl bg-slate-50 p-4">
             <ActivityIndicator color="#2563EB" />
-            <Text className="text-sm text-slate-600 dark:text-slate-300">A validar convite...</Text>
+            <Text className="text-sm text-slate-600">A validar convite...</Text>
           </View>
         ) : validation.valid ? (
           <View className="flex-row items-start gap-3 rounded-xl border border-green-300 bg-green-50 p-4">
@@ -64,7 +64,7 @@ export default function InviteCodeScreen() {
             <Text className="text-sm leading-5 text-amber-900">Este código é inválido, expirou ou já foi utilizado. Peça um novo convite ao coordenador.</Text>
           </View>
         ) : (
-          <Text className="text-xs leading-5 text-slate-500 dark:text-slate-400">O código será validado assim que for introduzido por completo.</Text>
+          <Text className="text-xs leading-5 text-slate-500">O código será validado assim que for introduzido por completo.</Text>
         )}
       </View>
       <View className="mt-auto gap-3 pt-8">
