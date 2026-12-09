@@ -1,5 +1,4 @@
 import { colors } from "@/src/constants/Colors";
-import { ArrowRightIcon } from "phosphor-react-native";
 import { Pressable, Text, View } from "react-native";
 import { useColorScheme } from "nativewind";
 
