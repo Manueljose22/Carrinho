@@ -228,7 +228,7 @@ export default function HomeScreen() {
         <View className="mb-7 flex-row gap-3">
           <QuickAccessCard
             icon={<CalendarBlankIcon size={22} color={colors.primary} weight="duotone" />}
-            title="Escala semanal"
+            title="Escala de serviço"
             subtitle={shiftsLoading ? 'A carregar turnos...' : shiftsError ? 'Não foi possível carregar turnos' : `${publishedShifts} turnos nos próximos 90 dias`}
             onPress={() => router.push('/agenda')}
           />
