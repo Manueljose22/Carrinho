@@ -22,7 +22,11 @@ export default function EditNoticeScreen() {
   const [message, setMessage] = useState('');
   const [pinned, setPinned] = useState(false);
 
-  useEffect(() => {\n    let active = true;\n    loadNotices(true).finally(() => { if (active) setLoaded(true); });\n    return () => { active = false; };\n  }, [loadNotices]);
+  useEffect(() => {
+    let active = true;
+    loadNotices(true).finally(() => { if (active) setLoaded(true); });
+    return () => { active = false; };
+  }, [loadNotices]);
 
   useEffect(() => {
     if (!notice) return;
