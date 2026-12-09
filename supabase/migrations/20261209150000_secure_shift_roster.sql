@@ -13,14 +13,13 @@ as $function$
 declare
   current_user_id uuid := auth.uid();
   current_congregation_id uuid;
-  viewer_role text;
 begin
   if current_user_id is null then
     raise exception 'É necessário iniciar sessão.' using errcode = '28000';
   end if;
 
-  select p.congregation_id, p.role
-    into current_congregation_id, viewer_role
+  select p.congregation_id
+    into current_congregation_id
     from public.profiles p
    where p.id = current_user_id
      and p.is_active = true;
