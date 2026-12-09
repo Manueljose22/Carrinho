@@ -9,6 +9,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { Session } from '@supabase/supabase-js';
 import { authService } from '../../services/auth/authService';
 import { profilesService } from '../../services/profile/profilesService';
+import { notificacoesService } from '../notificacoes/notificacoes-service';
 import { supabase } from '../../lib/supabase';
 
 const profileQueryKey = (userId: string) => ['auth', 'profile', userId] as const;
@@ -59,6 +60,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     staleTime: 5 * 60_000,
     retry: false,
   });
+
+  useEffect(() => {
+    if (!session || !profileQuery.data) return;
+    void notificacoesService.registerDevice().catch((error) => {
+      console.warn('Não foi possível registar o dispositivo para notificações push:', error);
+    });
+  }, [session?.user.id, profileQuery.data?.id]);
 
   return (
     <AuthContext.Provider
