@@ -14,7 +14,7 @@ import {
   XIcon,
 } from 'phosphor-react-native';
 import { useLocationsQuery } from '../../features/coordenador/locais/hooks/locais-hooks';
-import { useShiftStore } from '../../features/coordenador/turnos/turnos-store';
+import { useShiftsRangeQuery } from '../../features/shifts/hooks/shifts-hooks';
 import { EmptyState } from '../../components/states/InterfaceStates';
 
 const LUANDA_REGION = {
@@ -27,7 +27,18 @@ const LUANDA_REGION = {
 export default function ServicePointsScreen() {
   const router = useRouter();
   const { data: locations = [] } = useLocationsQuery();
-  const shifts = useShiftStore((state) => state.shifts);
+  const shiftsFrom = useMemo(() => {
+    const date = new Date();
+    date.setHours(0, 0, 0, 0);
+    return date;
+  }, []);
+  const shiftsTo = useMemo(() => {
+    const date = new Date(shiftsFrom);
+    date.setDate(date.getDate() + 90);
+    return date;
+  }, [shiftsFrom]);
+  const shiftsQuery = useShiftsRangeQuery(shiftsFrom, shiftsTo);
+  const shifts = shiftsQuery.data ?? [];
   const [view, setView] = useState<'list' | 'map'>('list');
   const [search, setSearch] = useState('');
   const [selectedLocationId, setSelectedLocationId] = useState<string | null>(null);
@@ -71,11 +82,10 @@ export default function ServicePointsScreen() {
   };
 
   const getAvailableShiftCount = (locationId: string) => shifts.filter((shift) =>
-    !shift.cancelled
-    && shift.placeId === locationId
-    && shift.publishers.length < shift.capacity
-    && (shift.date > new Date().toISOString().slice(0, 10)
-      || (shift.date === new Date().toISOString().slice(0, 10) && shift.end > new Date().toTimeString().slice(0, 5))),
+    shift.service_point_id === locationId
+    && shift.status === 'open'
+    && new Date(shift.ends_at).getTime() > Date.now()
+    && shift.availableSpots > 0,
   ).length;
 
   return (
@@ -212,6 +222,13 @@ export default function ServicePointsScreen() {
         >
           {activeLocations.map((location) => {
             const availableCount = getAvailableShiftCount(location.id);
+            const availabilityLabel = shiftsQuery.isLoading
+              ? 'A carregar...'
+              : shiftsQuery.isError
+                ? 'Indisponível'
+                : availableCount > 0
+                  ? `${availableCount} ${availableCount === 1 ? 'turno com vaga' : 'turnos com vagas'}`
+                  : 'Sem vagas';
             return (
               <View key={location.id} className="gap-3 rounded-xl border border-slate-200 bg-white p-4">
                 <View className="flex-row items-start justify-between gap-2">
@@ -219,9 +236,9 @@ export default function ServicePointsScreen() {
                     <Text className="text-base font-semibold text-slate-900">{location.name}</Text>
                     <Text className="mt-1 text-sm leading-5 text-slate-500">{location.address}</Text>
                   </View>
-                  <View className={`shrink-0 rounded-full px-2.5 py-1 ${availableCount > 0 ? 'bg-green-100' : 'bg-slate-100'}`}>
-                    <Text className={`text-[10px] font-semibold ${availableCount > 0 ? 'text-green-800' : 'text-slate-600'}`}>
-                      {availableCount > 0 ? `${availableCount} ${availableCount === 1 ? 'turno com vaga' : 'turnos com vagas'}` : 'Sem vagas'}
+                  <View className={`shrink-0 rounded-full px-2.5 py-1 ${availableCount > 0 && !shiftsQuery.isLoading && !shiftsQuery.isError ? 'bg-green-100' : 'bg-slate-100'}`}>
+                    <Text className={`text-[10px] font-semibold ${availableCount > 0 && !shiftsQuery.isLoading && !shiftsQuery.isError ? 'text-green-800' : 'text-slate-600'}`}>
+                      {availabilityLabel}
                     </Text>
                   </View>
                 </View>
