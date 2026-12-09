@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArchiveIcon, CheckIcon, CheckCircleIcon, InfoIcon, NewspaperIcon, PushPinIcon, WarningCircleIcon } from 'phosphor-react-native';
@@ -31,6 +31,10 @@ function formatDate(value: string) {
 export default function NoticesScreen() {
   const notices = useNoticeStore((state) => state.notices);
   const acknowledgeNotice = useNoticeStore((state) => state.acknowledgeNotice);
+  const loadNotices = useNoticeStore((state) => state.loadNotices);
+  const loading = useNoticeStore((state) => state.loading);
+  const error = useNoticeStore((state) => state.error);
+  useEffect(() => { void loadNotices(false); }, [loadNotices]);
   const toggleArchived = useNoticeStore((state) => state.toggleArchived);
   const [showArchived, setShowArchived] = useState(false);
 
@@ -100,6 +104,8 @@ export default function NoticesScreen() {
         </View>
       </View>
       <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 20, paddingBottom: 30, gap: 20 }} showsVerticalScrollIndicator={false}>
+        {loading && visible.length === 0 ? <Text className="text-center text-sm text-slate-500">A carregar avisos...</Text> : null}
+        {error ? <Text className="text-center text-sm text-red-600">{error}</Text> : null}
         {pinned.length > 0 ? <View className="gap-3"><Text className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Fixados no topo</Text>{pinned.map(renderNotice)}</View> : null}
         {recent.length > 0 ? <View className="gap-3"><Text className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{showArchived ? 'Avisos arquivados' : 'Recentes'}</Text>{recent.map(renderNotice)}</View> : null}
         {visible.length === 0 ? (
