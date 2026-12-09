@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import MapView, { Marker } from 'react-native-maps';
 import {
   MapPinIcon,
   MagnifyingGlassIcon,
@@ -10,10 +11,18 @@ import {
   ListBulletsIcon,
   MapTrifoldIcon,
   CalendarBlankIcon,
+  XIcon,
 } from 'phosphor-react-native';
 import { useLocationsQuery } from '../../features/coordenador/locais/hooks/locais-hooks';
 import { useShiftStore } from '../../features/coordenador/turnos/turnos-store';
 import { EmptyState } from '../../components/states/InterfaceStates';
+
+const LUANDA_REGION = {
+  latitude: -8.8383,
+  longitude: 13.2344,
+  latitudeDelta: 0.12,
+  longitudeDelta: 0.12,
+};
 
 export default function ServicePointsScreen() {
   const router = useRouter();
@@ -21,6 +30,7 @@ export default function ServicePointsScreen() {
   const shifts = useShiftStore((state) => state.shifts);
   const [view, setView] = useState<'list' | 'map'>('list');
   const [search, setSearch] = useState('');
+  const [selectedLocationId, setSelectedLocationId] = useState<string | null>(null);
 
   const activeLocations = useMemo(() => {
     const query = search.trim().toLocaleLowerCase('pt-AO');
@@ -34,8 +44,29 @@ export default function ServicePointsScreen() {
       .sort((a, b) => a.name.localeCompare(b.name, 'pt-AO'));
   }, [locations, search]);
 
-  const openDirections = (destination: string) => {
-    const url = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination + ', Luanda, Angola')}`;
+  const mappedLocations = activeLocations.filter((location) =>
+    typeof location.latitude === 'number'
+    && typeof location.longitude === 'number'
+    && Number.isFinite(location.latitude)
+    && Number.isFinite(location.longitude),
+  );
+
+  const selectedLocation = mappedLocations.find((location) => location.id === selectedLocationId) ?? null;
+
+  const mapRegion = mappedLocations.length > 0
+    ? {
+        latitude: mappedLocations[0].latitude as number,
+        longitude: mappedLocations[0].longitude as number,
+        latitudeDelta: 0.08,
+        longitudeDelta: 0.08,
+      }
+    : LUANDA_REGION;
+
+  const openDirections = (destination: string, latitude?: number | null, longitude?: number | null) => {
+    const target = typeof latitude === 'number' && typeof longitude === 'number'
+      ? `${latitude},${longitude}`
+      : `${destination}, Luanda, Angola`;
+    const url = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(target)}`;
     Linking.openURL(url).catch(() => {});
   };
 
@@ -68,7 +99,10 @@ export default function ServicePointsScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ selected: view === 'map' }}
-              onPress={() => setView('map')}
+              onPress={() => {
+                setSelectedLocationId(null);
+                setView('map');
+              }}
               className={`min-h-9 flex-row items-center gap-1.5 rounded-md px-3 ${view === 'map' ? 'border border-slate-200 bg-white' : ''}`}
             >
               <MapTrifoldIcon size={16} color={view === 'map' ? '#0F172A' : '#64748B'} />
@@ -81,7 +115,10 @@ export default function ServicePointsScreen() {
           <MagnifyingGlassIcon size={19} color="#64748B" />
           <TextInput
             value={search}
-            onChangeText={setSearch}
+            onChangeText={(value) => {
+              setSearch(value);
+              setSelectedLocationId(null);
+            }}
             placeholder="Pesquisar local ou endereço..."
             placeholderTextColor="#64748B"
             accessibilityLabel="Pesquisar pontos de serviço"
@@ -97,14 +134,80 @@ export default function ServicePointsScreen() {
       </View>
 
       {view === 'map' ? (
-        <View className="flex-1 justify-center px-5">
-          <EmptyState
-            title="Mapa ainda não disponível"
-            description="Os pontos de serviço ainda não têm coordenadas geográficas registadas. Pode consultar a morada e abrir as direcções no Google Maps pela lista."
-            icon={<MapTrifoldIcon size={28} color="#2563EB" />}
-            action={{ label: 'Ver lista de locais', onPress: () => setView('list') }}
-          />
-        </View>
+        mappedLocations.length === 0 ? (
+          <View className="flex-1 justify-center px-5">
+            <EmptyState
+              title="Ainda sem locais no mapa"
+              description="Não foi possível obter coordenadas para os pontos activos. O coordenador pode editar e guardar novamente o endereço para tentar localizar o ponto. A lista e as direcções continuam disponíveis."
+              icon={<MapTrifoldIcon size={28} color="#2563EB" />}
+              action={{ label: 'Ver lista de locais', onPress: () => setView('list') }}
+            />
+          </View>
+        ) : (
+          <View className="flex-1">
+            <MapView
+              style={{ flex: 1 }}
+              initialRegion={mapRegion}
+              showsUserLocation={false}
+              showsCompass
+              toolbarEnabled={false}
+            >
+              {mappedLocations.map((location) => (
+                <Marker
+                  key={location.id}
+                  coordinate={{
+                    latitude: location.latitude as number,
+                    longitude: location.longitude as number,
+                  }}
+                  title={location.name}
+                  description={location.address}
+                  pinColor={selectedLocationId === location.id ? '#1D4ED8' : '#2563EB'}
+                  onPress={() => setSelectedLocationId(location.id)}
+                />
+              ))}
+            </MapView>
+
+            <View className="absolute left-3 right-3 top-3 rounded-lg bg-white/95 px-3 py-2">
+              <Text className="text-xs font-semibold text-slate-700">
+                {mappedLocations.length} {mappedLocations.length === 1 ? 'ponto localizado' : 'pontos localizados'}
+                {mappedLocations.length < activeLocations.length
+                  ? ` · ${activeLocations.length - mappedLocations.length} sem coordenadas`
+                  : ''}
+              </Text>
+              <Text className="mt-0.5 text-[10px] text-slate-500">Geocodificação: © OpenStreetMap contributors</Text>
+            </View>
+
+            {selectedLocation ? (
+              <View className="absolute bottom-4 left-3 right-3 rounded-xl border border-slate-200 bg-white p-4 shadow-lg">
+                <View className="flex-row items-start justify-between">
+                  <View className="mr-2 flex-1">
+                    <Text className="text-base font-semibold text-slate-900">{selectedLocation.name}</Text>
+                    <Text className="mt-1 text-xs leading-5 text-slate-500">{selectedLocation.address}</Text>
+                  </View>
+                  <Pressable onPress={() => setSelectedLocationId(null)} accessibilityLabel="Fechar detalhes do ponto">
+                    <XIcon size={20} color="#64748B" />
+                  </Pressable>
+                </View>
+                <View className="mt-3 flex-row gap-2">
+                  <Pressable
+                    onPress={() => router.push('/agenda')}
+                    className="min-h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3"
+                  >
+                    <CalendarBlankIcon size={16} color="#FFFFFF" />
+                    <Text className="text-xs font-semibold text-white">Ver agenda</Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={() => openDirections(selectedLocation.address, selectedLocation.latitude, selectedLocation.longitude)}
+                    className="min-h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3"
+                  >
+                    <NavigationArrowIcon size={16} color="#2563EB" />
+                    <Text className="text-xs font-semibold text-blue-600">Direcções</Text>
+                  </Pressable>
+                </View>
+              </View>
+            ) : null}
+          </View>
+        )
       ) : (
         <ScrollView
           className="flex-1"
@@ -148,7 +251,7 @@ export default function ServicePointsScreen() {
                     <Text className="text-center text-xs font-semibold text-white">Ver agenda</Text>
                   </Pressable>
                   <Pressable
-                    onPress={() => openDirections(location.address)}
+                    onPress={() => openDirections(location.address, location.latitude, location.longitude)}
                     className="min-h-12 flex-1 flex-row items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 active:bg-blue-50"
                   >
                     <NavigationArrowIcon size={17} color="#2563EB" />
