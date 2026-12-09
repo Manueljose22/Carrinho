@@ -93,7 +93,7 @@ export default function ShiftDetailsScreen() {
     );
   }
 
-  const publisherCount = shift.signups.length;
+  const publisherCount = shift.signupCount;
   const vacancies = Math.max(shift.max_participants - publisherCount, 0);
   const isCancelled = shift.status === 'cancelled';
   const isClosed = shift.status === 'closed';
@@ -212,7 +212,7 @@ export default function ShiftDetailsScreen() {
 
           {shift.signups.length > 0 ? (
             shift.signups.map((signup) => {
-              const publisher = signup.profile?.full_name ?? 'Publicador';
+              const publisher = signup.full_name ?? 'Publicador';
               return (
                 <View
                   key={signup.id}
@@ -231,7 +231,7 @@ export default function ShiftDetailsScreen() {
             })
           ) : (
             <Text className="py-2 text-sm leading-5 text-slate-500">
-              Ainda não há publicadores inscritos neste turno.
+              Já existem participantes inscritos. Os nomes ficam visíveis depois de te inscreveres.
             </Text>
           )}
 
