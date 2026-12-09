@@ -1,5 +1,7 @@
+import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
+import { pushDevicesService } from '../../services/pushDevices/pushDevicesService';
 
 export type NotificationPermissionState = 'granted' | 'denied' | 'undetermined';
 
@@ -24,5 +26,37 @@ export const notificacoesService = {
     const result = current.granted ? current : await Notifications.requestPermissionsAsync();
     if (result.granted) return 'granted';
     return result.status === 'denied' ? 'denied' : 'undetermined';
+  },
+
+  async getExpoPushToken(): Promise<string | null> {
+    if (Platform.OS === 'web') return null;
+
+    const projectId =
+      Constants.easConfig?.projectId ??
+      Constants.expoConfig?.extra?.eas?.projectId;
+
+    if (!projectId) {
+      throw new Error('Project ID do Expo EAS não encontrado na configuração da aplicação.');
+    }
+
+    const result = await Notifications.getExpoPushTokenAsync({ projectId });
+    return result.data;
+  },
+
+  async registerDevice(): Promise<void> {
+    const permission = await this.getPermissionState();
+    if (permission !== 'granted') return;
+
+    const token = await this.getExpoPushToken();
+    if (token) await pushDevicesService.register(token);
+  },
+
+  async deactivateDevice(): Promise<void> {
+    try {
+      const token = await this.getExpoPushToken();
+      if (token) await pushDevicesService.deactivate(token);
+    } catch {
+      // O logout deve continuar disponível mesmo sem rede ou sem token push.
+    }
   },
 };
