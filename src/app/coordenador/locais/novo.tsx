@@ -5,7 +5,7 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, Switch, Text, TextInpu
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useCreateLocationMutation } from '../../../features/coordenador/locais/hooks/locais-hooks';
 
-const fieldClass = 'rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900';
+const fieldClass = 'rounded-xl border border-slate-200 bg-white dark:bg-slate-900 px-3.5 py-3 text-sm text-slate-900 dark:text-slate-100';
 
 export default function NewLocationScreen() {
   const router = useRouter();
@@ -34,28 +34,28 @@ export default function NewLocationScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-50" edges={['top']}>
-      <View className="flex-row items-center border-b border-slate-200 bg-white px-4 py-3">
+    <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950" edges={['top']}>
+      <View className="flex-row items-center border-b border-slate-200 bg-white dark:bg-slate-900 px-4 py-3">
         <Pressable onPress={() => router.back()} className="mr-2 h-10 w-10 items-center justify-center rounded-full">
           <ArrowLeftIcon size={22} color="#0F172A" />
         </Pressable>
-        <Text className="text-xl font-bold text-slate-900">Novo ponto de serviço</Text>
+        <Text className="text-xl font-bold text-slate-900 dark:text-slate-100">Novo ponto de serviço</Text>
       </View>
 
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 36 }} keyboardShouldPersistTaps="handled">
-        <Text className="mb-2 text-sm font-semibold text-slate-700">Nome do ponto *</Text>
+        <Text className="mb-2 text-sm font-semibold text-slate-700 dark:text-slate-300">Nome do ponto *</Text>
         <TextInput value={name} onChangeText={setName} placeholder="Ex.: Praça da Independência" className={fieldClass} />
-        <Text className="mb-2 mt-4 text-sm font-semibold text-slate-700">Endereço ou referência *</Text>
+        <Text className="mb-2 mt-4 text-sm font-semibold text-slate-700 dark:text-slate-300">Endereço ou referência *</Text>
         <TextInput value={address} onChangeText={setAddress} placeholder="Ex.: Av. Deolinda Rodrigues" className={fieldClass} />
-        <Text className="mb-2 mt-4 text-sm font-semibold text-slate-700">Local de recolha do carrinho *</Text>
+        <Text className="mb-2 mt-4 text-sm font-semibold text-slate-700 dark:text-slate-300">Local de recolha do carrinho *</Text>
         <TextInput value={pickup} onChangeText={setPickup} placeholder="Ex.: Salão do Reino da Maianga" className={fieldClass} />
-        <Text className="mb-2 mt-4 text-sm font-semibold text-slate-700">Instruções (opcional)</Text>
+        <Text className="mb-2 mt-4 text-sm font-semibold text-slate-700 dark:text-slate-300">Instruções (opcional)</Text>
         <TextInput value={instructions} onChangeText={setInstructions} placeholder="Orientações adicionais para os publicadores" multiline numberOfLines={4} textAlignVertical="top" className={`${fieldClass} min-h-24`} />
 
-        <View className="mt-5 flex-row items-center justify-between rounded-xl border border-slate-200 bg-white p-4">
+        <View className="mt-5 flex-row items-center justify-between rounded-xl border border-slate-200 bg-white dark:bg-slate-900 p-4">
           <View className="mr-3 flex-1">
-            <Text className="text-sm font-semibold text-slate-800">Ponto activo</Text>
-            <Text className="mt-1 text-xs leading-5 text-slate-500">Locais activos podem ser usados em novos turnos.</Text>
+            <Text className="text-sm font-semibold text-slate-800 dark:text-slate-200">Ponto activo</Text>
+            <Text className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">Locais activos podem ser usados em novos turnos.</Text>
           </View>
           <Switch value={active} onValueChange={setActive} trackColor={{ false: '#CBD5E1', true: '#93C5FD' }} thumbColor={active ? '#2563EB' : '#F8FAFC'} />
         </View>
