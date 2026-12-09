@@ -69,15 +69,15 @@ export default function ManageShiftsScreen() {
   ]);
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-50" edges={['top']}>
-      <View className="border-b border-slate-200 bg-white px-4 pb-3 pt-2">
+    <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950" edges={['top']}>
+      <View className="border-b border-slate-200 bg-white dark:bg-slate-900 px-4 pb-3 pt-2">
         <View className="mb-3 flex-row items-center">
-          <Pressable onPress={() => router.back()} className="mr-2 h-10 w-10 items-center justify-center rounded-full active:bg-slate-100">
+          <Pressable onPress={() => router.back()} className="mr-2 h-10 w-10 items-center justify-center rounded-full active:bg-slate-100 dark:bg-slate-800">
             <ArrowLeftIcon size={22} color="#0F172A" />
           </Pressable>
 
           <View className="flex-1">
-            <Text className="text-xl font-bold text-slate-900">Gerir turnos</Text>
+            <Text className="text-xl font-bold text-slate-900 dark:text-slate-100">Gerir turnos</Text>
             <Text className="mt-1 text-xs font-semibold text-blue-600">{range}</Text>
           </View>
 
@@ -88,11 +88,11 @@ export default function ManageShiftsScreen() {
         </View>
 
         <View className="mb-2 flex-row items-center justify-between">
-          <Pressable onPress={() => setWeekOffset((v) => v - 1)} className="h-9 w-9 items-center justify-center rounded-full border border-slate-200">
+          <Pressable onPress={() => setWeekOffset((v) => v - 1)} className="h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800">
             <CaretLeftIcon size={18} color="#334155" />
           </Pressable>
-          <Text className="text-sm font-semibold text-slate-700">{weekOffset === 0 ? 'Esta semana' : weekOffset === 1 ? 'Próxima semana' : weekOffset === -1 ? 'Semana anterior' : 'Semana'}</Text>
-          <Pressable onPress={() => setWeekOffset((v) => v + 1)} className="h-9 w-9 items-center justify-center rounded-full border border-slate-200">
+          <Text className="text-sm font-semibold text-slate-700 dark:text-slate-300">{weekOffset === 0 ? 'Esta semana' : weekOffset === 1 ? 'Próxima semana' : weekOffset === -1 ? 'Semana anterior' : 'Semana'}</Text>
+          <Pressable onPress={() => setWeekOffset((v) => v + 1)} className="h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800">
             <CaretRightIcon size={18} color="#334155" />
           </Pressable>
         </View>
@@ -101,8 +101,8 @@ export default function ManageShiftsScreen() {
           {dates.map((date, index) => {
             const active = index === selectedDay;
             return <Pressable key={dateKey(date)} onPress={() => setSelectedDay(index)} className={`min-h-[48px] flex-1 items-center justify-center rounded-lg ${active ? 'bg-blue-600' : ''}`}>
-              <Text className={`text-[11px] ${active ? 'text-white' : 'text-slate-500'}`}>{days[index]}</Text>
-              <Text className={`mt-1 text-xs font-semibold ${active ? 'text-white' : 'text-slate-800'}`}>{date.getDate()}</Text>
+              <Text className={`text-[11px] ${active ? 'text-white' : 'text-slate-500 dark:text-slate-400'}`}>{days[index]}</Text>
+              <Text className={`mt-1 text-xs font-semibold ${active ? 'text-white' : 'text-slate-800 dark:text-slate-200'}`}>{date.getDate()}</Text>
             </Pressable>;
           })}
         </View>
@@ -110,47 +110,47 @@ export default function ManageShiftsScreen() {
 
       <Modal visible={!!registrationShift} transparent animationType="slide" onRequestClose={() => setRegistrationShiftId(null)}>
         <View className="flex-1 justify-end bg-black/40">
-          <View className="max-h-[80%] rounded-t-3xl bg-white px-5 pb-8 pt-5">
+          <View className="max-h-[80%] rounded-t-3xl bg-white dark:bg-slate-900 px-5 pb-8 pt-5">
             <View className="mb-4 flex-row items-center justify-between">
               <View className="flex-1">
-                <Text className="text-lg font-bold text-slate-900">Gerir inscrições</Text>
-                <Text className="mt-1 text-xs text-slate-500">{registrationShift?.publishers.length ?? 0} de {registrationShift?.capacity ?? 0} vagas preenchidas</Text>
+                <Text className="text-lg font-bold text-slate-900 dark:text-slate-100">Gerir inscrições</Text>
+                <Text className="mt-1 text-xs text-slate-500 dark:text-slate-400">{registrationShift?.publishers.length ?? 0} de {registrationShift?.capacity ?? 0} vagas preenchidas</Text>
               </View>
-              <Pressable onPress={() => setRegistrationShiftId(null)} className="rounded-lg bg-slate-100 px-3 py-2"><Text className="text-sm font-semibold text-slate-600">Fechar</Text></Pressable>
+              <Pressable onPress={() => setRegistrationShiftId(null)} className="rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-2"><Text className="text-sm font-semibold text-slate-600 dark:text-slate-300">Fechar</Text></Pressable>
             </View>
-            <Text className="mb-2 text-sm font-semibold text-slate-700">Publicadores inscritos</Text>
+            <Text className="mb-2 text-sm font-semibold text-slate-700 dark:text-slate-300">Publicadores inscritos</Text>
             <ScrollView className="max-h-48" showsVerticalScrollIndicator={false}>
-              {registrationShift?.signups.map((signup) => <View key={signup.id} className="mb-2 flex-row items-center justify-between rounded-xl border border-slate-200 p-3">
-                <Text className="flex-1 text-sm font-medium text-slate-800">{signup.name}</Text>
+              {registrationShift?.signups.map((signup) => <View key={signup.id} className="mb-2 flex-row items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 p-3">
+                <Text className="flex-1 text-sm font-medium text-slate-800 dark:text-slate-200">{signup.name}</Text>
                 <Pressable onPress={() => registrationShiftId && void removePublisher(registrationShiftId, signup.id).catch((error) => Alert.alert('Erro', error instanceof Error ? error.message : 'Não foi possível remover a inscrição.'))} className="rounded-lg bg-red-50 px-3 py-2"><Text className="text-xs font-semibold text-red-700">Remover</Text></Pressable>
               </View>)}
-              {!registrationShift?.signups.length && <Text className="rounded-xl bg-slate-50 p-3 text-sm text-slate-500">Ainda não há publicadores inscritos.</Text>}
+              {!registrationShift?.signups.length && <Text className="rounded-xl bg-slate-50 dark:bg-slate-950 p-3 text-sm text-slate-500 dark:text-slate-400">Ainda não há publicadores inscritos.</Text>}
             </ScrollView>
-            <Text className="mb-2 mt-5 text-sm font-semibold text-slate-700">Adicionar publicador</Text>
+            <Text className="mb-2 mt-5 text-sm font-semibold text-slate-700 dark:text-slate-300">Adicionar publicador</Text>
             {registrationShift && registrationShift.publishers.length >= registrationShift.capacity ? <Text className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">Este turno já atingiu a capacidade máxima.</Text> : availablePublishers.length ? <ScrollView className="max-h-52" showsVerticalScrollIndicator={false}>
-              {availablePublishers.map((publisher) => <Pressable key={publisher.id} onPress={() => registrationShiftId && void addPublisher(registrationShiftId, publisher.id).catch((error) => Alert.alert('Erro', error instanceof Error ? error.message : 'Não foi possível adicionar o publicador.'))} className="mb-2 flex-row items-center justify-between rounded-xl border border-slate-200 p-3 active:bg-blue-50">
-                <View><Text className="text-sm font-semibold text-slate-800">{publisher.name}</Text><Text className="mt-1 text-xs text-slate-500">{publisher.phone}</Text></View>
+              {availablePublishers.map((publisher) => <Pressable key={publisher.id} onPress={() => registrationShiftId && void addPublisher(registrationShiftId, publisher.id).catch((error) => Alert.alert('Erro', error instanceof Error ? error.message : 'Não foi possível adicionar o publicador.'))} className="mb-2 flex-row items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 p-3 active:bg-blue-50">
+                <View><Text className="text-sm font-semibold text-slate-800 dark:text-slate-200">{publisher.name}</Text><Text className="mt-1 text-xs text-slate-500 dark:text-slate-400">{publisher.phone}</Text></View>
                 <View className="rounded-lg bg-blue-50 px-3 py-2"><Text className="text-xs font-semibold text-blue-700">Adicionar</Text></View>
               </Pressable>)}
-            </ScrollView> : <Text className="rounded-xl bg-slate-50 p-3 text-sm text-slate-500">Não há outros publicadores activos disponíveis para este turno.</Text>}
+            </ScrollView> : <Text className="rounded-xl bg-slate-50 dark:bg-slate-950 p-3 text-sm text-slate-500 dark:text-slate-400">Não há outros publicadores activos disponíveis para este turno.</Text>}
           </View>
         </View>
       </Modal>
 
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }} showsVerticalScrollIndicator={false}>
         <View className="mb-4 flex-row items-center justify-between">
-          <Text className="text-base font-bold text-slate-900">{fullDays[selectedDay]}, {selectedDate.getDate()} {months[selectedDate.getMonth()]}</Text>
-          <Text className="text-xs text-slate-500">{dayShifts.length} turnos</Text>
+          <Text className="text-base font-bold text-slate-900 dark:text-slate-100">{fullDays[selectedDay]}, {selectedDate.getDate()} {months[selectedDate.getMonth()]}</Text>
+          <Text className="text-xs text-slate-500 dark:text-slate-400">{dayShifts.length} turnos</Text>
         </View>
 
-        {loading ? <Text className="rounded-xl bg-white p-4 text-sm text-slate-500">A carregar turnos...</Text> : loadError ? <View className="rounded-xl border border-red-100 bg-red-50 p-4"><Text className="text-sm text-red-700">{loadError}</Text><Pressable onPress={() => void loadRange(weekStart, plusDays(weekStart, 7)).catch(() => undefined)} className="mt-3 self-start rounded-lg bg-white px-3 py-2"><Text className="text-xs font-semibold text-red-700">Tentar novamente</Text></Pressable></View> : dayShifts.length ? dayShifts.map((shift) => {
+        {loading ? <Text className="rounded-xl bg-white dark:bg-slate-900 p-4 text-sm text-slate-500 dark:text-slate-400">A carregar turnos...</Text> : loadError ? <View className="rounded-xl border border-red-100 bg-red-50 p-4"><Text className="text-sm text-red-700">{loadError}</Text><Pressable onPress={() => void loadRange(weekStart, plusDays(weekStart, 7)).catch(() => undefined)} className="mt-3 self-start rounded-lg bg-white dark:bg-slate-900 px-3 py-2"><Text className="text-xs font-semibold text-red-700">Tentar novamente</Text></Pressable></View> : dayShifts.length ? dayShifts.map((shift) => {
           const full = shift.publishers.length >= shift.capacity;
           const locationName = shift.place;
-          return <View key={shift.id} className="mb-3 rounded-xl border border-slate-200 bg-white p-4">
+          return <View key={shift.id} className="mb-3 rounded-xl border border-slate-200 bg-white dark:bg-slate-900 p-4">
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center gap-2">
                 <ClockIcon size={19} color="#2563EB" />
-                <Text className="text-base font-bold text-slate-900">{shift.start}–{shift.end}</Text>
+                <Text className="text-base font-bold text-slate-900 dark:text-slate-100">{shift.start}–{shift.end}</Text>
               </View>
               <View className={`rounded-full px-2.5 py-1 ${shift.cancelled ? 'bg-red-50' : full ? 'bg-emerald-50' : 'bg-amber-50'}`}>
                 <Text className={`text-xs font-semibold ${shift.cancelled ? 'text-red-700' : full ? 'text-emerald-700' : 'text-amber-800'}`}>{shift.cancelled ? 'Cancelado' : `${shift.publishers.length}/${shift.capacity} inscritos`}</Text>
@@ -159,18 +159,18 @@ export default function ManageShiftsScreen() {
 
             <View className="mt-3 flex-row items-start gap-2">
               <MapPinIcon size={19} color="#64748B" />
-              <Text className="flex-1 text-sm font-medium text-slate-800">{locationName}</Text>
+              <Text className="flex-1 text-sm font-medium text-slate-800 dark:text-slate-200">{locationName}</Text>
             </View>
 
-            <Text className="mt-2 text-sm leading-5 text-slate-500">{shift.publishers.length ? shift.publishers.join(', ') : 'Sem publicadores inscritos'}{!shift.cancelled && !full ? ' · Precisa de parceiro' : ''}</Text>
+            <Text className="mt-2 text-sm leading-5 text-slate-500 dark:text-slate-400">{shift.publishers.length ? shift.publishers.join(', ') : 'Sem publicadores inscritos'}{!shift.cancelled && !full ? ' · Precisa de parceiro' : ''}</Text>
             
             <View className="mt-4 flex-row flex-wrap gap-2">
               {!shift.cancelled && <Pressable onPress={() => manageRegistrations(shift.id)} className="min-h-10 flex-row items-center gap-1.5 rounded-lg bg-blue-50 px-3">
                 <UserPlusIcon size={17} color="#2563EB" /><Text className="text-xs font-semibold text-blue-700">Inscrições</Text>
               </Pressable>}
 
-              {!shift.cancelled && <Pressable onPress={() => router.push(`/coordenador/turnos/${shift.id}` as never)} className="min-h-10 flex-row items-center gap-1.5 rounded-lg border border-slate-200 px-3">
-                <PencilSimpleIcon size={16} color="#475569" /><Text className="text-xs font-semibold text-slate-700">Editar</Text>
+              {!shift.cancelled && <Pressable onPress={() => router.push(`/coordenador/turnos/${shift.id}` as never)} className="min-h-10 flex-row items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 px-3">
+                <PencilSimpleIcon size={16} color="#475569" /><Text className="text-xs font-semibold text-slate-700 dark:text-slate-300">Editar</Text>
               </Pressable>}
 
               {!shift.cancelled ? <Pressable onPress={() => confirmCancel(shift.id)} className="min-h-10 flex-row items-center gap-1.5 rounded-lg border border-red-100 px-3">
