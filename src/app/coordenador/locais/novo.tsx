@@ -23,8 +23,11 @@ export default function NewLocationScreen() {
       return;
     }
     try {
-      await createLocation.mutateAsync({ name: name.trim(), address: address.trim(), pickup: pickup.trim(), instructions: instructions.trim(), active });
-      Alert.alert('Ponto criado', 'O ponto de serviço foi guardado na congregação.', [{ text: 'Continuar', onPress: () => router.replace('/coordenador/locais' as never) }]);
+      const created = await createLocation.mutateAsync({ name: name.trim(), address: address.trim(), pickup: pickup.trim(), instructions: instructions.trim(), active });
+      const message = created.latitude !== null && created.longitude !== null
+        ? 'O ponto foi guardado e a localização foi identificada para aparecer no mapa.'
+        : 'O ponto foi guardado, mas não foi possível identificar automaticamente as coordenadas. A lista e as direcções por endereço continuam disponíveis.';
+      Alert.alert('Ponto criado', message, [{ text: 'Continuar', onPress: () => router.replace('/coordenador/locais' as never) }]);
     } catch (error) {
       Alert.alert('Erro ao criar ponto', error instanceof Error ? error.message : 'Não foi possível guardar o ponto de serviço.');
     }
