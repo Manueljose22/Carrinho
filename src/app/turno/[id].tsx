@@ -57,15 +57,15 @@ export default function ShiftDetailsScreen() {
 
   if (shiftQuery.isLoading) {
     return (
-      <SafeAreaView className="flex-1 bg-slate-50 px-4" edges={['top']}>
+      <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950 px-4" edges={['top']}>
         <View className="flex-row items-center py-3">
           <Pressable onPress={() => router.back()} className="mr-2 h-11 w-11 items-center justify-center rounded-full">
             <ArrowLeftIcon size={23} color="#0F172A" />
           </Pressable>
-          <Text className="text-lg font-semibold text-slate-900">Detalhes do turno</Text>
+          <Text className="text-lg font-semibold text-slate-900 dark:text-slate-100">Detalhes do turno</Text>
         </View>
-        <View className="rounded-xl border border-slate-200 bg-white p-5">
-          <Text className="text-sm text-slate-500">A carregar os dados do turno...</Text>
+        <View className="rounded-xl border border-slate-200 bg-white dark:bg-slate-900 p-5">
+          <Text className="text-sm text-slate-500 dark:text-slate-400">A carregar os dados do turno...</Text>
         </View>
       </SafeAreaView>
     );
@@ -73,16 +73,16 @@ export default function ShiftDetailsScreen() {
 
   if (shiftQuery.isError || !shift) {
     return (
-      <SafeAreaView className="flex-1 bg-slate-50 px-4" edges={['top']}>
+      <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950 px-4" edges={['top']}>
         <View className="flex-row items-center py-3">
           <Pressable
             onPress={() => router.back()}
-            className="mr-2 h-11 w-11 items-center justify-center rounded-full active:bg-slate-100"
+            className="mr-2 h-11 w-11 items-center justify-center rounded-full active:bg-slate-100 dark:bg-slate-800"
             accessibilityLabel="Voltar para a escala"
           >
             <ArrowLeftIcon size={23} color="#0F172A" />
           </Pressable>
-          <Text className="text-lg font-semibold text-slate-900">Detalhes do turno</Text>
+          <Text className="text-lg font-semibold text-slate-900 dark:text-slate-100">Detalhes do turno</Text>
         </View>
         <EmptyState
           title="Turno não encontrado"
@@ -146,66 +146,66 @@ export default function ShiftDetailsScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-50" edges={['top']}>
-      <View className="flex-row items-center border-b border-slate-200 bg-white px-4 py-3">
+    <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950" edges={['top']}>
+      <View className="flex-row items-center border-b border-slate-200 bg-white dark:bg-slate-900 px-4 py-3">
         <Pressable
           onPress={() => router.back()}
-          className="mr-2 h-11 w-11 items-center justify-center rounded-full active:bg-slate-100"
+          className="mr-2 h-11 w-11 items-center justify-center rounded-full active:bg-slate-100 dark:bg-slate-800"
           accessibilityLabel="Voltar para a escala"
         >
           <ArrowLeftIcon size={23} color="#0F172A" />
         </Pressable>
-        <Text className="text-lg font-semibold text-slate-900">Detalhes do turno</Text>
+        <Text className="text-lg font-semibold text-slate-900 dark:text-slate-100">Detalhes do turno</Text>
       </View>
 
       <ScrollView
         contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="rounded-xl border border-slate-200 bg-white p-4">
+        <View className="rounded-xl border border-slate-200 bg-white dark:bg-slate-900 p-4">
           <View className="flex-row items-center">
             <View className="mr-3 h-11 w-11 items-center justify-center rounded-lg bg-blue-50">
               <CalendarBlankIcon size={24} color="#2563EB" />
             </View>
             <View className="flex-1">
-              <Text className="text-xs font-medium text-slate-500">{formatDate(shift.starts_at)}</Text>
-              <Text className="mt-1 text-xl font-bold text-slate-900">
+              <Text className="text-xs font-medium text-slate-500 dark:text-slate-400">{formatDate(shift.starts_at)}</Text>
+              <Text className="mt-1 text-xl font-bold text-slate-900 dark:text-slate-100">
                 {formatTime(shift.starts_at)} – {formatTime(shift.ends_at)}
               </Text>
             </View>
           </View>
 
-          <View className="mt-4 flex-row border-t border-slate-200 pt-3">
+          <View className="mt-4 flex-row border-t border-slate-200 dark:border-slate-800 pt-3">
             <MapPinIcon size={21} color="#2563EB" />
             <View className="ml-2 flex-1">
-              <Text className="text-base font-semibold text-slate-900">
+              <Text className="text-base font-semibold text-slate-900 dark:text-slate-100">
                 {shift.service_point?.name ?? 'Local de serviço'}
               </Text>
-              <Text className="mt-1 text-sm leading-5 text-slate-500">
+              <Text className="mt-1 text-sm leading-5 text-slate-500 dark:text-slate-400">
                 {shift.service_point?.service_address || 'Morada não indicada'}
               </Text>
             </View>
           </View>
 
-          <View className="mt-4 flex-row items-center justify-between border-t border-slate-200 pt-3">
-            <Text className="text-sm text-slate-500">Estado do turno</Text>
-            <View className={`rounded-full px-3 py-1.5 ${isCancelled ? 'bg-red-100' : vacancies === 0 ? 'bg-slate-100' : 'bg-blue-50'}`}>
-              <Text className={`text-xs font-semibold ${isCancelled ? 'text-red-700' : vacancies === 0 ? 'text-slate-700' : 'text-blue-700'}`}>
+          <View className="mt-4 flex-row items-center justify-between border-t border-slate-200 dark:border-slate-800 pt-3">
+            <Text className="text-sm text-slate-500 dark:text-slate-400">Estado do turno</Text>
+            <View className={`rounded-full px-3 py-1.5 ${isCancelled ? 'bg-red-100' : vacancies === 0 ? 'bg-slate-100 dark:bg-slate-800' : 'bg-blue-50'}`}>
+              <Text className={`text-xs font-semibold ${isCancelled ? 'text-red-700' : vacancies === 0 ? 'text-slate-700 dark:text-slate-300' : 'text-blue-700'}`}>
                 {status}
               </Text>
             </View>
           </View>
         </View>
 
-        <View className="mt-4 rounded-xl border border-slate-200 bg-white p-4">
+        <View className="mt-4 rounded-xl border border-slate-200 bg-white dark:bg-slate-900 p-4">
           <View className="mb-3 flex-row items-center justify-between">
             <View className="flex-row items-center">
               <UsersThreeIcon size={21} color="#2563EB" />
-              <Text className="ml-2 text-base font-semibold text-slate-900">
+              <Text className="ml-2 text-base font-semibold text-slate-900 dark:text-slate-100">
                 Publicadores inscritos
               </Text>
             </View>
-            <Text className="text-xs font-medium text-slate-500">
+            <Text className="text-xs font-medium text-slate-500 dark:text-slate-400">
               {publisherCount} / {shift.max_participants}
             </Text>
           </View>
@@ -223,33 +223,33 @@ export default function ShiftDetailsScreen() {
                       {publisher.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase()}
                     </Text>
                   </View>
-                  <Text className="ml-3 flex-1 text-sm font-medium text-slate-900">
+                  <Text className="ml-3 flex-1 text-sm font-medium text-slate-900 dark:text-slate-100">
                     {publisher}
                   </Text>
                 </View>
               );
             })
           ) : (
-            <Text className="py-2 text-sm leading-5 text-slate-500">
+            <Text className="py-2 text-sm leading-5 text-slate-500 dark:text-slate-400">
               {publisherCount > 0
                 ? 'As inscrições estão registadas, mas não foi possível apresentar os nomes.'
                 : 'Ainda não há publicadores inscritos neste turno.'}
             </Text>
           )}
 
-          <View className="mt-3 border-t border-slate-200 pt-3">
-            <Text className="text-sm font-medium text-slate-700">
+          <View className="mt-3 border-t border-slate-200 dark:border-slate-800 pt-3">
+            <Text className="text-sm font-medium text-slate-700 dark:text-slate-300">
               {vacancies === 0 ? 'Não há vagas disponíveis.' : `Vagas disponíveis: ${vacancies}`}
             </Text>
           </View>
         </View>
 
         {shift.service_point?.pickup_address ? (
-          <View className="mt-4 rounded-xl border border-slate-200 bg-white p-4">
-            <Text className="text-base font-semibold text-slate-900">Local de recolha do carrinho</Text>
+          <View className="mt-4 rounded-xl border border-slate-200 bg-white dark:bg-slate-900 p-4">
+            <Text className="text-base font-semibold text-slate-900 dark:text-slate-100">Local de recolha do carrinho</Text>
             <View className="mt-3 flex-row">
               <MapPinIcon size={21} color="#2563EB" />
-              <Text className="ml-2 flex-1 text-sm leading-5 text-slate-600">
+              <Text className="ml-2 flex-1 text-sm leading-5 text-slate-600 dark:text-slate-300">
                 {shift.service_point.pickup_address}
               </Text>
             </View>
@@ -257,16 +257,16 @@ export default function ShiftDetailsScreen() {
         ) : null}
 
         {shift.service_point?.notes ? (
-          <View className="mt-4 rounded-xl border border-slate-200 bg-white p-4">
-            <Text className="text-base font-semibold text-slate-900">Orientações do local</Text>
-            <Text className="mt-2 text-sm leading-5 text-slate-600">{shift.service_point.notes}</Text>
+          <View className="mt-4 rounded-xl border border-slate-200 bg-white dark:bg-slate-900 p-4">
+            <Text className="text-base font-semibold text-slate-900 dark:text-slate-100">Orientações do local</Text>
+            <Text className="mt-2 text-sm leading-5 text-slate-600 dark:text-slate-300">{shift.service_point.notes}</Text>
           </View>
         ) : null}
 
         {shift.notes ? (
-          <View className="mt-4 rounded-xl border border-slate-200 bg-white p-4">
-            <Text className="text-base font-semibold text-slate-900">Instruções do turno</Text>
-            <Text className="mt-2 text-sm leading-5 text-slate-600">{shift.notes}</Text>
+          <View className="mt-4 rounded-xl border border-slate-200 bg-white dark:bg-slate-900 p-4">
+            <Text className="text-base font-semibold text-slate-900 dark:text-slate-100">Instruções do turno</Text>
+            <Text className="mt-2 text-sm leading-5 text-slate-600 dark:text-slate-300">{shift.notes}</Text>
           </View>
         ) : null}
 
@@ -274,7 +274,7 @@ export default function ShiftDetailsScreen() {
           <Pressable
             disabled={cancelMutation.isPending}
             onPress={handleCancelSignup}
-            className="mt-5 min-h-12 items-center justify-center rounded-lg border border-red-200 bg-white px-4"
+            className="mt-5 min-h-12 items-center justify-center rounded-lg border border-red-200 bg-white dark:bg-slate-900 px-4"
           >
             <Text className="text-sm font-semibold text-red-700">
               {cancelMutation.isPending ? 'A cancelar...' : 'Cancelar a minha inscrição'}
