@@ -79,7 +79,7 @@ function getShiftStatus(shift: {
   starts_at: string;
   ends_at: string;
   max_participants: number;
-  signups: { id: string }[];
+  signupCount: number;
 }): ShiftStatus {
   if (shift.status === 'cancelled') return 'cancelled';
 
@@ -87,7 +87,7 @@ function getShiftStatus(shift: {
   if (new Date(shift.ends_at).getTime() <= now.getTime()) return 'done';
   if (shift.status === 'closed') return 'closed';
 
-  const count = shift.signups.length;
+  const count = shift.signupCount;
   if (count >= shift.max_participants) return 'full';
   if (count > 0) return 'needsPartner';
   return 'available';
@@ -218,9 +218,11 @@ export default function AgendaScreen() {
               const muted = statusKey === 'cancelled' || statusKey === 'done';
               const locationName = shift.service_point?.name ?? 'Local de serviço';
               const publisherNames = shift.signups.length
-                ? shift.signups.map((signup) => signup.profile?.full_name ?? 'Publicador').join(', ')
-                : 'Sem publicadores inscritos';
-              const vacancies = Math.max(shift.max_participants - shift.signups.length, 0);
+                ? shift.signups.map((signup) => signup.full_name ?? 'Publicador').join(', ')
+                : shift.signupCount > 0
+                  ? 'Participantes identificados após a inscrição'
+                  : 'Sem publicadores inscritos';
+              const vacancies = shift.availableSpots;
               const actionLabel = statusKey === 'needsPartner'
                 ? 'Juntar-se a este turno'
                 : statusKey === 'available' ? 'Inscrever-se' : 'Ver detalhes';
@@ -253,7 +255,7 @@ export default function AgendaScreen() {
                   <Text className="mt-1 text-sm leading-5 text-slate-500">
                     {publisherNames}
                     {statusKey === 'needsPartner' || statusKey === 'available' || statusKey === 'full'
-                      ? ` · ${shift.signups.length}/${shift.max_participants} vagas`
+                      ? ` · ${shift.signupCount}/${shift.max_participants} vagas`
                       : ''}
                   </Text>
 
