@@ -17,7 +17,7 @@ function toNotice(row: AnnouncementRow, acknowledged = false): Notice {
     pinned: row.is_pinned,
     archived: row.is_archived,
     acknowledged,
-    readConfirmations: Array.isArray(row.reads) ? row.reads.map((read) => ({
+    readConfirmations: Array.isArray(row.reads) ? row.reads.filter((read) => read.reader?.role === 'publisher').map((read) => ({
       profileId: read.profile_id,
       fullName: read.reader?.full_name ?? 'Publicador',
       readAt: read.read_at,
