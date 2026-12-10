@@ -39,7 +39,7 @@ export default function ManagePublishersScreen() {
     const term = search.trim().toLocaleLowerCase();
     if (!term) return publishers;
     return publishers.filter((publisher) =>
-      publisher.name.toLocaleLowerCase().includes(term) || publisher.phone.replace(/\\s/g, '').includes(term.replace(/\\s/g, '')),
+      publisher.name.toLocaleLowerCase().includes(term) || publisher.phone.replace(/\s/g, '').includes(term.replace(/\s/g, '')),
     );
   }, [publishers, search]);
 
