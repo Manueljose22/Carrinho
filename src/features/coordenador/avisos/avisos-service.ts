@@ -18,6 +18,11 @@ function toNotice(row: AnnouncementRow, acknowledged = false): Notice {
     pinned: row.is_pinned,
     archived: row.is_archived,
     acknowledged,
+    readConfirmations: Array.isArray(row.reads) ? row.reads.map((read) => ({
+      profileId: read.profile_id,
+      fullName: read.reader?.full_name ?? 'Publicador',
+      readAt: read.read_at,
+    })) : [],
     createdAt: row.created_at,
   };
 }
@@ -36,12 +41,8 @@ export const avisosService: AvisosService = {
   getInitialData: () => [],
   async list(coordinator) {
     if (coordinator) {
-      const { profileId } = await getMyContext();
       const rows = await announcementsService.listAll();
-      return rows.map((row) => toNotice(
-        row,
-        Array.isArray(row.reads) && row.reads.some((read) => read.profile_id === profileId),
-      ));
+      return rows.map((row) => toNotice(row, Array.isArray(row.reads) && row.reads.length > 0));
     }
     const rows = await announcementsService.listVisible();
     return rows.map((row) => toNotice(row, row.isRead));
