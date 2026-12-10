@@ -114,7 +114,8 @@ export default function ManageNoticesScreen() {
                     <CaretRightIcon size={14} color="#2563EB" />
                   </Pressable>
                 </View>
-              ) : null}              {notice.pinned && !notice.archived ? (
+              ) : null}
+              {notice.pinned && !notice.archived ? (
                 <View className="mt-3 flex-row items-center gap-1">
                   <PushPinIcon size={14} color="#2563EB" weight="fill" />
                   <Text className="text-xs font-medium text-blue-700">Fixado no topo do quadro</Text>
