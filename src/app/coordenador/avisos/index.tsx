@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, FlatList, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeftIcon, ArchiveIcon, BellIcon, PlusIcon, PushPinIcon, CaretRightIcon } from 'phosphor-react-native';
@@ -27,6 +27,7 @@ export default function ManageNoticesScreen() {
   useEffect(() => { void loadNotices(true); }, [loadNotices]);
   const toggleArchived = useNoticeStore((state) => state.toggleArchived);
   const [showArchived, setShowArchived] = useState(false);
+  const [selectedNotice, setSelectedNotice] = useState<Notice | null>(null);
 
   const visible = useMemo(() => notices
     .filter((notice) => notice.archived === showArchived)
@@ -95,23 +96,22 @@ export default function ManageNoticesScreen() {
               </View>
               <Text className="mt-3 text-base font-semibold text-slate-900">{notice.title}</Text>
               <Text className="mt-1 text-sm leading-5 text-slate-500" numberOfLines={3}>{notice.message}</Text>
-              <View className="mt-3 rounded-lg bg-slate-50 p-3">
-                <View className="flex-row items-center justify-between">
-                  <Text className="text-xs font-semibold text-slate-700">Confirmações de leitura</Text>
-                  <Text className="text-xs font-bold text-blue-700">{notice.readConfirmations.length} {notice.readConfirmations.length === 1 ? 'publicador' : 'publicadores'}</Text>
+              <View className="mt-3 flex-row items-center justify-between rounded-lg bg-slate-50 px-3 py-2.5">
+                <View className="flex-row items-center gap-2">
+                  <BellIcon size={16} color="#64748B" />
+                  <Text className="text-xs font-semibold text-slate-700">
+                    {notice.readConfirmations.length} {notice.readConfirmations.length === 1 ? 'confirmação' : 'confirmações'}
+                  </Text>
                 </View>
-                {notice.readConfirmations.length > 0 ? (
-                  <View className="mt-2 gap-1.5">
-                    {notice.readConfirmations.map((confirmation) => (
-                      <View key={confirmation.profileId} className="flex-row items-center justify-between gap-2">
-                        <Text className="flex-1 text-xs text-slate-600">{confirmation.fullName}</Text>
-                        <Text className="text-[10px] text-slate-400">{new Date(confirmation.readAt).toLocaleDateString('pt-AO', { day: '2-digit', month: 'short' })}</Text>
-                      </View>
-                    ))}
-                  </View>
-                ) : (
-                  <Text className="mt-1 text-xs text-slate-500">Ainda não há confirmações.</Text>
-                )}
+                <Pressable
+                  onPress={() => setSelectedNotice(notice)}
+                  className="flex-row items-center gap-1 rounded-lg px-2 py-1.5"
+                  accessibilityRole="button"
+                  accessibilityLabel={`Ver confirmações de leitura de ${notice.title}`}
+                >
+                  <Text className="text-xs font-semibold text-blue-700">Ver detalhes</Text>
+                  <CaretRightIcon size={14} color="#2563EB" />
+                </Pressable>
               </View>
               {notice.pinned && !notice.archived ? (
                 <View className="mt-3 flex-row items-center gap-1">
@@ -146,6 +146,65 @@ export default function ManageNoticesScreen() {
           </View>
         ) : null}
       </ScrollView>
+
+      <Modal
+        visible={selectedNotice !== null}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setSelectedNotice(null)}
+      >
+        <View className="flex-1 justify-end bg-black/40">
+          <View className="max-h-[78%] rounded-t-3xl bg-white px-5 pb-8 pt-5">
+            <View className="mb-4 flex-row items-center justify-between">
+              <View className="flex-1 pr-3">
+                <Text className="text-lg font-bold text-slate-900">Confirmações de leitura</Text>
+                <Text className="mt-1 text-xs text-slate-500" numberOfLines={2}>{selectedNotice?.title}</Text>
+              </View>
+              <Pressable
+                onPress={() => setSelectedNotice(null)}
+                className="h-10 w-10 items-center justify-center rounded-full bg-slate-100"
+                accessibilityRole="button"
+                accessibilityLabel="Fechar detalhes"
+              >
+                <Text className="text-xl text-slate-600">×</Text>
+              </Pressable>
+            </View>
+            <View className="mb-3 rounded-xl bg-blue-50 p-3">
+              <Text className="text-sm font-semibold text-blue-900">
+                {selectedNotice?.readConfirmations.length ?? 0} {(selectedNotice?.readConfirmations.length ?? 0) === 1 ? 'publicador confirmou a leitura' : 'publicadores confirmaram a leitura'}
+              </Text>
+            </View>
+            {selectedNotice && selectedNotice.readConfirmations.length > 0 ? (
+              <FlatList
+                data={selectedNotice.readConfirmations}
+                keyExtractor={(item) => item.profileId}
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={{ paddingBottom: 12 }}
+                renderItem={({ item }) => (
+                  <View className="flex-row items-center justify-between border-b border-slate-100 py-3">
+                    <Text className="mr-3 flex-1 text-sm font-medium text-slate-800">{item.fullName}</Text>
+                    <Text className="text-xs text-slate-500">
+                      {new Date(item.readAt).toLocaleDateString('pt-AO', { day: '2-digit', month: 'short', year: 'numeric' })}
+                    </Text>
+                  </View>
+                )}
+              />
+            ) : (
+              <View className="items-center py-8">
+                <BellIcon size={28} color="#94A3B8" />
+                <Text className="mt-3 text-sm font-medium text-slate-700">Ainda não há confirmações.</Text>
+                <Text className="mt-1 text-xs text-slate-500">Os publicadores que confirmarem a leitura aparecerão aqui.</Text>
+              </View>
+            )}
+            <Pressable
+              onPress={() => setSelectedNotice(null)}
+              className="mt-3 min-h-12 items-center justify-center rounded-xl bg-blue-600"
+            >
+              <Text className="text-sm font-semibold text-white">Fechar</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
