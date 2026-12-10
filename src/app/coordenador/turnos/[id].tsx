@@ -106,7 +106,7 @@ export default function EditShiftScreen() {
 
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 36 }} keyboardShouldPersistTaps="handled">
       <Text className="mb-2 text-sm font-semibold text-slate-700">Ponto de serviço *</Text>
-      {currentLocationInactive && <View className="mb-2 rounded-xl border border-amber-200 bg-amber-50 p-3"><Text className="text-xs leading-5 text-amber-800">O local actual está inactivo ou não foi encontrado. Seleccione um ponto activo para o substituir.</Text><Text className="mt-1 text-sm font-semibold text-amber-900">{shift.place}</Text></View>}
+      {currentLocationInactive && <View className="mb-2 rounded-xl border border-amber-200 bg-amber-50 p-3"><Text className="text-xs leading-5 text-amber-800">O local actual está inactivo. Pode mantê-lo neste turno ou seleccionar outro ponto activo.</Text><Text className="mt-1 text-sm font-semibold text-amber-900">{shift.place}</Text></View>}
       <View className="gap-2">
         {currentLocationInactive && locations.find((location) => location.id === shift.placeId) ? (
           <Pressable
