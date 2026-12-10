@@ -62,10 +62,14 @@ export const profilesService = {
     },
 
     async setRole(profileId: string, role: 'publisher' | 'coordinator') {
-        const { role: myRole } = await getMyContext();
+        const { profileId: myProfileId, role: myRole } = await getMyContext();
 
         if (myRole !== 'coordinator') {
             throw new ServiceError('Apenas coordenadores podem alterar funções.');
+        }
+
+        if (profileId === myProfileId) {
+            throw new ServiceError('Não pode alterar a função da sua própria conta.');
         }
 
         return unwrap(
@@ -79,10 +83,14 @@ export const profilesService = {
     },
 
     async setActive(profileId: string, isActive: boolean) {
-        const { role: myRole } = await getMyContext();
+        const { profileId: myProfileId, role: myRole } = await getMyContext();
 
         if (myRole !== 'coordinator') {
             throw new ServiceError('Apenas coordenadores podem alterar o estado dos membros.');
+        }
+
+        if (profileId === myProfileId) {
+            throw new ServiceError('Não pode desactivar ou reactivar a sua própria conta.');
         }
 
         return unwrap(
