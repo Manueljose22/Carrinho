@@ -5,7 +5,7 @@ import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-nativ
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocationsQuery } from '../../../features/coordenador/locais/hooks/locais-hooks';
 import { useShiftStore } from '../../../features/coordenador/turnos/turnos-store';
-import { getDefaultShiftDate, isValidShiftDate, isValidShiftPeriod } from '../../../features/coordenador/turnos/turnos-validation';
+import { getDefaultShiftDate, isFutureShiftDateTime, isValidShiftDate, isValidShiftPeriod } from '../../../features/coordenador/turnos/turnos-validation';
 
 const fieldClass = 'rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900';
 
@@ -34,6 +34,10 @@ export default function NewShiftScreen() {
     }
     if (!isValidShiftPeriod(start, end)) {
       Alert.alert('Horário inválido', 'Use horários válidos no formato HH:MM e indique um término posterior ao início.');
+      return;
+    }
+    if (!isFutureShiftDateTime(date, start)) {
+      Alert.alert('Data e horário no passado', 'O início do turno deve ser posterior à data e hora actuais de Luanda.');
       return;
     }
     setSaving(true);
