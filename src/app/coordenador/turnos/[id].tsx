@@ -50,8 +50,9 @@ export default function EditShiftScreen() {
 
   const save = async () => {
     if (!shift) return;
-    const selectedLocation = activeLocations.find((location) => location.id === placeId);
-    if (!selectedLocation || !isValidShiftDate(date)) {
+    const selectedLocation = locations.find((location) => location.id === placeId);
+    const canKeepInactiveLocation = selectedLocation?.id === shift.placeId;
+    if (!selectedLocation || (!selectedLocation.active && !canKeepInactiveLocation) || !isValidShiftDate(date)) {
       Alert.alert('Dados inválidos', 'Seleccione um ponto de serviço activo e indique uma data real no formato AAAA-MM-DD.');
       return;
     }
@@ -107,6 +108,19 @@ export default function EditShiftScreen() {
       <Text className="mb-2 text-sm font-semibold text-slate-700">Ponto de serviço *</Text>
       {currentLocationInactive && <View className="mb-2 rounded-xl border border-amber-200 bg-amber-50 p-3"><Text className="text-xs leading-5 text-amber-800">O local actual está inactivo ou não foi encontrado. Seleccione um ponto activo para o substituir.</Text><Text className="mt-1 text-sm font-semibold text-amber-900">{shift.place}</Text></View>}
       <View className="gap-2">
+        {currentLocationInactive && locations.find((location) => location.id === shift.placeId) ? (
+          <Pressable
+            onPress={() => setPlaceId(shift.placeId)}
+            className={`flex-row items-center gap-3 rounded-xl border p-3.5 ${placeId === shift.placeId ? 'border-amber-500 bg-amber-50' : 'border-amber-200 bg-white'}`}
+          >
+            <MapPinIcon size={20} color="#B45309" />
+            <View className="flex-1">
+              <Text className="text-sm font-semibold text-amber-900">{shift.place}</Text>
+              <Text className="mt-1 text-xs text-amber-800">Local actual · Inactivo — manter neste turno</Text>
+            </View>
+            {placeId === shift.placeId && <Text className="text-xs font-bold text-amber-800">Seleccionado</Text>}
+          </Pressable>
+        ) : null}
         {activeLocations.map((location) => <Pressable key={location.id} onPress={() => setPlaceId(location.id)} className={`flex-row items-center gap-3 rounded-xl border p-3.5 ${placeId === location.id ? 'border-blue-600 bg-blue-50' : 'border-slate-200 bg-white'}`}>
           <MapPinIcon size={20} color={placeId === location.id ? '#2563EB' : '#64748B'} />
           <View className="flex-1"><Text className={`text-sm font-semibold ${placeId === location.id ? 'text-blue-800' : 'text-slate-800'}`}>{location.name}</Text><Text className="mt-1 text-xs text-slate-500">{location.address}</Text></View>
