@@ -14,6 +14,17 @@ Notifications.setNotificationHandler({
 
 export type NotificationPermissionState = 'granted' | 'denied' | 'undetermined';
 
+async function ensureAndroidNotificationChannel() {
+  if (Platform.OS !== 'android') return;
+
+  await Notifications.setNotificationChannelAsync('carrinho-general', {
+    name: 'Notificações do Carrinho',
+    importance: Notifications.AndroidImportance.HIGH,
+    vibrationPattern: [0, 250, 250, 250],
+    lightColor: '#2563EB',
+  });
+}
+
 export const notificacoesService = {
   async getPermissionState(): Promise<NotificationPermissionState> {
     const permission = await Notifications.getPermissionsAsync();
@@ -22,14 +33,7 @@ export const notificacoesService = {
   },
 
   async requestPermission(): Promise<NotificationPermissionState> {
-    if (Platform.OS === 'android') {
-      await Notifications.setNotificationChannelAsync('carrinho-general', {
-        name: 'Notificações do Carrinho',
-        importance: Notifications.AndroidImportance.HIGH,
-        vibrationPattern: [0, 250, 250, 250],
-        lightColor: '#2563EB',
-      });
-    }
+    await ensureAndroidNotificationChannel();
 
     const current = await Notifications.getPermissionsAsync();
     const result = current.granted ? current : await Notifications.requestPermissionsAsync();
@@ -53,6 +57,7 @@ export const notificacoesService = {
   },
 
   async registerDevice(): Promise<void> {
+    await ensureAndroidNotificationChannel();
     const permission = await this.getPermissionState();
     if (permission !== 'granted') return;
 
