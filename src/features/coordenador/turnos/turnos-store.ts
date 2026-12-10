@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { Shift, ShiftInput } from './turnos-types';
 import { turnosService } from './turnos-service';
-import { useNoticeStore } from '../avisos/avisos-store';
+import { useNoticeStore, type NoticeInput } from '../avisos/avisos-store';
 
 type ShiftStore = {
   shifts: Shift[];
@@ -30,6 +30,14 @@ function shiftDescription(shift: Pick<Shift, 'date' | 'start' | 'end' | 'place'>
 
 function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Não foi possível concluir a operação.';
+}
+
+async function publishShiftNotice(input: NoticeInput) {
+  try {
+    await useNoticeStore.getState().createNotice(input);
+  } catch {
+    // A publicação do aviso não deve invalidar uma operação de turno já concluída.
+  }
 }
 
 export const useShiftStore = create<ShiftStore>((set, get) => ({
@@ -73,7 +81,7 @@ export const useShiftStore = create<ShiftStore>((set, get) => ({
       shifts: [...state.shifts.filter((item) => item.id !== created.id), created],
       error: null,
     }));
-    useNoticeStore.getState().createNotice({
+    await publishShiftNotice({
       title: `Novo turno na escala — ${created.place}`,
       category: 'Alteração de escala',
       message: `Foi criado um novo turno: ${shiftDescription(created)}. Consulte a escala para ver os detalhes e inscrever-se.`,
@@ -98,7 +106,7 @@ export const useShiftStore = create<ShiftStore>((set, get) => ({
         || previous.instructions !== updated.instructions;
 
       if (changed) {
-        useNoticeStore.getState().createNotice({
+        await publishShiftNotice({
           title: `Turno actualizado — ${updated.place}`,
           category: 'Alteração de escala',
           message: `Um turno foi actualizado. Antes: ${shiftDescription(previous)}. Agora: ${shiftDescription(updated)}. Consulte a escala para confirmar os novos detalhes.`,
@@ -116,10 +124,10 @@ export const useShiftStore = create<ShiftStore>((set, get) => ({
       error: null,
     }));
     if (previous) {
-      const registered = previous.publishers.length
-        ? ` Publicadores inscritos: ${previous.publishers.join(', ')}.`
+      const registered = previous.publishers.length > 0
+        ? ' Havia publicadores inscritos neste turno.'
         : '';
-      useNoticeStore.getState().createNotice({
+      await publishShiftNotice({
         title: `Turno cancelado — ${previous.place}`,
         category: 'Urgente',
         message: `O turno de ${shiftDescription(previous)} foi cancelado.${registered} Consulte a escala para verificar outras opções.`,
@@ -134,7 +142,7 @@ export const useShiftStore = create<ShiftStore>((set, get) => ({
       shifts: state.shifts.map((item) => item.id === id ? updated : item),
       error: null,
     }));
-    useNoticeStore.getState().createNotice({
+    await publishShiftNotice({
       title: `Turno reactivado — ${updated.place}`,
       category: 'Alteração de escala',
       message: `O turno de ${shiftDescription(updated)} foi reactivado e voltou a estar disponível na escala.`,
