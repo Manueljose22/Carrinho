@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { Shift, ShiftInput } from './turnos-types';
 import { turnosService } from './turnos-service';
 import { useNoticeStore, type NoticeInput } from '../avisos/avisos-store';
+import { shiftNotificationsService } from '../../notificacoes/shift-notifications-service';
 
 type ShiftStore = {
   shifts: Shift[];
@@ -37,6 +38,20 @@ async function publishShiftNotice(input: NoticeInput) {
     await useNoticeStore.getState().createNotice(input);
   } catch {
     // A publicação do aviso não deve invalidar uma operação de turno já concluída.
+  }
+}
+
+async function notifyShiftCancellation(shiftId: string) {
+  try {
+    const result = await shiftNotificationsService.notifyCancelledShift(shiftId);
+    if (result.failed > 0) {
+      console.warn(
+        `O turno foi cancelado, mas ${result.failed} notificações push não foram aceites pelo serviço.`,
+      );
+    }
+  } catch (error) {
+    // O cancelamento já foi concluído; uma falha push não deve induzir o coordenador a repetir a operação.
+    console.warn('O turno foi cancelado, mas não foi possível enviar as notificações push:', error);
   }
 }
 
@@ -117,23 +132,14 @@ export const useShiftStore = create<ShiftStore>((set, get) => ({
   },
 
   cancelShift: async (id) => {
-    const previous = get().shifts.find((item) => item.id === id);
     const updated = await turnosService.cancel(id);
     set((state) => ({
       shifts: state.shifts.map((item) => item.id === id ? updated : item),
       error: null,
     }));
-    if (previous) {
-      const registered = previous.publishers.length > 0
-        ? ' Havia publicadores inscritos neste turno.'
-        : '';
-      await publishShiftNotice({
-        title: `Turno cancelado — ${previous.place}`,
-        category: 'Urgente',
-        message: `O turno de ${shiftDescription(previous)} foi cancelado.${registered} Consulte a escala para verificar outras opções.`,
-        pinned: true,
-      });
-    }
+
+    // A função no Supabase identifica os inscritos activos e envia uma push individual.
+    await notifyShiftCancellation(id);
   },
 
   reactivateShift: async (id) => {
