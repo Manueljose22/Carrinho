@@ -10,7 +10,7 @@ const SELECT = `
   reads:announcement_reads(
     read_at,
     profile_id,
-    reader:profiles!announcement_reads_profile_id_fkey(full_name)
+    reader:profiles!announcement_reads_profile_id_fkey(full_name, role)
   )
 `;
 
