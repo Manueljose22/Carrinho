@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
+import { Alert, Modal, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeftIcon, CaretLeftIcon, CaretRightIcon, ClockIcon, MapPinIcon, PlusIcon, UserPlusIcon, PencilSimpleIcon, XCircleIcon } from 'phosphor-react-native';
 import { useShiftStore } from '../../../features/coordenador/turnos/turnos-store';
@@ -38,6 +38,7 @@ export default function ManageShiftsScreen() {
   const addPublisher = useShiftStore((state) => state.addPublisher);
   const removePublisher = useShiftStore((state) => state.removePublisher);
   const [registrationShiftId, setRegistrationShiftId] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
   const registrationShift = shifts.find((shift) => shift.id === registrationShiftId) ?? null;
   const availablePublishers = publishers.filter((publisher) => publisher.active && !registrationShift?.signups.some((signup) => signup.profileId === publisher.id));
   const [weekOffset, setWeekOffset] = useState(0);
@@ -48,9 +49,22 @@ export default function ManageShiftsScreen() {
     return date;
   }, [weekOffset]);
   const dates = useMemo(() => days.map((_, index) => plusDays(weekStart, index)), [weekStart]);
-  useEffect(() => {
-    void loadRange(weekStart, plusDays(weekStart, 7)).catch(() => undefined);
-  }, [weekStart, loadRange]);
+  useFocusEffect(
+    useCallback(() => {
+      void loadRange(weekStart, plusDays(weekStart, 7)).catch(() => undefined);
+    }, [weekStart, loadRange]),
+  );
+
+  const refreshShifts = async () => {
+    setRefreshing(true);
+    try {
+      await loadRange(weekStart, plusDays(weekStart, 7));
+    } catch {
+      // O estado de erro é apresentado pelo próprio ecrã.
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   const selectedDate = dates[selectedDay];
   const dayShifts = shifts.filter((shift) => shift.date === dateKey(selectedDate));
@@ -137,7 +151,18 @@ export default function ManageShiftsScreen() {
         </View>
       </Modal>
 
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={refreshShifts}
+            tintColor="#2563EB"
+            colors={['#2563EB']}
+          />
+        }
+      >
         <View className="mb-4 flex-row items-center justify-between">
           <Text className="text-base font-bold text-slate-900">{fullDays[selectedDay]}, {selectedDate.getDate()} {months[selectedDate.getMonth()]}</Text>
           <Text className="text-xs text-slate-500">{dayShifts.length} turnos</Text>
