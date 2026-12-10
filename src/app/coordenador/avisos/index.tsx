@@ -96,24 +96,25 @@ export default function ManageNoticesScreen() {
               </View>
               <Text className="mt-3 text-base font-semibold text-slate-900">{notice.title}</Text>
               <Text className="mt-1 text-sm leading-5 text-slate-500" numberOfLines={3}>{notice.message}</Text>
-              <View className="mt-3 flex-row items-center justify-between rounded-lg bg-slate-50 px-3 py-2.5">
-                <View className="flex-row items-center gap-2">
-                  <BellIcon size={16} color="#64748B" />
-                  <Text className="text-xs font-semibold text-slate-700">
-                    {notice.readConfirmations.length} {notice.readConfirmations.length === 1 ? 'confirmação' : 'confirmações'}
-                  </Text>
+              {notice.category === 'Urgente' ? (
+                <View className="mt-3 flex-row items-center justify-between rounded-lg bg-slate-50 px-3 py-2.5">
+                  <View className="flex-row items-center gap-2">
+                    <BellIcon size={16} color="#64748B" />
+                    <Text className="text-xs font-semibold text-slate-700">
+                      {notice.readConfirmations.length} {notice.readConfirmations.length === 1 ? 'confirmação' : 'confirmações'}
+                    </Text>
+                  </View>
+                  <Pressable
+                    onPress={() => setSelectedNotice(notice)}
+                    className="flex-row items-center gap-1 rounded-lg px-2 py-1.5"
+                    accessibilityRole="button"
+                    accessibilityLabel={`Ver confirmações de leitura de ${notice.title}`}
+                  >
+                    <Text className="text-xs font-semibold text-blue-700">Ver detalhes</Text>
+                    <CaretRightIcon size={14} color="#2563EB" />
+                  </Pressable>
                 </View>
-                <Pressable
-                  onPress={() => setSelectedNotice(notice)}
-                  className="flex-row items-center gap-1 rounded-lg px-2 py-1.5"
-                  accessibilityRole="button"
-                  accessibilityLabel={`Ver confirmações de leitura de ${notice.title}`}
-                >
-                  <Text className="text-xs font-semibold text-blue-700">Ver detalhes</Text>
-                  <CaretRightIcon size={14} color="#2563EB" />
-                </Pressable>
-              </View>
-              {notice.pinned && !notice.archived ? (
+              ) : null}              {notice.pinned && !notice.archived ? (
                 <View className="mt-3 flex-row items-center gap-1">
                   <PushPinIcon size={14} color="#2563EB" weight="fill" />
                   <Text className="text-xs font-medium text-blue-700">Fixado no topo do quadro</Text>
