@@ -1,6 +1,5 @@
 import type { Notice, NoticeCategory, NoticeInput } from './avisos-types';
 import { announcementsService } from '../../../services/announcements/announcementsService';
-import { getMyContext } from '../../../services/shared/ServiceError';
 
 type AnnouncementRow = Awaited<ReturnType<typeof announcementsService.listAll>>[number];
 
