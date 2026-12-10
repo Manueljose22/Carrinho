@@ -6,9 +6,11 @@ import { ArrowLeftIcon, MagnifyingGlassIcon, UsersThreeIcon, UserPlusIcon, Phone
 import type { Publisher } from '../../../features/coordenador/publicadores/publicadores-types';
 import { usePublishersQuery, useSetPublisherActiveMutation, useUpdatePublisherRoleMutation } from '../../../features/coordenador/publicadores/hooks/publicadores-hooks';
 import { useInvitationsQuery } from '../../../features/coordenador/convites/hooks/convites-hooks';
+import { useAuth } from '../../../features/auth/AuthProvider';
 
 export default function ManagePublishersScreen() {
   const router = useRouter();
+  const { profile } = useAuth();
   const { data: publishers = [], isLoading, isError, refetch } = usePublishersQuery();
   const { data: invites = [] } = useInvitationsQuery();
   const updateRoleMutation = useUpdatePublisherRoleMutation();
@@ -37,11 +39,20 @@ export default function ManagePublishersScreen() {
     const term = search.trim().toLocaleLowerCase();
     if (!term) return publishers;
     return publishers.filter((publisher) =>
-      publisher.name.toLocaleLowerCase().includes(term) || publisher.phone.replace(/\s/g, '').includes(term.replace(/\s/g, '')),
+      publisher.name.toLocaleLowerCase().includes(term) || publisher.phone.replace(/\\s/g, '').includes(term.replace(/\\s/g, '')),
     );
   }, [publishers, search]);
 
   const showDetails = (publisher: Publisher) => {
+    if (publisher.id === profile?.id) {
+      Alert.alert(
+        'A sua conta',
+        'Por segurança, não pode alterar a sua própria função nem desactivar o seu próprio acesso. Estas operações devem ser feitas por outro coordenador.',
+        [{ text: 'Fechar', style: 'cancel' }],
+      );
+      return;
+    }
+
     const changeRole = () => Alert.alert('Alterar função', 'Seleccione a função deste membro.', [
       { text: 'Publicador', onPress: () => updateRole(publisher.id, 'Publicador') },
       { text: 'Coordenador', onPress: () => updateRole(publisher.id, 'Coordenador') },
