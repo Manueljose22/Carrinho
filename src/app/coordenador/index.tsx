@@ -67,6 +67,7 @@ export default function CoordinatorDashboardScreen() {
   const loadRange = useShiftStore((state) => state.loadRange);
   const loadInvites = useInviteStore((state) => state.loadInvites);
   const loadNotices = useNoticeStore((state) => state.loadNotices);
+  const notices = useNoticeStore((state) => state.notices);
   const shifts = useShiftStore((state) => state.shifts);
   const { data: locations = [] } = useLocationsQuery();
   const { data: publishers = [] } = usePublishersQuery();
@@ -203,7 +204,7 @@ export default function CoordinatorDashboardScreen() {
           if (item.title === 'Gerir turnos') detail = `${weekShifts.length} turnos esta semana`;
           if (item.title === 'Gerir pontos de serviço') detail = `${activeLocations} pontos activos`;
           if (item.title === 'Gerir publicadores') detail = `${activePublishers} activos · ${pendingInvites} convites pendentes`;
-          if (item.title === 'Gerir avisos') detail = 'Quadro de comunicação';
+          if (item.title === 'Gerir avisos') detail = `${notices.filter((notice) => !notice.archived).length} avisos publicados`;
 
           return (
             <Pressable
