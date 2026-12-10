@@ -8,6 +8,7 @@ export type Notice = {
   pinned: boolean;
   archived: boolean;
   acknowledged: boolean;
+  readConfirmations: { profileId: string; fullName: string; readAt: string }[];
   createdAt: string;
 };
 
