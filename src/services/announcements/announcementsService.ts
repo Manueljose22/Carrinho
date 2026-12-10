@@ -7,7 +7,11 @@ import { getMyContext, getUserId, Insert, ServiceError, unwrap, Update } from ".
 const SELECT = `
   *,
   author:profiles!created_by(full_name),
-  reads:announcement_reads(read_at, profile_id)
+  reads:announcement_reads(
+    read_at,
+    profile_id,
+    reader:profiles!announcement_reads_profile_id_fkey(full_name)
+  )
 `;
 
 type NewAnnouncement = Pick<Insert<'announcements'>,'title' | 'content' | 'type' | 'is_pinned' | 'expires_at'>;
