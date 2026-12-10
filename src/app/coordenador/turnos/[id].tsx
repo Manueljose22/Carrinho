@@ -110,7 +110,7 @@ export default function EditShiftScreen() {
       <View className="gap-2">
         {currentLocationInactive && locations.find((location) => location.id === shift.placeId) ? (
           <Pressable
-            onPress={() => setPlaceId(shift.placeId)}
+            onPress={() => { if (shift.placeId) setPlaceId(shift.placeId); }}
             className={`flex-row items-center gap-3 rounded-xl border p-3.5 ${placeId === shift.placeId ? 'border-amber-500 bg-amber-50' : 'border-amber-200 bg-white'}`}
           >
             <MapPinIcon size={20} color="#B45309" />
