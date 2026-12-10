@@ -1,0 +1,4 @@
+project_id = "ugnabhzmlicmnmiogfqe"
+
+[functions.notify-shift-cancelled]
+verify_jwt = true
