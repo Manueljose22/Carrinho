@@ -13,6 +13,10 @@
     "**/*.tsx",
     ".expo/types/**/*.ts",
     "expo-env.d.ts",
-    "nativewind-env.d.ts"
-,     "src/services/announcementsService"  ]
+    "nativewind-env.d.ts",
+    "src/services/announcementsService"
+  ],
+  "exclude": [
+    "supabase/functions/**"
+  ]
 }
