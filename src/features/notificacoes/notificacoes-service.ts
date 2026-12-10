@@ -3,6 +3,15 @@ import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { pushDevicesService } from '../../services/pushDevices/pushDevicesService';
 
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+});
+
 export type NotificationPermissionState = 'granted' | 'denied' | 'undetermined';
 
 export const notificacoesService = {
