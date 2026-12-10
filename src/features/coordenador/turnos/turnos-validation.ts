@@ -36,7 +36,7 @@ export function getDefaultShiftDate(): string {
 }
 
 export function isValidShiftDate(value: string): boolean {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split('-').map(Number);
   const date = new Date(Date.UTC(year, month - 1, day));
   return date.getUTCFullYear() === year
@@ -45,7 +45,7 @@ export function isValidShiftDate(value: string): boolean {
 }
 
 export function isValidShiftTime(value: string): boolean {
-  if (!/^\\d{2}:\\d{2}$/.test(value)) return false;
+  if (!/^\d{2}:\d{2}$/.test(value)) return false;
   const [hours, minutes] = value.split(':').map(Number);
   return hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59;
 }
@@ -58,6 +58,6 @@ export function isFutureShiftDateTime(date: string, time: string): boolean {
   if (!isValidShiftDate(date) || !isValidShiftTime(time)) return false;
 
   const now = getLuandaDateTimeParts();
-  const currentDateTime = `${now.year}-${now.month}-${now.day}T${now.hour}:${now.minute}`;
-  return `${date}T${time}` > currentDateTime;
+  const currentDateTime = now.year + '-' + now.month + '-' + now.day + 'T' + now.hour + ':' + now.minute;
+  return date + 'T' + time > currentDateTime;
 }
