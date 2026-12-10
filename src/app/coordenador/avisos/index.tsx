@@ -95,6 +95,24 @@ export default function ManageNoticesScreen() {
               </View>
               <Text className="mt-3 text-base font-semibold text-slate-900">{notice.title}</Text>
               <Text className="mt-1 text-sm leading-5 text-slate-500" numberOfLines={3}>{notice.message}</Text>
+              <View className="mt-3 rounded-lg bg-slate-50 p-3">
+                <View className="flex-row items-center justify-between">
+                  <Text className="text-xs font-semibold text-slate-700">Confirmações de leitura</Text>
+                  <Text className="text-xs font-bold text-blue-700">{notice.readConfirmations.length} {notice.readConfirmations.length === 1 ? 'publicador' : 'publicadores'}</Text>
+                </View>
+                {notice.readConfirmations.length > 0 ? (
+                  <View className="mt-2 gap-1.5">
+                    {notice.readConfirmations.map((confirmation) => (
+                      <View key={confirmation.profileId} className="flex-row items-center justify-between gap-2">
+                        <Text className="flex-1 text-xs text-slate-600">{confirmation.fullName}</Text>
+                        <Text className="text-[10px] text-slate-400">{new Date(confirmation.readAt).toLocaleDateString('pt-AO', { day: '2-digit', month: 'short' })}</Text>
+                      </View>
+                    ))}
+                  </View>
+                ) : (
+                  <Text className="mt-1 text-xs text-slate-500">Ainda não há confirmações.</Text>
+                )}
+              </View>
               {notice.pinned && !notice.archived ? (
                 <View className="mt-3 flex-row items-center gap-1">
                   <PushPinIcon size={14} color="#2563EB" weight="fill" />
