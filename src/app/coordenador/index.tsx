@@ -5,7 +5,7 @@ import { Pressable, ScrollView, Text, View, RefreshControl } from 'react-native'
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  ArrowLeftIcon, CalendarBlankIcon, MapPinIcon, UsersThreeIcon,
+  ArrowLeftIcon, CalendarBlankIcon, MapPinIcon, UsersThreeIcon, UserCircleIcon,
   MegaphoneIcon, PlusIcon, CaretRightIcon, UserPlusIcon, ClockIcon, SignOutIcon,
 } from 'phosphor-react-native';
 import { useShiftStore } from '../../features/coordenador/turnos/turnos-store';
@@ -203,6 +203,17 @@ export default function CoordinatorDashboardScreen() {
             <Text className="mt-1 text-xs text-amber-800">Precisam parceiro</Text>
           </View>
         </View>
+
+        <Pressable
+          onPress={() => router.push('/(tabs)')}
+          accessibilityRole="button"
+          accessibilityLabel="Abrir painel do publicador"
+          className="mt-3 min-h-12 flex-row items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 active:bg-blue-100"
+        >
+          <UserCircleIcon size={20} color="#1D4ED8" weight="fill" />
+          <Text className="text-sm font-semibold text-blue-800">Abrir painel do Publicador</Text>
+          <CaretRightIcon size={17} color="#1D4ED8" />
+        </Pressable>
       </View>
 
       <ScrollView
