@@ -1,9 +1,8 @@
 import { useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../features/auth/AuthProvider';
 import { CalendarBlankIcon, MapPinIcon, UsersThreeIcon } from 'phosphor-react-native';
-import { StatusBar, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuthBrand, AuthLayout, InviteOnlyLabel, PrimaryButton } from '../features/auth/components/AuthLayout';
 
