@@ -59,11 +59,23 @@ function formatShiftDate(value: string) {
   return day && month ? `${day}/${month}` : value;
 }
 
+function shiftHasNotEnded(shift: { date: string; end: string }, now: number) {
+  // Os horários do domínio são apresentados no fuso fixo de Angola (UTC+1).
+  const endsAt = new Date(`${shift.date}T${shift.end}:00+01:00`).getTime();
+  return Number.isFinite(endsAt) && endsAt > now;
+}
+
 export default function CoordinatorDashboardScreen() {
   const router = useRouter();
   const { profile } = useAuth();
   const queryClient = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
+  const [currentTime, setCurrentTime] = useState(() => Date.now());
+
+  useEffect(() => {
+    const interval = setInterval(() => setCurrentTime(Date.now()), 60_000);
+    return () => clearInterval(interval);
+  }, []);
   const loadRange = useShiftStore((state) => state.loadRange);
   const loadInvites = useInviteStore((state) => state.loadInvites);
   const loadNotices = useNoticeStore((state) => state.loadNotices);
@@ -111,7 +123,10 @@ export default function CoordinatorDashboardScreen() {
 
   const completeShifts = weekShifts.filter((shift) => shift.publishers.length >= shift.capacity).length;
   const needingPartner = weekShifts
-    .filter((shift) => shift.publishers.length < shift.capacity)
+    .filter((shift) => (
+      shift.publishers.length < shift.capacity
+      && shiftHasNotEnded(shift, currentTime)
+    ))
     .sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
   const activeLocations = locations.filter((location) => location.active).length;
   const activePublishers = publishers.filter((publisher) => publisher.active && publisher.role === 'Publicador').length;
