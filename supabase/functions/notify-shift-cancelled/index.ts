@@ -229,7 +229,7 @@ Deno.serve(async (request) => {
   const activeProfileIds = (profiles ?? []).map((profile) => profile.id);
   if (activeProfileIds.length === 0) {
     try {
-      await finishNotification(admin, shiftId, "completed", emptyCounts);
+      await finishNotification(admin, shiftId, shift.cancellation_id, "completed", emptyCounts);
     } catch (error) {
       console.error("Não foi possível concluir o registo da notificação:", error);
       return response({ error: "Não foi possível registar o resultado da notificação." }, 500);
