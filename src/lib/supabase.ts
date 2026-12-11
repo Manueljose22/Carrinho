@@ -1,14 +1,13 @@
 import 'react-native-url-polyfill/auto';
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as SecureStore from 'expo-secure-store';
 import { createClient } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
 
 import type { Database } from '../types/database.types';
 
-// Expo Router may evaluate the Supabase client while generating the server
-// route manifest. AsyncStorage's web implementation accesses window, which
-// does not exist during that server-side evaluation.
+// Expo Router can evaluate this module while generating the server route
+// manifest. Never access browser storage during that server-side evaluation.
 const webAuthStorage = {
     getItem: async (key: string): Promise<string | null> => {
         if (typeof window === 'undefined') return null;
@@ -24,7 +23,17 @@ const webAuthStorage = {
     },
 };
 
-const authStorage = Platform.OS === 'web' ? webAuthStorage : AsyncStorage;
+// Native: encrypted storage backed by Android Keystore / iOS Keychain.
+// Web: localStorage in the browser, with a no-op fallback during SSR.
+const authStorage =
+    Platform.OS === 'web'
+        ? webAuthStorage
+        : {
+              getItem: (key: string) => SecureStore.getItemAsync(key),
+              setItem: (key: string, value: string) =>
+                  SecureStore.setItemAsync(key, value),
+              removeItem: (key: string) => SecureStore.deleteItemAsync(key),
+          };
 
 export const supabase = createClient<Database>(
     process.env.EXPO_PUBLIC_SUPABASE_URL!,
