@@ -12,8 +12,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./src/assets/images/icon.png",
+        "backgroundColor": "#fff",
+        "foregroundImage": "./src/assets/images/logo-app-1024-transparente.png",
         "monochromeImage": "./src/assets/images/icon.png"
       },
       "predictiveBackGestureEnabled": false,
