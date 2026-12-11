@@ -148,6 +148,7 @@ $function$;
 -- retryable; uncertain outcomes are deliberately terminal to prevent duplicates.
 CREATE OR REPLACE FUNCTION public.finish_shift_cancellation_notification(
   p_shift_id uuid,
+  p_cancellation_id uuid,
   p_status text,
   p_recipients integer,
   p_devices integer,
@@ -162,7 +163,7 @@ SECURITY DEFINER
 SET search_path = ''
 AS $function$
 BEGIN
-  IF p_shift_id IS NULL OR p_status IS NULL
+  IF p_shift_id IS NULL OR p_cancellation_id IS NULL OR p_status IS NULL
      OR p_status NOT IN ('completed', 'failed_before_send', 'uncertain') THEN
     RAISE EXCEPTION 'Estado final inválido.'
       USING ERRCODE = '22023';
@@ -188,6 +189,7 @@ BEGIN
     finished_at = now(),
     updated_at = now()
   WHERE n.shift_id = p_shift_id
+    AND n.cancellation_id = p_cancellation_id
     AND n.status = 'processing';
 
   RETURN FOUND;
@@ -197,11 +199,11 @@ $function$;
 REVOKE ALL ON FUNCTION public.claim_shift_cancellation_notification(uuid, uuid, uuid)
   FROM PUBLIC, anon, authenticated, service_role;
 REVOKE ALL ON FUNCTION public.finish_shift_cancellation_notification(
-  uuid, text, integer, integer, integer, integer, integer, text
+  uuid, uuid, text, integer, integer, integer, integer, integer, text
 ) FROM PUBLIC, anon, authenticated, service_role;
 
 GRANT EXECUTE ON FUNCTION public.claim_shift_cancellation_notification(uuid, uuid, uuid)
   TO service_role;
 GRANT EXECUTE ON FUNCTION public.finish_shift_cancellation_notification(
-  uuid, text, integer, integer, integer, integer, integer, text
+  uuid, uuid, text, integer, integer, integer, integer, integer, text
 ) TO service_role;
