@@ -125,12 +125,15 @@ SECURITY DEFINER
 SET search_path = ''
 AS $function$
 BEGIN
-  IF p_status NOT IN ('completed', 'failed_before_send', 'uncertain') THEN
+  IF p_shift_id IS NULL OR p_status IS NULL
+     OR p_status NOT IN ('completed', 'failed_before_send', 'uncertain') THEN
     RAISE EXCEPTION 'Estado final inválido.'
       USING ERRCODE = '22023';
   END IF;
 
-  IF p_recipients < 0 OR p_devices < 0 OR p_sent < 0
+  IF p_recipients IS NULL OR p_devices IS NULL OR p_sent IS NULL
+     OR p_failed IS NULL OR p_uncertain IS NULL
+     OR p_recipients < 0 OR p_devices < 0 OR p_sent < 0
      OR p_failed < 0 OR p_uncertain < 0 THEN
     RAISE EXCEPTION 'Os contadores não podem ser negativos.'
       USING ERRCODE = '22023';
