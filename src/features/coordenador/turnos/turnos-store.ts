@@ -44,9 +44,9 @@ async function publishShiftNotice(input: NoticeInput) {
 async function notifyShiftCancellation(shiftId: string) {
   try {
     const result = await shiftNotificationsService.notifyCancelledShift(shiftId);
-    if (result.failed > 0) {
+    if (result.failed > 0 || (result.uncertain ?? 0) > 0) {
       console.warn(
-        `O turno foi cancelado, mas ${result.failed} notificações push não foram aceites pelo serviço.`,
+        `O turno foi cancelado. Tickets rejeitados: ${result.failed}; resultados incertos: ${result.uncertain ?? 0}.`,
       );
     }
   } catch (error) {
