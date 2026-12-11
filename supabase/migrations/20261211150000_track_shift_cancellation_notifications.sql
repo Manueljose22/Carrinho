@@ -1,11 +1,41 @@
--- Track one cancellation-notification workflow per shift.
+-- Give each transition into the cancelled state its own stable identifier.
+-- Repeated requests for one cancellation share the identifier; a later
+-- cancellation after reactivation receives a new one.
+ALTER TABLE public.shifts
+  ADD COLUMN cancellation_id uuid NOT NULL DEFAULT gen_random_uuid();
+
+ALTER TABLE public.shifts
+  ADD CONSTRAINT shifts_id_cancellation_id_key UNIQUE (id, cancellation_id);
+
+CREATE OR REPLACE FUNCTION public.assign_shift_cancellation_id()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $function$
+BEGIN
+  IF NEW.status = 'cancelled' AND OLD.status IS DISTINCT FROM NEW.status THEN
+    NEW.cancellation_id := gen_random_uuid();
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+CREATE TRIGGER assign_shift_cancellation_id_before_cancel
+BEFORE UPDATE OF status ON public.shifts
+FOR EACH ROW
+EXECUTE FUNCTION public.assign_shift_cancellation_id();
+
+REVOKE EXECUTE ON FUNCTION public.assign_shift_cancellation_id()
+  FROM PUBLIC, anon, authenticated, service_role;
+
 -- The table is intentionally inaccessible to application roles; the Edge Function
 -- uses the SECURITY DEFINER RPCs below through the service_role key.
 
 CREATE TABLE public.shift_cancellation_notifications (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  shift_id uuid NOT NULL UNIQUE
-    REFERENCES public.shifts(id) ON DELETE CASCADE,
+  shift_id uuid NOT NULL,
+  cancellation_id uuid NOT NULL UNIQUE,
   congregation_id uuid NOT NULL
     REFERENCES public.congregations(id) ON DELETE RESTRICT,
   status text NOT NULL DEFAULT 'processing'
@@ -20,7 +50,10 @@ CREATE TABLE public.shift_cancellation_notifications (
   started_at timestamptz NOT NULL DEFAULT now(),
   finished_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT shift_cancellation_notifications_shift_cycle_fk
+    FOREIGN KEY (shift_id, cancellation_id)
+    REFERENCES public.shifts(id, cancellation_id) ON DELETE CASCADE
 );
 
 ALTER TABLE public.shift_cancellation_notifications ENABLE ROW LEVEL SECURITY;
@@ -33,6 +66,7 @@ FROM PUBLIC, anon, authenticated, service_role;
 -- can be retried; processing/completed/uncertain records are never resent.
 CREATE OR REPLACE FUNCTION public.claim_shift_cancellation_notification(
   p_shift_id uuid,
+  p_cancellation_id uuid,
   p_congregation_id uuid
 )
 RETURNS TABLE (
@@ -48,8 +82,8 @@ DECLARE
   v_status text;
   v_attempts integer;
 BEGIN
-  IF p_shift_id IS NULL OR p_congregation_id IS NULL THEN
-    RAISE EXCEPTION 'Identificadores do turno e da congregação são obrigatórios.'
+  IF p_shift_id IS NULL OR p_cancellation_id IS NULL OR p_congregation_id IS NULL THEN
+    RAISE EXCEPTION 'Identificadores do turno, do cancelamento e da congregação são obrigatórios.'
       USING ERRCODE = '22004';
   END IF;
 
@@ -57,6 +91,7 @@ BEGIN
     SELECT 1
     FROM public.shifts s
     WHERE s.id = p_shift_id
+      AND s.cancellation_id = p_cancellation_id
       AND s.congregation_id = p_congregation_id
       AND s.status = 'cancelled'
   ) THEN
@@ -66,17 +101,19 @@ BEGIN
 
   INSERT INTO public.shift_cancellation_notifications AS existing (
     shift_id,
+    cancellation_id,
     congregation_id,
     status,
     attempts
   )
   VALUES (
     p_shift_id,
+    p_cancellation_id,
     p_congregation_id,
     'processing',
     1
   )
-  ON CONFLICT (shift_id) DO UPDATE
+  ON CONFLICT (cancellation_id) DO UPDATE
   SET
     status = 'processing',
     attempts = existing.attempts + 1,
@@ -101,7 +138,7 @@ BEGIN
   SELECT n.status, n.attempts
   INTO v_status, v_attempts
   FROM public.shift_cancellation_notifications n
-  WHERE n.shift_id = p_shift_id;
+  WHERE n.cancellation_id = p_cancellation_id;
 
   RETURN QUERY SELECT false, v_status, v_attempts;
 END;
@@ -157,13 +194,13 @@ BEGIN
 END;
 $function$;
 
-REVOKE ALL ON FUNCTION public.claim_shift_cancellation_notification(uuid, uuid)
+REVOKE ALL ON FUNCTION public.claim_shift_cancellation_notification(uuid, uuid, uuid)
   FROM PUBLIC, anon, authenticated, service_role;
 REVOKE ALL ON FUNCTION public.finish_shift_cancellation_notification(
   uuid, text, integer, integer, integer, integer, integer, text
 ) FROM PUBLIC, anon, authenticated, service_role;
 
-GRANT EXECUTE ON FUNCTION public.claim_shift_cancellation_notification(uuid, uuid)
+GRANT EXECUTE ON FUNCTION public.claim_shift_cancellation_notification(uuid, uuid, uuid)
   TO service_role;
 GRANT EXECUTE ON FUNCTION public.finish_shift_cancellation_notification(
   uuid, text, integer, integer, integer, integer, integer, text
