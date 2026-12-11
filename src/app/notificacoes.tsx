@@ -164,35 +164,9 @@ export default function NotificationsScreen() {
               onChange={(value) => changePreference('congregationNotices', value)}
             />
           </View>
-          <Text className="text-xs leading-4 text-slate-500">
-            As suas preferências ficam guardadas neste dispositivo. A sincronização com a conta será disponibilizada quando o backend estiver ligado.
-          </Text>
+          
         </View>
 
-        <View className="gap-3">
-          <Text className="text-base font-semibold text-slate-900">Exemplos de notificações Android</Text>
-          <PreviewCard
-            icon={<ShoppingCartIcon size={15} color="#2563EB" />}
-            tone="blue"
-            time="Agora"
-            title="Lembrete: o seu turno começa às 08:00"
-            message="Praça da Independência com Ana Paula. Recolha no Salão às 07:45."
-          />
-          <PreviewCard
-            icon={<WarningCircleIcon size={15} color="#DC2626" />}
-            tone="red"
-            time="Há 15 min"
-            title="Turno cancelado: Largo 1.º de Maio"
-            message="O turno de hoje (16:00 – 18:00) foi cancelado pelo coordenador devido a evento público."
-          />
-          <PreviewCard
-            icon={<MegaphoneIcon size={15} color="#B45309" />}
-            tone="amber"
-            time="Ontem"
-            title="Aviso importante: Obras no Kinaxixi"
-            message="Posicionar o carrinho na entrada norte do jardim durante esta semana."
-          />
-        </View>
       </ScrollView>
     </SafeAreaView>
   );

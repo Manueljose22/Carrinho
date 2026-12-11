@@ -29,7 +29,7 @@
       [
         "expo-splash-screen",
         {
-          "image": "./src/assets/images/splash-carrinho.png",
+          "image": "./src/assets/images/logo-app-1024-transparente.png",
           "resizeMode": "contain",
           "backgroundColor": "#ffffff"
         }
