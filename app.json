@@ -4,7 +4,7 @@
     "slug": "Carrinho",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./src/assets/images/icon.png",
+    "icon": "./src/assets/images/logo-app-1024-transparente.png",
     "scheme": "carrinho",
     "userInterfaceStyle": "automatic",
     "ios": {
