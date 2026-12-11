@@ -44,12 +44,14 @@ function formatTime(value: string) {
 async function finishNotification(
   admin: ReturnType<typeof createClient>,
   shiftId: string,
+  cancellationId: string,
   status: NotificationStatus,
   counts: NotificationCounts,
   lastError: string | null = null,
 ) {
   const { data, error } = await admin.rpc("finish_shift_cancellation_notification", {
     p_shift_id: shiftId,
+    p_cancellation_id: cancellationId,
     p_status: status,
     p_recipients: counts.recipients,
     p_devices: counts.devices,
@@ -121,7 +123,7 @@ Deno.serve(async (request) => {
 
   const { data: shift, error: shiftError } = await admin
     .from("shifts")
-    .select("id, congregation_id, service_point_id, starts_at, ends_at, status")
+    .select("id, cancellation_id, congregation_id, service_point_id, starts_at, ends_at, status")
     .eq("id", shiftId)
     .single();
 
@@ -137,6 +139,7 @@ Deno.serve(async (request) => {
     "claim_shift_cancellation_notification",
     {
       p_shift_id: shiftId,
+      p_cancellation_id: shift.cancellation_id,
       p_congregation_id: shift.congregation_id,
     },
   );
@@ -175,7 +178,7 @@ Deno.serve(async (request) => {
 
   const failBeforeSend = async (message: string) => {
     try {
-      await finishNotification(admin, shiftId, "failed_before_send", emptyCounts, message);
+      await finishNotification(admin, shiftId, shift.cancellation_id, "failed_before_send", emptyCounts, message);
     } catch (finishError) {
       console.error("Não foi possível registar a falha anterior ao envio:", finishError);
     }
@@ -203,7 +206,7 @@ Deno.serve(async (request) => {
   const profileIds = [...new Set((signups ?? []).map((signup) => signup.profile_id))];
   if (profileIds.length === 0) {
     try {
-      await finishNotification(admin, shiftId, "completed", emptyCounts);
+      await finishNotification(admin, shiftId, shift.cancellation_id, "completed", emptyCounts);
     } catch (error) {
       console.error("Não foi possível concluir o registo da notificação:", error);
       return response({ error: "Não foi possível registar o resultado da notificação." }, 500);
@@ -259,7 +262,7 @@ Deno.serve(async (request) => {
 
   if (uniqueDevices.length === 0) {
     try {
-      await finishNotification(admin, shiftId, "completed", counts);
+      await finishNotification(admin, shiftId, shift.cancellation_id, "completed", counts);
     } catch (error) {
       console.error("Não foi possível concluir o registo da notificação:", error);
       return response({ error: "Não foi possível registar o resultado da notificação." }, 500);
@@ -386,7 +389,7 @@ Deno.serve(async (request) => {
     : null;
 
   try {
-    await finishNotification(admin, shiftId, finalStatus, counts, lastError);
+    await finishNotification(admin, shiftId, shift.cancellation_id, finalStatus, counts, lastError);
   } catch (error) {
     // Keep the row in processing if finalization fails. A later invocation must
     // not resend messages whose acceptance may already have occurred.
