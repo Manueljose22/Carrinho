@@ -1,4 +1,7 @@
+import { useEffect } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useAuth } from '../features/auth/AuthProvider';
 import { CalendarBlankIcon, MapPinIcon, UsersThreeIcon } from 'phosphor-react-native';
 import { StatusBar, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -6,6 +9,23 @@ import { AuthBrand, AuthLayout, InviteOnlyLabel, PrimaryButton } from '../featur
 
 export default function WelcomeScreen() {
   const router = useRouter();
+  const { session, profile, isInitializing, isProfileLoading } = useAuth();
+
+  useEffect(() => {
+    if (!isInitializing && session && profile) {
+      router.replace((profile.role === 'coordinator' ? '/coordenador' : '/(tabs)') as never);
+    }
+  }, [isInitializing, session, profile, router]);
+
+  if (isInitializing || (session && isProfileLoading)) {
+    return (
+      <View className="flex-1 items-center justify-center bg-white">
+        <ActivityIndicator size="large" color="#2563EB" />
+      </View>
+    );
+  }
+
+  if (session && profile) return null;
 
   return (
     <SafeAreaView className="flex-1 bg-white" edges={['top']}>
