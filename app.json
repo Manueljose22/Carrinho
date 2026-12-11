@@ -14,7 +14,7 @@
       "adaptiveIcon": {
         "backgroundColor": "#ffffff",
         "foregroundImage": "./src/assets/images/logo-app-1024-transparente.png",
-        "monochromeImage": "./src/assets/images/icon.png"
+        "monochromeImage": "./src/assets/images/logo-app-1024-transparente.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.carrinho.app",
