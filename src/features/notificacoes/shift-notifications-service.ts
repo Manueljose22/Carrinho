@@ -3,6 +3,7 @@ import { supabase } from '../../lib/supabase';
 type ShiftCancellationNotificationResult = {
   sent: number;
   failed: number;
+  uncertain?: number;
   recipients: number;
   devices?: number;
   message?: string;
