@@ -9,7 +9,7 @@ export default function WelcomeScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-white" edges={['top']}>
-      <StatusBar barStyle="dark-content" />
+     
 
       <AuthLayout>
         <View className="flex-1 justify-center">
