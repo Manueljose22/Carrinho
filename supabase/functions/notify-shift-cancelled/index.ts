@@ -6,6 +6,16 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
+type NotificationStatus = "completed" | "failed_before_send" | "uncertain";
+
+type NotificationCounts = {
+  recipients: number;
+  devices: number;
+  sent: number;
+  failed: number;
+  uncertain: number;
+};
+
 function response(body: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -29,6 +39,30 @@ function formatTime(value: string) {
     minute: "2-digit",
     hourCycle: "h23",
   }).format(new Date(value));
+}
+
+async function finishNotification(
+  admin: ReturnType<typeof createClient>,
+  shiftId: string,
+  status: NotificationStatus,
+  counts: NotificationCounts,
+  lastError: string | null = null,
+) {
+  const { data, error } = await admin.rpc("finish_shift_cancellation_notification", {
+    p_shift_id: shiftId,
+    p_status: status,
+    p_recipients: counts.recipients,
+    p_devices: counts.devices,
+    p_sent: counts.sent,
+    p_failed: counts.failed,
+    p_uncertain: counts.uncertain,
+    p_last_error: lastError,
+  });
+
+  if (error) throw error;
+  if (data !== true) {
+    throw new Error("O registo da tentativa de notificação já não está em processamento.");
+  }
 }
 
 Deno.serve(async (request) => {
@@ -99,6 +133,55 @@ Deno.serve(async (request) => {
     return response({ error: "O turno ainda não está cancelado." }, 409);
   }
 
+  const { data: claimRows, error: claimError } = await admin.rpc(
+    "claim_shift_cancellation_notification",
+    {
+      p_shift_id: shiftId,
+      p_congregation_id: shift.congregation_id,
+    },
+  );
+
+  if (claimError) {
+    console.error("Não foi possível adquirir o processamento da notificação:", claimError.message);
+    return response({ error: "Não foi possível iniciar o envio da notificação." }, 500);
+  }
+
+  const claim = Array.isArray(claimRows) ? claimRows[0] : null;
+  if (!claim) {
+    return response({ error: "O servidor não devolveu o estado do processamento." }, 500);
+  }
+
+  if (!claim.claimed) {
+    return response({
+      sent: 0,
+      failed: 0,
+      uncertain: 0,
+      recipients: 0,
+      devices: 0,
+      alreadyProcessed: true,
+      status: claim.notification_status,
+      attempts: claim.attempts,
+      message: "A notificação deste turno já foi processada ou está em processamento. Não foi feito novo envio.",
+    });
+  }
+
+  const emptyCounts: NotificationCounts = {
+    recipients: 0,
+    devices: 0,
+    sent: 0,
+    failed: 0,
+    uncertain: 0,
+  };
+
+  const failBeforeSend = async (message: string) => {
+    try {
+      await finishNotification(admin, shiftId, "failed_before_send", emptyCounts, message);
+    } catch (finishError) {
+      console.error("Não foi possível registar a falha anterior ao envio:", finishError);
+    }
+    return response({ error: message, retryable: true }, 500);
+  };
+
   const [{ data: signups, error: signupsError }, { data: point, error: pointError }] = await Promise.all([
     admin
       .from("shift_signups")
@@ -114,12 +197,18 @@ Deno.serve(async (request) => {
 
   if (signupsError) {
     console.error("Falha ao consultar inscrições do turno:", signupsError.message);
-    return response({ error: "Não foi possível consultar os inscritos." }, 500);
+    return await failBeforeSend("Não foi possível consultar os inscritos.");
   }
 
   const profileIds = [...new Set((signups ?? []).map((signup) => signup.profile_id))];
   if (profileIds.length === 0) {
-    return response({ sent: 0, recipients: 0, message: "O turno não tinha inscrições activas." });
+    try {
+      await finishNotification(admin, shiftId, "completed", emptyCounts);
+    } catch (error) {
+      console.error("Não foi possível concluir o registo da notificação:", error);
+      return response({ error: "Não foi possível registar o resultado da notificação." }, 500);
+    }
+    return response({ ...emptyCounts, message: "O turno não tinha inscrições activas." });
   }
 
   const { data: profiles, error: profilesError } = await admin
@@ -131,12 +220,18 @@ Deno.serve(async (request) => {
 
   if (profilesError) {
     console.error("Falha ao validar publicadores inscritos:", profilesError.message);
-    return response({ error: "Não foi possível validar os inscritos." }, 500);
+    return await failBeforeSend("Não foi possível validar os inscritos.");
   }
 
   const activeProfileIds = (profiles ?? []).map((profile) => profile.id);
   if (activeProfileIds.length === 0) {
-    return response({ sent: 0, recipients: 0, message: "Não existem inscritos activos para notificar." });
+    try {
+      await finishNotification(admin, shiftId, "completed", emptyCounts);
+    } catch (error) {
+      console.error("Não foi possível concluir o registo da notificação:", error);
+      return response({ error: "Não foi possível registar o resultado da notificação." }, 500);
+    }
+    return response({ ...emptyCounts, message: "Não existem inscritos activos para notificar." });
   }
 
   const { data: devices, error: devicesError } = await admin
@@ -147,19 +242,39 @@ Deno.serve(async (request) => {
 
   if (devicesError) {
     console.error("Falha ao consultar dispositivos:", devicesError.message);
-    return response({ error: "Não foi possível consultar os dispositivos registados." }, 500);
+    return await failBeforeSend("Não foi possível consultar os dispositivos registados.");
   }
 
-  const uniqueDevices = [...new Map((devices ?? []).map((device) => [device.expo_push_token, device])).values()];
+  const uniqueDevices = [
+    ...new Map((devices ?? []).map((device) => [device.expo_push_token, device])).values(),
+  ];
+
+  const counts: NotificationCounts = {
+    recipients: activeProfileIds.length,
+    devices: uniqueDevices.length,
+    sent: 0,
+    failed: 0,
+    uncertain: 0,
+  };
+
   if (uniqueDevices.length === 0) {
+    try {
+      await finishNotification(admin, shiftId, "completed", counts);
+    } catch (error) {
+      console.error("Não foi possível concluir o registo da notificação:", error);
+      return response({ error: "Não foi possível registar o resultado da notificação." }, 500);
+    }
     return response({
-      sent: 0,
-      recipients: activeProfileIds.length,
+      ...counts,
       message: "Os inscritos ainda não têm dispositivos autorizados para notificações push.",
     });
   }
 
-  const pointName = pointError ? "ponto de serviço" : point?.name ?? "ponto de serviço";
+  if (pointError) {
+    console.warn("Não foi possível obter o nome do ponto de serviço:", pointError.message);
+  }
+
+  const pointName = point?.name ?? "ponto de serviço";
   const date = formatDate(shift.starts_at);
   const start = formatTime(shift.starts_at);
   const end = formatTime(shift.ends_at);
@@ -173,14 +288,16 @@ Deno.serve(async (request) => {
     data: { type: "shift_cancelled", shiftId },
   }));
 
-  let sent = 0;
-  let failed = 0;
   const invalidTokens: string[] = [];
+  const processingErrors: string[] = [];
+  let responseAnomaly = false;
 
   for (let index = 0; index < messages.length; index += 100) {
     const batch = messages.slice(index, index + 100);
+
+    let pushResponse: Response;
     try {
-      const pushResponse = await fetch("https://exp.host/--/api/v2/push/send", {
+      pushResponse = await fetch("https://exp.host/--/api/v2/push/send", {
         method: "POST",
         headers: {
           Accept: "application/json",
@@ -189,43 +306,100 @@ Deno.serve(async (request) => {
         },
         body: JSON.stringify(batch),
       });
+    } catch (error) {
+      counts.uncertain += batch.length;
+      processingErrors.push("Falha de rede ao contactar o Expo Push API.");
+      console.error("Falha ao contactar Expo Push API:", error);
+      continue;
+    }
 
-      if (!pushResponse.ok) {
-        failed += batch.length;
-        console.error("Expo Push API respondeu com erro:", pushResponse.status);
-        continue;
+    if (!pushResponse.ok) {
+      counts.uncertain += batch.length;
+      processingErrors.push(`Expo Push API respondeu com HTTP ${pushResponse.status}.`);
+      console.error("Expo Push API respondeu com erro:", pushResponse.status);
+      continue;
+    }
+
+    let result: { data?: unknown };
+    try {
+      result = await pushResponse.json();
+    } catch (error) {
+      counts.uncertain += batch.length;
+      processingErrors.push("Resposta JSON inválida do Expo Push API.");
+      console.error("Não foi possível interpretar a resposta do Expo Push API:", error);
+      continue;
+    }
+
+    if (!Array.isArray(result.data)) {
+      counts.uncertain += batch.length;
+      processingErrors.push("Resposta do Expo Push API sem a lista de tickets.");
+      continue;
+    }
+
+    const tickets = result.data as Array<{
+      status?: string;
+      details?: { error?: string };
+      message?: string;
+    }>;
+
+    if (tickets.length !== batch.length) {
+      responseAnomaly = true;
+      processingErrors.push("O número de tickets devolvido pelo Expo não corresponde ao lote enviado.");
+    }
+
+    for (let batchIndex = 0; batchIndex < batch.length; batchIndex += 1) {
+      const ticket = tickets[batchIndex];
+
+      if (ticket?.status === "ok") {
+        counts.sent += 1;
+      } else if (ticket?.status === "error") {
+        counts.failed += 1;
+        if (ticket.details?.error === "DeviceNotRegistered") {
+          invalidTokens.push(batch[batchIndex].to);
+        }
+      } else {
+        counts.uncertain += 1;
       }
 
-      const result = await pushResponse.json();
-      const tickets = Array.isArray(result.data) ? result.data : [];
-      batch.forEach((message, batchIndex) => {
-        const ticket = tickets[batchIndex];
-        if (ticket?.status === "ok") {
-          sent += 1;
-        } else {
-          failed += 1;
-          if (ticket?.details?.error === "DeviceNotRegistered") {
-            invalidTokens.push(message.to);
-          }
-        }
-      });
-    } catch (error) {
-      failed += batch.length;
-      console.error("Falha ao contactar Expo Push API:", error);
+      if (ticket?.message) {
+        processingErrors.push(ticket.message);
+      }
     }
   }
 
   if (invalidTokens.length > 0) {
-    await admin
+    const { error: deactivateError } = await admin
       .from("push_devices")
       .update({ is_active: false, updated_at: new Date().toISOString() })
-      .in("expo_push_token", invalidTokens);
+      .in("expo_push_token", [...new Set(invalidTokens)]);
+
+    if (deactivateError) {
+      console.error("Não foi possível desactivar tokens inválidos:", deactivateError.message);
+      processingErrors.push("Não foi possível desactivar todos os tokens inválidos.");
+    }
+  }
+
+  const finalStatus: NotificationStatus =
+    counts.uncertain > 0 || responseAnomaly ? "uncertain" : "completed";
+  const lastError = processingErrors.length > 0
+    ? [...new Set(processingErrors)].slice(0, 5).join(" ")
+    : null;
+
+  try {
+    await finishNotification(admin, shiftId, finalStatus, counts, lastError);
+  } catch (error) {
+    // Keep the row in processing if finalization fails. A later invocation must
+    // not resend messages whose acceptance may already have occurred.
+    console.error("Não foi possível registar o resultado final das notificações:", error);
+    return response({
+      error: "As notificações foram processadas, mas não foi possível registar o resultado.",
+      ...counts,
+      status: "processing",
+    }, 500);
   }
 
   return response({
-    sent,
-    failed,
-    recipients: activeProfileIds.length,
-    devices: uniqueDevices.length,
+    ...counts,
+    status: finalStatus,
   });
 });
