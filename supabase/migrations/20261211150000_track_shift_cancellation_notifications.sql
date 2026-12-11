@@ -5,7 +5,7 @@ ALTER TABLE public.shifts
   ADD COLUMN cancellation_id uuid NOT NULL DEFAULT gen_random_uuid();
 
 ALTER TABLE public.shifts
-  ADD CONSTRAINT shifts_id_cancellation_id_key UNIQUE (id, cancellation_id);
+  ADD CONSTRAINT shifts_cancellation_id_key UNIQUE (cancellation_id);
 
 CREATE OR REPLACE FUNCTION public.assign_shift_cancellation_id()
 RETURNS trigger
@@ -34,7 +34,7 @@ REVOKE EXECUTE ON FUNCTION public.assign_shift_cancellation_id()
 
 CREATE TABLE public.shift_cancellation_notifications (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  shift_id uuid NOT NULL,
+  shift_id uuid NOT NULL REFERENCES public.shifts(id) ON DELETE CASCADE,
   cancellation_id uuid NOT NULL UNIQUE,
   congregation_id uuid NOT NULL
     REFERENCES public.congregations(id) ON DELETE RESTRICT,
@@ -50,10 +50,7 @@ CREATE TABLE public.shift_cancellation_notifications (
   started_at timestamptz NOT NULL DEFAULT now(),
   finished_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT shift_cancellation_notifications_shift_cycle_fk
-    FOREIGN KEY (shift_id, cancellation_id)
-    REFERENCES public.shifts(id, cancellation_id) ON DELETE CASCADE
+  updated_at timestamptz NOT NULL DEFAULT now()
 );
 
 ALTER TABLE public.shift_cancellation_notifications ENABLE ROW LEVEL SECURITY;
